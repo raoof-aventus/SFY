@@ -1,0 +1,91 @@
+type OrganizePagesViewProps = {
+  pages: AlbumPage[];
+  activePageId: string;
+  onSelectPage: (pageId: string) => void;
+  onClose: () => void;
+};
+
+const OrganizePagesView = ({ pages, activePageId, onSelectPage, onClose }: OrganizePagesViewProps) => {
+  const covers = pages.filter((page) => page.id.includes('cover'));
+  const innerPages = pages
+    .filter((page) => !page.id.includes('cover'))
+    .sort((a, b) => {
+      const parseId = (id: string) => parseInt(id.replace('page-', ''), 10);
+      return parseId(a.id) - parseId(b.id);
+    });
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-[#f5f1e8]">
+      <header className="flex items-center justify-between border-b border-[#d7e3db] bg-white px-6 py-4">
+        <div className="flex items-center gap-3 text-[#1a4d3a]">
+          <BookOpen size={20} />
+          <div>
+            <p className="text-sm font-semibold">Organize pages</p>
+            <p className="text-xs text-[#6b7f7a]">Click a page to continue editing.</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5 hover:border-[#1a4d3a]"
+        >
+          Return to editor
+        </button>
+      </header>
+
+      <div className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-6 overflow-y-auto px-6 py-6">
+        <section>
+          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#6b7f7a]">Covers</h3>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {covers.map((page) => {
+              const template = getLayoutTemplate(page.layoutId);
+              const isActive = page.id === activePageId;
+              return (
+                <button
+                  key={page.id}
+                  type="button"
+                  onClick={() => onSelectPage(page.id)}
+                  className={`flex h-36 items-center justify-center rounded-2xl border bg-white transition hover:-translate-y-0.5 ${
+                    isActive ? 'border-[#1a4d3a] shadow-lg' : 'border-[#d7e3db]'
+                  }`}
+                >
+                  <div className="w-full px-4 text-center">
+                    <div className="mx-auto flex h-20 w-full items-center justify-center rounded-xl border border-[#e0eadf] bg-[#f5f1e8] text-sm font-semibold text-[#1a4d3a]">
+                      {page.name}
+                    </div>
+                    <p className="mt-2 text-xs text-[#6b7f7a]">{template.label}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section>
+          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#6b7f7a]">Inner pages</h3>
+          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {innerPages.map((page) => {
+              const template = getLayoutTemplate(page.layoutId);
+              const isActive = page.id === activePageId;
+              return (
+                <button
+                  key={page.id}
+                  type="button"
+                  onClick={() => onSelectPage(page.id)}
+                  className={`flex h-32 flex-col items-center justify-center gap-2 rounded-2xl border bg-white p-3 transition hover:-translate-y-0.5 ${
+                    isActive ? 'border-[#1a4d3a] shadow-lg' : 'border-[#d7e3db]'
+                  }`}
+                >
+                  <div className="grid h-16 w-full place-items-center rounded-lg border border-[#e0eadf] bg-[#f5f1e8]">
+                    <span className="text-[11px] font-semibold text-[#1a4d3a]">{template.label}</span>
+                  </div>
+                  <span className="text-[11px] text-[#6b7f7a]">{page.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,260 @@
+import { useRef, useState } from 'react';
+import { ArrowRight, UploadCloud } from 'lucide-react';
+import { useDesignAlbum } from '../../context/DesignAlbumContext';
+import { coverColors, defaultCover, fontOptions, getTotalPages, pageOptions } from './constants';
+
+type Step1Props = {
+  onNavigateNext: () => void;
+};
+
+export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
+  const { coverInfo, updateCoverInfo } = useDesignAlbum();
+  const [specialNotes, setSpecialNotes] = useState(coverInfo.specialNotes);
+  const [isConfirmed, setIsConfirmed] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const previousBlobUrlRef = useRef<string | null>(null);
+  const totalPages = getTotalPages(coverInfo.selectedPages);
+  const trimmedTitle = coverInfo.albumTitle.trim();
+  const trimmedSubtitle = coverInfo.albumSubtitle.trim();
+  const isCoverPhotoCustom = Boolean(coverInfo.coverPhoto) && coverInfo.coverPhoto !== defaultCover;
+  const hasCoverColor = Boolean(coverInfo.coverColor);
+  const hasFontSelection = Boolean(coverInfo.selectedFont?.label);
+  const isFormValid = isCoverPhotoCustom && trimmedTitle.length > 0 && trimmedSubtitle.length > 0 && hasCoverColor && hasFontSelection;
+
+  const openFilePicker = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleCoverPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    const blobUrl = URL.createObjectURL(file);
+    if (previousBlobUrlRef.current) {
+      URL.revokeObjectURL(previousBlobUrlRef.current);
+    }
+    previousBlobUrlRef.current = blobUrl;
+
+    updateCoverInfo({
+      coverPhoto: blobUrl,
+      coverPhotoName: file.name,
+    });
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!isConfirmed || !isFormValid) {
+      return;
+    }
+    setIsSubmitting(true);
+    updateCoverInfo({ specialNotes });
+    setTimeout(() => {
+      setIsSubmitting(false);
+      onNavigateNext();
+    }, 300);
+  };
+
+  return (
+    <main className="bg-[#f5f1e8] py-14 px-4 sm:px-6">
+      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[2fr_1fr]">
+        <section className="rounded-3xl border border-[#e0eadf] bg-white px-6 py-8 shadow-2xl shadow-[#1a4d3a]/10 sm:px-8 lg:px-10">
+          <header className="mb-8 text-center sm:text-left">
+            <h1 className="text-2xl sm:text-3xl font-serif text-[#1a4d3a]">Design Your Album</h1>
+            <p className="mt-2 text-sm text-[#6b7f7a]">
+              Personalise your cover and instantly preview how your keepsake will look before it goes to print.
+            </p>
+          </header>
+
+          <form className="space-y-10" onSubmit={handleSubmit}>
+            <fieldset className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <div className="flex flex-col gap-2 text-sm font-semibold text-[#1a4d3a]">
+                Choose Cover Photo*
+                <button
+                  type="button"
+                  onClick={openFilePicker}
+                  className="group flex items-center justify-center gap-2 rounded-lg border border-dashed border-[#9ab0a8] bg-[#f9f6f0] px-4 py-3 text-sm font-medium text-[#1a4d3a] transition hover:border-[#1a4d3a] hover:bg-[#f1ede4] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a]"
+                >
+                  <UploadCloud size={18} className="text-[#1a4d3a]" />
+                  <span>Upload Cover Photo</span>
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleCoverPhotoChange}
+                />
+                <p className="text-xs font-normal text-[#6b7f7a]">
+                  {coverInfo.coverPhotoName ? `Selected: ${coverInfo.coverPhotoName}` : 'JPG or PNG - up to 10MB'}
+                </p>
+                {!isCoverPhotoCustom && (
+                  <p className="text-xs font-semibold text-red-600">Upload a custom cover photo before continuing.</p>
+                )}
+              </div>
+
+              <label className="flex flex-col gap-2 text-sm font-semibold text-[#1a4d3a]">
+                Album Title*
+                <input
+                  type="text"
+                  value={coverInfo.albumTitle}
+                  onChange={(event) => updateCoverInfo({ albumTitle: event.target.value })}
+                  placeholder="Stories For You"
+                  className="rounded-lg border border-[#d7e3db] px-4 py-2 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/40"
+                />
+                {!trimmedTitle && <p className="text-xs font-semibold text-red-600">Album title is required.</p>}
+              </label>
+
+              <label className="flex flex-col gap-2 text-sm font-semibold text-[#1a4d3a]">
+                Album Sub Title*
+                <input
+                  type="text"
+                  value={coverInfo.albumSubtitle}
+                  onChange={(event) => updateCoverInfo({ albumSubtitle: event.target.value })}
+                  placeholder="2025 - Family Edition"
+                  className="rounded-lg border border-[#d7e3db] px-4 py-2 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/40"
+                />
+                {!trimmedSubtitle && <p className="text-xs font-semibold text-red-600">Album subtitle is required.</p>}
+              </label>
+            </fieldset>
+
+            <section>
+              <p className="mb-4 text-sm font-semibold text-[#1a4d3a]">Select Cover Color*</p>
+              <div className="flex flex-wrap gap-3">
+                {coverColors.map((color) => (
+                  <button
+                    key={color}
+                    type="button"
+                    onClick={() => updateCoverInfo({ coverColor: color })}
+                    className={`h-9 w-9 rounded-full border transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] ${
+                      coverInfo.coverColor === color
+                        ? 'border-[#1a4d3a] ring-2 ring-[#1a4d3a]/40 hover:-translate-y-1'
+                        : 'border-[#d7e3db] hover:-translate-y-1'
+                    }`}
+                    style={{ backgroundColor: color }}
+                    aria-label={`Select color ${color}`}
+                  />
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <p className="mb-4 text-sm font-semibold text-[#1a4d3a]">Select a Font*</p>
+              <div className="flex flex-wrap gap-4">
+                {fontOptions.map((font) => (
+                  <button
+                    key={font.label}
+                    type="button"
+                    onClick={() => updateCoverInfo({ selectedFont: font })}
+                    className={`min-w-[92px] rounded-md border px-4 py-2 text-sm font-semibold shadow transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] ${
+                      coverInfo.selectedFont.label === font.label
+                        ? 'border-[#1a4d3a] bg-[#1a4d3a] text-white shadow-lg shadow-[#1a4d3a]/30'
+                        : 'border-[#d7e3db] bg-white text-[#1a4d3a] hover:-translate-y-1'
+                    }`}
+                    style={{ fontFamily: font.fontFamily }}
+                  >
+                    {font.label}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <label className="flex flex-col gap-3 text-sm font-semibold text-[#1a4d3a]">
+                Special Notes*
+                <textarea
+                  rows={4}
+                  maxLength={500}
+                  value={specialNotes}
+                  onChange={(event) => setSpecialNotes(event.target.value)}
+                  placeholder="Add any special instructions or notes..."
+                  className="rounded-lg border border-[#d7e3db] px-4 py-3 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/40"
+                />
+              </label>
+              <p className="mt-1 text-xs text-[#6b7f7a]">{specialNotes.length} / 500</p>
+            </section>
+
+            <section>
+              <p className="mb-2 text-sm font-semibold text-[#1a4d3a]">Select number of pages*</p>
+              <div className="flex flex-wrap gap-4">
+                {pageOptions.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => updateCoverInfo({ selectedPages: option })}
+                    className={`flex flex-col items-center rounded-lg px-6 py-3 text-sm font-semibold transition-all text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] ${
+                      coverInfo.selectedPages === option
+                        ? 'bg-[#1a4d3a] text-white shadow-lg shadow-[#1a4d3a]/30'
+                        : 'border border-[#d7e3db] bg-white text-[#1a4d3a] hover:-translate-y-1'
+                    }`}
+                  >
+                    <span>{option}</span>
+                    <span className="text-xs font-normal text-[#f5c454]"></span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3 text-xs text-[#6b7f7a]">
+                Your album will include <span className="font-semibold text-[#1a4d3a]">{totalPages}</span> total pages
+                (including front and back covers).
+              </p>
+            </section>
+
+            <label className="flex items-center gap-3 text-sm text-[#1a4d3a]">
+              <input
+                type="checkbox"
+                className="h-4 w-4 rounded border-[#d7e3db] text-[#1a4d3a] focus:ring-[#1a4d3a]"
+                checked={isConfirmed}
+                onChange={(event) => setIsConfirmed(event.target.checked)}
+              />
+              I confirm the above details are correct.
+            </label>
+
+            <button
+              type="submit"
+              disabled={!isConfirmed || isSubmitting || !isFormValid}
+              className="inline-flex items-center justify-center gap-3 rounded-full bg-[#1a4d3a] px-6 sm:px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-[#1a4d3a]/20 transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+            >
+              {isSubmitting ? 'Saving...' : 'Continue'}
+              <ArrowRight size={18} />
+            </button>
+            {!isFormValid && (
+              <p className="text-xs font-semibold text-red-600">
+                Complete the cover photo, Album title, Album subtitle, color, and font selections to continue.
+              </p>
+            )}
+          </form>
+        </section>
+
+<aside
+  className="rounded-3xl border border-[#e0eadf] p-6 text-white shadow-xl shadow-[#1a4d3a]/10"
+  style={{ backgroundColor: coverInfo.coverColor || '#0d3b2e', height: 'min-content'  }}
+>
+  <div className="overflow-hidden rounded-none">
+    <img
+      src={coverInfo.coverPhoto || '/placeholder.jpg'}
+      alt="Album preview cover"
+      className="w-full h-56 object-cover sm:h-60"
+    />
+  </div>
+
+  <div
+    className="mt-4 text-center"
+    style={{ fontFamily: coverInfo.selectedFont.fontFamily }}
+  >
+    <p className="text-2xl italic font-semibold text-white">
+      {coverInfo.albumTitle || 'Stories For Your'}
+    </p>
+    <p className="text-sm text-white mt-1">
+      {coverInfo.albumSubtitle || '2025'}
+    </p>
+    <p className="text-xs mt-3 text-white opacity-90">Storiesforyou</p>
+  </div>
+</aside>
+
+
+      </div>
+    </main>
+  );
+};

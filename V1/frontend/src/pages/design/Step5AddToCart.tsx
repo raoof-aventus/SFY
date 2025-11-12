@@ -1,0 +1,339 @@
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, BadgePercent, Edit3, Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react';
+import { BuilderState } from './layouts';
+import { useDesignAlbum } from '../../context/DesignAlbumContext';
+import { CartItem } from './types';
+import { calculateAlbumPrice } from './pricing';
+
+type Step5AddToCartProps = {
+  builderState: BuilderState;
+  initialCart?: CartItem[] | null;
+  initialDiscount?: number;
+  onBackToPreview: () => void;
+  onEditDesign: () => void;
+  onProceedToCheckout: (cart: CartItem[], discount: number) => void;
+};
+
+const formatCurrency = (value: number) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
+
+const paymentBadges = ['AMEX', 'Discover', 'Maestro', 'RuPay', 'VISA'];
+
+export default function Step5AddToCart({
+  builderState,
+  initialCart,
+  initialDiscount,
+  onBackToPreview,
+  onEditDesign,
+  onProceedToCheckout,
+}: Step5AddToCartProps) {
+  const { coverInfo } = useDesignAlbum();
+
+  const defaultItem = useMemo<CartItem>(
+    () => ({
+      id: builderState.activePageId ?? 'album',
+      title: coverInfo.albumTitle || 'Best Dad | Timeless',
+      subtitle: 'Medium Photobook',
+      color: coverInfo.coverColor,
+      size: coverInfo.selectedPages || '20',
+      format: 'Square',
+      price: calculateAlbumPrice(builderState.pages.length),
+      compareAtPrice: 1999,
+      quantity: 1,
+      image: coverInfo.coverPhoto,
+      personalization: coverInfo.specialNotes ? 'Personalised' : 'Custom',
+    }),
+    [
+      builderState.activePageId,
+      builderState.pages.length,
+      coverInfo.albumTitle,
+      coverInfo.coverColor,
+      coverInfo.coverPhoto,
+      coverInfo.selectedPages,
+      coverInfo.specialNotes,
+    ]
+  );
+
+  const [cartItems, setCartItems] = useState<CartItem[]>(
+    () => (initialCart?.length ? initialCart.map((item) => ({ ...item })) : [defaultItem])
+  );
+
+  const [discountCode, setDiscountCode] = useState('');
+  const [discountMessage, setDiscountMessage] = useState<string | null>(null);
+  const [discountValue, setDiscountValue] = useState(initialDiscount ?? 0);
+
+  useEffect(() => {
+    if (initialCart?.length) {
+      setCartItems(initialCart.map((item) => ({ ...item })));
+    } else {
+      setCartItems([defaultItem]);
+    }
+  }, [initialCart, defaultItem]);
+
+  useEffect(() => {
+    setDiscountValue(initialDiscount ?? 0);
+  }, [initialDiscount]);
+
+  const subtotal = useMemo(() => cartItems.reduce((total, item) => total + item.price * item.quantity, 0), [cartItems]);
+  const discount = discountValue;
+  const shippingNote = 'Shipping & taxes calculated at checkout';
+  const total = subtotal - discount;
+
+  const handleQuantityChange = (itemId: string, delta: number) => {
+    setCartItems((items) =>
+      items.map((item) =>
+        item.id === itemId
+          ? {
+              ...item,
+              quantity: Math.max(1, item.quantity + delta),
+            }
+          : item
+      )
+    );
+  };
+
+  const handleRemove = (itemId: string) => {
+    setCartItems((items) => {
+      const filtered = items.filter((item) => item.id !== itemId);
+      return filtered.length ? filtered : [defaultItem];
+    });
+  };
+
+  const handleApplyDiscount = () => {
+    const code = discountCode.trim().toUpperCase();
+    if (!code) {
+      setDiscountMessage('Enter a valid code to apply savings');
+      setDiscountValue(0);
+      return;
+    }
+    if (code !== 'FIRSTUSER' && code !== 'THANKYOU') {
+      setDiscountMessage('This promo is not recognized. Try FIRSTUSER or THANKYOU.');
+      setDiscountValue(0);
+      return;
+    }
+
+    const pages = builderState.pages.length;
+    let value = 0;
+    if (pages >= 50) value = 250;
+    else if (pages >= 40) value = 200;
+    else if (pages >= 30) value = 150;
+    else if (pages >= 20) value = 100;
+
+    if (value === 0) {
+      setDiscountMessage('Add at least 20 pages to unlock this discount.');
+      setDiscountValue(0);
+      return;
+    }
+
+    setDiscountValue(value);
+    setDiscountMessage(`Promo code "${code}" applied: ₹${value} off for ${pages} pages.`);
+  };
+
+  const handleProceed = () => {
+    onProceedToCheckout(
+      cartItems.map((item) => ({ ...item })),
+      discountValue
+    );
+  };
+
+  return (
+    <main className="min-h-screen bg-[#f5f1e8] py-10 px-4 sm:px-6">
+      <div className="mx-auto max-w-6xl space-y-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs uppercase tracking-[0.3em] text-[#6b7f7a]">Step 5 of 6</p>
+            <h1 className="mt-2 text-3xl font-serif text-[#1a4d3a]">Review your cart</h1>
+            <p className="text-sm text-[#6b7f7a]">Confirm quantities, personalize notes, and get ready for secure checkout.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={onBackToPreview}
+              className="inline-flex items-center gap-2 rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#1a4d3a] transition hover:-translate-y-0.5 hover:border-[#1a4d3a]"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to preview
+            </button>
+            <button
+              type="button"
+              onClick={onEditDesign}
+              className="inline-flex items-center gap-2 rounded-full border border-[#1a4d3a] px-4 py-2 text-sm font-semibold text-white bg-[#1a4d3a] transition hover:-translate-y-0.5"
+            >
+              <Edit3 className="w-4 h-4" />
+              Edit design
+            </button>
+          </div>
+        </div>
+
+        <section className="grid gap-8 lg:grid-cols-[2fr_1fr]">
+          <div className="space-y-6">
+            <div className="rounded-3xl border border-[#d7e3db] bg-[#eef6f2] p-6 text-[#1a4d3a]">
+              <h2 className="text-lg font-semibold">Our products are made to order</h2>
+              <p className="mt-2 text-sm text-[#4f6b61]">
+                We print on demand which means we don&apos;t carry stock &mdash; less waste and designs that are one of a kind.
+              </p>
+            </div>
+
+            <div className="space-y-6">
+              {cartItems.map((item) => (
+                <article key={item.id} className="rounded-3xl border border-[#e0eadf] bg-white p-4 sm:p-6 shadow-sm">
+                  <div className="flex flex-col gap-4 sm:flex-row">
+                    <div className="flex-shrink-0 w-full sm:w-36 rounded-2xl bg-[#f4f0e7] overflow-hidden border border-[#e0eadf]">
+                      {item.image ? (
+                        <img src={item.image} alt={item.title} className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="flex h-32 items-center justify-center text-xs text-[#6b7f7a]">No cover preview</div>
+                      )}
+                    </div>
+                    <div className="flex-1 space-y-3">
+                      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <h3 className="text-lg font-semibold text-[#1a4d3a]">{item.title}</h3>
+                          <p className="text-sm text-[#6b7f7a]">{item.subtitle}</p>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-lg font-semibold text-[#1a4d3a]">{formatCurrency(item.price)}</div>
+                          {item.compareAtPrice && (
+                            <div className="text-xs text-[#a5b6b0] line-through">{formatCurrency(item.compareAtPrice)}</div>
+                          )}
+                        </div>
+                      </div>
+                      {item.personalization && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#ffe867] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[#5b4500]">
+                          ✨ {item.personalization}
+                        </span>
+                      )}
+                      <dl className="grid gap-3 text-sm text-[#1a4d3a] sm:grid-cols-2">
+                        <div>
+                          <dt className="text-xs uppercase text-[#6b7f7a]">Color</dt>
+                          <dd className="mt-1 flex items-center gap-2 font-semibold">
+                            <span className="inline-flex h-4 w-4 rounded-full border border-[#d7e3db]" style={{ backgroundColor: item.color }} />
+                            {item.color}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs uppercase text-[#6b7f7a]">Size</dt>
+                          <dd className="mt-1 font-semibold">{item.size}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs uppercase text-[#6b7f7a]">Format</dt>
+                          <dd className="mt-1 font-semibold">{item.format}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs uppercase text-[#6b7f7a]">Pages</dt>
+                          <dd className="mt-1 font-semibold">{builderState.pages.length} pages</dd>
+                        </div>
+                      </dl>
+
+                      <div className="flex flex-wrap items-center gap-4">
+                        <div className="flex items-center rounded-full border border-[#d7e3db]">
+                          <button
+                            type="button"
+                            onClick={() => handleQuantityChange(item.id, -1)}
+                            className="p-2 text-[#1a4d3a] disabled:opacity-40"
+                            disabled={item.quantity <= 1}
+                          >
+                            <Minus className="w-4 h-4" />
+                          </button>
+                          <span className="min-w-[3rem] text-center text-sm font-semibold text-[#1a4d3a]">Qty: {item.quantity}</span>
+                          <button type="button" onClick={() => handleQuantityChange(item.id, 1)} className="p-2 text-[#1a4d3a]">
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <button type="button" onClick={onEditDesign} className="text-sm font-semibold text-[#1a4d3a] underline decoration-dashed">
+                          Edit
+                        </button>
+                        <button type="button" onClick={() => handleRemove(item.id)} className="text-sm font-semibold text-[#a94442] inline-flex items-center gap-1">
+                          <Trash2 className="w-4 h-4" />
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <aside className="space-y-4">
+            <div className="rounded-3xl border border-[#e0eadf] bg-white p-6 shadow flex flex-col gap-4">
+              <div>
+                <h3 className="text-lg font-semibold text-[#1a4d3a]">Order summary</h3>
+                <p className="text-xs text-[#6b7f7a]">{cartItems.length} item{cartItems.length === 1 ? '' : 's'}</p>
+              </div>
+
+              <div className="rounded-2xl border border-dashed border-[#d7e3db] bg-[#f8f5ed] p-3 space-y-2">
+                <label className="text-xs font-semibold uppercase text-[#6b7f7a]">Discount code or gift card</label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={discountCode}
+                    onChange={(event) => {
+                      setDiscountCode(event.target.value);
+                      setDiscountValue(0);
+                      setDiscountMessage(null);
+                    }}
+                    className="flex-1 rounded-full border border-[#d7e3db] px-4 py-2 text-sm outline-none focus:border-[#1a4d3a]"
+                    placeholder="THANKYOU / FIRSTUSER"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyDiscount}
+                    className="rounded-full bg-[#1a4d3a] px-4 py-2 text-sm font-semibold text-white"
+                  >
+                    Apply
+                  </button>
+                </div>
+                {discountMessage && <p className="text-xs text-[#1a4d3a]">{discountMessage}</p>}
+              </div>
+
+              <dl className="space-y-3 text-sm text-[#1a4d3a]">
+                <div className="flex items-center justify-between">
+                  <dt>Subtotal</dt>
+                  <dd className="font-semibold">{formatCurrency(subtotal)}</dd>
+                </div>
+                <div className="flex items-center justify-between text-[#6b7f7a]">
+                  <dt>Shipping</dt>
+                  <dd className="text-right text-xs">{shippingNote}</dd>
+                </div>
+                {discount > 0 && (
+                  <div className="flex items-center justify-between text-[#1a4d3a]">
+                    <dt className="inline-flex items-center gap-1">
+                      <BadgePercent className="w-4 h-4" />
+                      Discount
+                    </dt>
+                    <dd>-{formatCurrency(discount)}</dd>
+                  </div>
+                )}
+                <div className="border-t border-dashed border-[#e0eadf] pt-3 flex items-center justify-between text-base font-semibold">
+                  <dt>Total</dt>
+                  <dd>{formatCurrency(total)}</dd>
+                </div>
+              </dl>
+
+              <button
+                type="button"
+                onClick={handleProceed}
+                className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-[#0f3b2c] px-6 py-3 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5"
+              >
+                <ShoppingCart className="w-4 h-4" />
+                Proceed to checkout
+              </button>
+            </div>
+
+            <div className="rounded-3xl border border-[#e0eadf] bg-white p-6 text-center shadow space-y-3">
+              <p className="text-xs uppercase tracking-[0.3em] text-[#6b7f7a]">We accept</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {paymentBadges.map((badge) => (
+                  <span key={badge} className="rounded-xl border border-[#d7e3db] bg-[#f8f5ed] px-3 py-1 text-xs font-semibold text-[#1a4d3a]">
+                    {badge}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </aside>
+        </section>
+      </div>
+    </main>
+  );
+}

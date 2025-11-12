@@ -1,0 +1,91 @@
+import { Minus, Plus } from 'lucide-react';
+import { useState } from 'react';
+
+type FaqsPageProps = {
+  onNavigateHome: () => void;
+};
+
+const faqs = [
+  {
+    question: 'How long does it take to receive my order?',
+    answer:
+      'On average, 7–10 business days, depending on customization and location. We keep you updated every step of the way.',
+  },
+  {
+    question: 'How can an album preserve memories forever?',
+    answer:
+      'Photos on a phone may fade with time, but an album you can hold in your hands keeps your memories alive for generations.',
+  },
+  {
+    question: 'What makes Stories for You unique?',
+    answer:
+      'We blend premium printing, thoughtful design, and your personal memories into creations that will remain meaningful for years to come.',
+  },
+  {
+    question: 'What if I want to make changes after placing the order?',
+    answer:
+      'Once you place the order, our team will connect with you. At that time, you can share any changes or updates you’d like, and we’ll make sure to incorporate them.',
+  },
+  {
+    question: 'Is there a limit to the number of photos I can include?',
+    answer:
+      'The number of photos depends on the number of pages. Each album can include up to approximately 70 photos.',
+  },
+  {
+    question: 'Is my payment information safe?',
+    answer:
+      'Yes, all payments are processed through trusted, encrypted gateways. We do not store your card or payment details.',
+  },
+];
+
+const FaqsPage = ({ onNavigateHome }: FaqsPageProps) => {
+  const [openIndex, setOpenIndex] = useState(0);
+
+  const toggleIndex = (index: number) => {
+    setOpenIndex((prev) => (prev === index ? -1 : index));
+  };
+
+  return (
+    <main id="faqs" className="bg-[#f5f1e8] py-16 px-4 sm:px-6">
+      <div className="max-w-6xl mx-auto space-y-12">
+        <header className="text-center space-y-3">
+          <h1 className="text-3xl sm:text-4xl font-serif text-[#1a4d3a]">Frequently Asked Questions</h1>
+          <p className="text-sm sm:text-base text-[#6b7f7a] max-w-2xl mx-auto px-2">
+            Find quick answers to the questions we hear most. If you need more help, our team is just a message away.
+          </p>
+        </header>
+
+        <section className="grid gap-4 md:grid-cols-2">
+          {faqs.map(({ question, answer }, index) => {
+            const isOpen = index === openIndex;
+            return (
+              <div key={question} className="rounded-2xl bg-white shadow-sm shadow-[#1a4d3a]/10 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => toggleIndex(index)}
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm sm:text-base font-semibold text-[#1a4d3a]"
+                >
+                  <span>{question}</span>
+                  {isOpen ? <Minus size={18} /> : <Plus size={18} />}
+                </button>
+                {isOpen && <p className="px-5 pb-4 text-sm text-[#6b7f7a] leading-relaxed">{answer}</p>}
+              </div>
+            );
+          })}
+        </section>
+
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={onNavigateHome}
+            className="text-sm font-semibold text-[#1a4d3a] underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] rounded-full px-4 py-2"
+          >
+            Back to Home
+          </button>
+        </div>
+      </div>
+    </main>
+  );
+};
+
+export default FaqsPage;

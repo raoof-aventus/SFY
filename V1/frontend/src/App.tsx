@@ -1,0 +1,577 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import Header from './components/Header';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import AboutPage from './pages/About';
+import LoginPage from './pages/Login';
+import UserDashboardPage from './pages/UserDashboard';
+import DesignAlbumPage from './pages/design/DesignAlbumPage';
+import DesignBookPage from './pages/bookDesign/DesignBookPage';
+import BlogsPage from './pages/Blogs';
+import FaqsPage from './pages/Faqs';
+import PrivacyPolicyPage from './pages/PrivacyPolicy';
+import TermsConditionsPage from './pages/TermsConditions';
+import ReturnPolicyPage from './pages/ReturnPolicy';
+import ContactPage from './pages/Contact';
+import BirthdayOccasionPage from './pages/occasions/Birthday';
+import WeddingOccasionPage from './pages/occasions/Wedding';
+import AnniversaryOccasionPage from './pages/occasions/Anniversary';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Navigation, Pagination, Autoplay } from 'swiper/modules';
+
+import 'swiper/css';
+import 'swiper/css/navigation';
+import 'swiper/css/pagination';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { clearUserSession, loadUserSession, StoredUserSession } from './utils/userSession';
+
+type AppPage =
+  | 'home'
+  | 'about'
+  | 'contact'
+  | 'design'
+  | 'design-book'
+  | 'blogs'
+  | 'faqs'
+  | 'login'
+  | 'dashboard'
+  | 'privacy'
+  | 'terms'
+  | 'returns'
+  | 'occasion-birthday'
+  | 'occasion-anniversary'
+  | 'occasion-wedding';
+
+const pageToPath: Record<AppPage, string> = {
+  home: '/',
+  about: '/about',
+  contact: '/contact',
+  design: '/design',
+  'design-book': '/design/book',
+  blogs: '/blogs',
+  faqs: '/faqs',
+  login: '/login',
+  dashboard: '/dashboard',
+  privacy: '/privacy',
+  terms: '/terms',
+  returns: '/returns',
+  'occasion-birthday': '/occasions/birthday',
+  'occasion-anniversary': '/occasions/anniversary',
+  'occasion-wedding': '/occasions/wedding',
+};
+
+const normalizePathname = (pathname: string) => {
+  if (!pathname) {
+    return '/';
+  }
+  if (pathname === '/') {
+    return pathname;
+  }
+  return pathname.replace(/\/+$/, '') || '/';
+};
+
+const getPageFromPath = (pathname: string): AppPage => {
+  const normalized = normalizePathname(pathname);
+  const match = (Object.entries(pageToPath) as Array<[AppPage, string]>).find(([, path]) => path === normalized);
+  return match ? match[0] : 'home';
+};
+
+
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
+  );
+}
+
+function AppContent() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const activePage = useMemo(() => getPageFromPath(location.pathname), [location.pathname]);
+  const [isChromeVisible, setChromeVisible] = useState(true);
+  const [postLoginDestination, setPostLoginDestination] = useState<'design-book' | null>(null);
+  const [session, setSession] = useState<StoredUserSession | null>(() => loadUserSession());
+
+  const handleNavigate = useCallback((page: AppPage) => {
+    const targetPath = pageToPath[page] ?? '/';
+    navigate(targetPath);
+    if (page !== 'login') {
+      setPostLoginDestination(null);
+    }
+  }, [navigate]);
+
+  const handleRequireLogin = useCallback((destination: 'design-book') => {
+    setPostLoginDestination(destination);
+    handleNavigate('login');
+  }, [handleNavigate]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (activePage !== 'design') {
+      setChromeVisible(true);
+    }
+  }, [activePage]);
+
+  useEffect(() => {
+    setSession(loadUserSession());
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return undefined;
+    }
+    const handleStorage = () => {
+      setSession(loadUserSession());
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
+  const handleLoginSuccess = useCallback(() => {
+    setSession(loadUserSession());
+    if (postLoginDestination) {
+      handleNavigate(postLoginDestination);
+    } else {
+      handleNavigate('dashboard');
+    }
+  }, [handleNavigate, postLoginDestination]);
+
+  const handleLogout = useCallback(() => {
+    clearUserSession();
+    setSession(null);
+    setPostLoginDestination(null);
+    handleNavigate('home');
+  }, [handleNavigate]);
+
+  return (
+    <div className="min-h-screen bg-[#f5f1e8]">
+      <Header onNavigate={handleNavigate} />
+
+      {isChromeVisible && (
+        <Navbar
+          activePage={activePage}
+          onNavigate={handleNavigate}
+          onRequireLogin={handleRequireLogin}
+          userSession={session}
+          onLogout={handleLogout}
+        />
+      )}
+
+      <Routes>
+        <Route
+          path="/"
+          element={
+        <main id="home" className="relative">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-12">
+          <div className="bg-[#1a4d3a] text-white rounded-3xl p-10 sm:p-12 lg:p-16 flex flex-col justify-center min-h-[420px]">
+            <h2 className="text-lg sm:text-xl font-script mb-4 sm:mb-6 italic" style={{ fontFamily: 'cursive' }}>
+              Welcome To Stories For You!
+            </h2>
+
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-4 sm:mb-6">
+              Your Moments, Your Masterpiece
+            </h1>
+
+            <p className="text-base sm:text-lg mb-6 sm:mb-8 text-gray-200">
+              Design a book that captures your memories, all in less than 10 minutes.
+            </p>
+
+            <button
+              type="button"
+              onClick={() => handleNavigate('design-book')}
+              className="bg-[#2d3b35] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold hover:bg-[#3d4b45] transition-colors flex items-center gap-3 w-full sm:w-fit justify-center sm:justify-start"
+            >
+              Design Your Book
+              <ArrowRight size={20} />
+            </button>
+          </div>
+
+          <div className="relative py-4 sm:py-8 lg:py-16">
+            <div className="grid grid-cols-2 gap-4 sm:gap-6">
+              <div className="transform lg:translate-y-12">
+                <img
+                  src="https://images.pexels.com/photos/8613089/pexels-photo-8613089.jpeg?auto=compress&cs=tinysrgb&w=600"
+                  alt="Photo book with flowers"
+                  className="w-full h-44 sm:h-56 object-cover rounded-3xl shadow-lg"
+                />
+              </div>
+
+              <div>
+                <img
+                  src="https://images.pexels.com/photos/3768131/pexels-photo-3768131.jpeg?auto=compress&cs=tinysrgb&w=600"
+                  alt="Family reading together"
+                  className="w-full h-48 sm:h-56 object-cover rounded-3xl shadow-lg"
+                />
+              </div>
+
+              <div>
+                <img
+                  src="https://images.pexels.com/photos/3184398/pexels-photo-3184398.jpeg?auto=compress&cs=tinysrgb&w=600"
+                  alt="Friends with books"
+                  className="w-full h-48 sm:h-56 object-cover rounded-3xl shadow-lg"
+                />
+              </div>
+
+              <div className="transform lg:translate-y-12">
+                <img
+                  src="https://images.pexels.com/photos/1148399/pexels-photo-1148399.jpeg?auto=compress&cs=tinysrgb&w=600"
+                  alt="Blue books"
+                  className="w-full h-44 sm:h-56 object-cover rounded-3xl shadow-lg"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6 mt-16">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-2 lg:gap-12">
+            <div className="flex justify-center order-1 lg:order-none">
+              <img
+                src="https://images.pexels.com/photos/5632399/pexels-photo-5632399.jpeg?auto=compress&cs=tinysrgb&w=600"
+                alt="Books and coffee with memories"
+                className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-cover rounded-4xl shadow-xl"
+              />
+            </div>
+
+            <div className="text-center lg:text-left">
+              <h3 className="text-[#5b7f74] font-cursive text-base sm:text-lg mb-3 sm:mb-4" style={{ fontFamily: 'cursive' }}>
+                About Us
+              </h3>
+
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1a4d3a] leading-tight mb-4 sm:mb-6">
+                Where Memories Find A Home
+              </h2>
+
+              <p className="text-[#6b7f7a] text-base sm:text-lg leading-relaxed mb-6 sm:mb-8">
+                Photographs and stories aren't just keepsakes, they're living moments, revealing who we are and what we hold dear. From a parent's proud smile to a child's infectious laugh, every layout is designed to turn fleeting moments into timeless keepsakes you can touch, share, and cherish.
+              </p>
+
+              <div className="space-y-4 mb-8 sm:mb-10">
+                <div className="flex items-start gap-4 justify-center lg:justify-start">
+                  <div className="flex-shrink-0 mt-1">
+                    <svg className="w-6 h-6 text-[#1a4d3a]" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <p className="text-[#6b7f7a] text-sm sm:text-base text-left">
+                    Personalized storybooks for your loved ones
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-4 justify-center lg:justify-start">
+                  <div className="flex-shrink-0 mt-1">
+                    <svg className="w-6 h-6 text-[#1a4d3a]" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <p className="text-[#6b7f7a] text-sm sm:text-base text-left">
+                    Perfect for birthdays, anniversaries, weddings, baby milestones and more
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-4 justify-center lg:justify-start">
+                  <div className="flex-shrink-0 mt-1">
+                    <svg className="w-6 h-6 text-[#1a4d3a]" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <p className="text-[#6b7f7a] text-sm sm:text-base text-left">
+                    Your story, your photos, your memories - preserved beautifully
+                  </p>
+                </div>
+              </div>
+
+              <button className="bg-[#2d3b35] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold hover:bg-[#1a4d3a] transition-colors inline-flex items-center gap-3">
+                Discover More
+                <ArrowRight size={20} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white py-16 px-4 sm:px-6 border-b border-gray-200">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-6">
+            <div className="text-center px-4">
+              <div className="flex justify-center mb-6">
+                <svg className="w-12 h-12 text-[#1a4d3a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                </svg>
+              </div>
+              <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">Pricing</h3>
+              <p className="text-[#6b7f7a] text-sm">Starting from Rs. 11,999/-</p>
+            </div>
+
+            <div className="text-center px-4 sm:border-l sm:border-r sm:border-gray-300">
+              <div className="flex justify-center mb-6">
+                <svg className="w-12 h-12 text-[#1a4d3a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C6.5 6.253 2 10.998 2 17s4.5 10.747 10 10.747c5.5 0 10-4.998 10-10.747 0-6.002-4.5-10.747-10-10.747z" />
+                </svg>
+              </div>
+              <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">Book Sizes</h3>
+              <p className="text-[#6b7f7a] text-sm">Multiple standard options and custom sizes 8x8 & 10x10 inches</p>
+            </div>
+
+            <div className="text-center px-4">
+              <div className="flex justify-center mb-6">
+                <svg className="w-12 h-12 text-[#1a4d3a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C6.5 6.253 2 10.998 2 17s4.5 10.747 10 10.747c5.5 0 10-4.998 10-10.747 0-6.002-4.5-10.747-10-10.747z" />
+                </svg>
+              </div>
+              <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">No. of Pages</h3>
+              <p className="text-[#6b7f7a] text-sm">20 to 30 pages suitable to your needs.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-2 lg:gap-16">
+            <div className="text-center lg:text-left">
+              <h3 className="text-[#5b7f74] font-cursive text-base sm:text-lg mb-4 sm:mb-6" style={{ fontFamily: 'cursive' }}>
+                Albums
+              </h3>
+
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1a4d3a] leading-tight mb-6 sm:mb-8">
+                Preserve More Than Just Pictures
+              </h2>
+
+              <p className="text-[#6b7f7a] text-base sm:text-lg leading-relaxed mb-6 sm:mb-8">
+                Our handcrafted albums bring your photos and memories to life in a way that feels personal and lasting. Whether it's your wedding day, a milestone birthday, a family holiday, or the little in-between moments that mean the most, we design albums that are as beautiful as the memories they hold.
+              </p>
+
+              <button
+                className="bg-[#2d3b35] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold hover:bg-[#1a4d3a] transition-colors inline-flex items-center gap-3"
+                type="button"
+                onClick={() => handleNavigate('design')}
+              >
+                Design Your Album
+                <ArrowRight size={20} />
+              </button>
+            </div>
+
+            <div className="flex justify-center">
+              <img
+                src="https://images.pexels.com/photos/3825517/pexels-photo-3825517.jpeg?auto=compress&cs=tinysrgb&w=600"
+                alt="Photo albums on desk"
+                className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-cover rounded-2xl shadow-xl"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white py-20 px-4 sm:px-6">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center mb-12 sm:mb-16">
+              <h3 className="text-[#5b7f74] font-cursive text-lg sm:text-xl mb-3 sm:mb-4" style={{ fontFamily: 'cursive' }}>
+                Steps
+              </h3>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1a4d3a] leading-tight">
+                Your Memories, Our Craft
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
+              <div className="text-center px-4">
+                <div className="flex justify-center mb-6">
+                  <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-blue-300 via-purple-300 to-pink-300 flex items-center justify-center shadow-lg overflow-hidden">
+                    <img
+                      src="https://images.pexels.com/photos/3807517/pexels-photo-3807517.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop"
+                      alt="Share Your Moments"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-[#1a4d3a] mb-3">Share Your Moments</h3>
+                <p className="text-[#6b7f7a] text-sm sm:text-base leading-relaxed">
+                  Send us your photos and captions about the moments you want to preserve.
+                </p>
+              </div>
+
+              <div className="text-center px-4">
+                <div className="flex justify-center mb-6">
+                  <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-teal-300 via-cyan-300 to-blue-300 flex items-center justify-center shadow-lg overflow-hidden">
+                    <img
+                      src="https://images.pexels.com/photos/3807517/pexels-photo-3807517.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop"
+                      alt="We Design with Heart"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-[#1a4d3a] mb-3">We Design with Heart</h3>
+                <p className="text-[#6b7f7a] text-sm sm:text-base leading-relaxed">
+                  Our team carefully arranges your memories into a beautiful flow, adding layouts, colors, and details that reflect the essence of your journey.
+                </p>
+              </div>
+
+              <div className="text-center px-4">
+                <div className="flex justify-center mb-6">
+                  <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-pink-300 via-rose-300 to-orange-300 flex items-center justify-center shadow-lg overflow-hidden">
+                    <img
+                      src="https://images.pexels.com/photos/3807517/pexels-photo-3807517.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop"
+                      alt="Receive Your Masterpiece"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-[#1a4d3a] mb-3">Receive Your Masterpiece</h3>
+                <p className="text-[#6b7f7a] text-sm sm:text-base leading-relaxed">
+                  A timeless creation to relive and share whenever you wish.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6">
+          <div className="text-center mb-10 sm:mb-16">
+            <h3 className="text-[#5b7f74] font-cursive text-xl sm:text-2xl" style={{ fontFamily: 'cursive' }}>
+              Perfect For Every Relationship
+            </h3>
+          </div>
+
+          <Swiper
+            modules={[Navigation, Pagination, Autoplay]}
+            spaceBetween={30}
+            slidesPerView={3}
+            navigation
+            pagination={{ clickable: true }}
+            autoplay={{ delay: 1000, disableOnInteraction: false }}
+            breakpoints={{
+              640: {
+                slidesPerView: 1,
+                spaceBetween: 20,
+              },
+              768: {
+                slidesPerView: 2,
+                spaceBetween: 40,
+              },
+              1024: {
+                slidesPerView: 3,
+                spaceBetween: 50,
+              },
+            }}
+          >
+            {[
+              "https://images.pexels.com/photos/3807517/pexels-photo-3807517.jpeg?auto=compress&cs=tinysrgb&w=500&h=500&fit=crop",
+              "https://images.pexels.com/photos/3775517/pexels-photo-3775517.jpeg?auto=compress&cs=tinysrgb&w=500&h=500&fit=crop",
+              "https://images.pexels.com/photos/8613089/pexels-photo-8613089.jpeg?auto=compress&cs=tinysrgb&w=600",
+              "https://images.pexels.com/photos/3768131/pexels-photo-3768131.jpeg?auto=compress&cs=tinysrgb&w=600",
+              "https://images.pexels.com/photos/3184398/pexels-photo-3184398.jpeg?auto=compress&cs=tinysrgb&w=600",
+              "https://images.pexels.com/photos/1148399/pexels-photo-1148399.jpeg?auto=compress&cs=tinysrgb&w=600",
+            ].map((url, index) => (
+              <SwiperSlide key={index}>
+                <img
+                  src={url}
+                  alt={`Slider image ${index + 1}`}
+                  className="w-full h-64 object-cover rounded-2xl shadow-lg"
+                />
+              </SwiperSlide>
+            ))}
+          </Swiper>
+        </section>
+        </main>
+          }
+        />
+        <Route
+          path="/about"
+          element={
+            <AboutPage
+              onNavigateHome={() => handleNavigate('home')}
+              onNavigateDesignBook={() => handleNavigate('design-book')}
+              onNavigateDesignAlbum={() => handleNavigate('design')}
+            />
+          }
+        />
+        <Route
+          path="/contact"
+          element={<ContactPage onNavigateHome={() => handleNavigate('home')} />}
+        />
+        <Route
+          path="/design"
+          element={
+            <DesignAlbumPage
+              onNavigateHome={() => handleNavigate('home')}
+              onChromeVisibilityChange={setChromeVisible}
+            />
+          }
+        />
+        <Route
+          path="/design/book"
+          element={<DesignBookPage onNavigateHome={() => handleNavigate('home')} />}
+        />
+        <Route
+          path="/occasions/birthday"
+          element={
+            <BirthdayOccasionPage
+              onDesignBook={() => handleNavigate('design-book')}
+              onDesignAlbum={() => handleNavigate('design')}
+            />
+          }
+        />
+        <Route
+          path="/occasions/anniversary"
+          element={
+            <AnniversaryOccasionPage
+              onDesignBook={() => handleNavigate('design-book')}
+              onDesignAlbum={() => handleNavigate('design')}
+            />
+          }
+        />
+        <Route
+          path="/occasions/wedding"
+          element={
+            <WeddingOccasionPage
+              onDesignBook={() => handleNavigate('design-book')}
+              onDesignAlbum={() => handleNavigate('design')}
+            />
+          }
+        />
+        <Route
+          path="/blogs"
+          element={<BlogsPage onNavigateHome={() => handleNavigate('home')} />}
+        />
+        <Route
+          path="/faqs"
+          element={<FaqsPage onNavigateHome={() => handleNavigate('home')} />}
+        />
+        <Route
+          path="/login"
+          element={
+            <LoginPage
+              onNavigateHome={() => handleNavigate('home')}
+              onLoginSuccess={handleLoginSuccess}
+            />
+          }
+        />
+        <Route
+          path="/dashboard"
+          element={
+            <UserDashboardPage
+              onNavigateHome={() => handleNavigate('home')}
+              onLogout={handleLogout}
+            />
+          }
+        />
+        <Route
+          path="/privacy"
+          element={<PrivacyPolicyPage onNavigateHome={() => handleNavigate('home')} />}
+        />
+        <Route
+          path="/terms"
+          element={<TermsConditionsPage onNavigateHome={() => handleNavigate('home')} />}
+        />
+        <Route
+          path="/returns"
+          element={<ReturnPolicyPage onNavigateHome={() => handleNavigate('home')} />}
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+
+      {isChromeVisible && <Footer onNavigate={handleNavigate} />}
+    </div>
+  );
+}
+
+export default App;

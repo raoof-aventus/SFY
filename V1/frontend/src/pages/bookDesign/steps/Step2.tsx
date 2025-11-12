@@ -1,0 +1,90 @@
+import { OrderData } from '../types';
+
+type Step2Props = {
+  orderData: OrderData;
+  updateOrderData: (data: Partial<OrderData>) => void;
+  onNext: () => void;
+  onBack: () => void;
+};
+
+export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props) {
+  const canProceed = Boolean(orderData.bookSize) && typeof orderData.pages === 'number';
+
+  return (
+    <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
+      <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive' }}>
+        Step 2: Select Size &amp; Pages
+      </h2>
+
+      <div className="mb-8">
+        <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
+          Book Size*
+        </label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {[
+            { size: '8x8' as const, label: '(8" x 8")', heightClass: 'h-32' },
+            { size: '10x10' as const, label: '(10" x 10")', heightClass: 'h-36 sm:h-40' },
+          ].map(({ size, label, heightClass }) => (
+            <button
+              key={size}
+              type="button"
+              onClick={() => updateOrderData({ bookSize: size })}
+              className={`border-2 rounded-xl p-4 sm:p-6 transition-all ${
+                orderData.bookSize === size ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
+              }`}
+            >
+              <div className={`w-full ${heightClass} bg-[#e8dcc4] rounded-lg mb-3`} />
+              <p className="text-center" style={{ fontFamily: 'cursive' }}>
+                {label}
+              </p>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mb-6">
+        <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
+          Select number of pages*
+        </label>
+        <div className="flex flex-col sm:flex-row gap-4">
+          {[20, 25, 30].map((count) => (
+            <button
+              key={count}
+              type="button"
+              onClick={() => updateOrderData({ pages: count })}
+              className={`flex-1 border-2 rounded-xl px-6 py-4 transition-all ${
+                orderData.pages === count ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
+              }`}
+            >
+              <p className="text-center" style={{ fontFamily: 'cursive' }}>
+                {count} pages
+              </p>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-col sm:flex-row justify-between gap-4 mt-8">
+        <button
+          type="button"
+          onClick={onBack}
+          className="px-6 sm:px-8 py-3 bg-gray-800 text-white rounded-full hover:bg-gray-900 transition-colors"
+          style={{ fontFamily: 'cursive' }}
+        >
+          Back
+        </button>
+        <button
+          type="button"
+          onClick={onNext}
+          disabled={!canProceed}
+          className="px-6 sm:px-8 py-3 bg-[#1a4d3f] text-white rounded-full hover:bg-[#2a5d4f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          style={{ fontFamily: 'cursive' }}
+        >
+          Next Step
+        </button>
+      </div>
+    </section>
+  );
+}
+
+export default Step2;

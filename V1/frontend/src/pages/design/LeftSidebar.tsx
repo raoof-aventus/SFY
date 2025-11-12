@@ -1,0 +1,197 @@
+import { CSSProperties, useState } from 'react';
+import { Wand2, Grid3x3, List, Upload, Trash2, } from 'lucide-react';
+import { UploadedImage, ViewMode } from './types';
+
+interface LeftSidebarProps {
+  images: UploadedImage[];
+  viewMode: ViewMode;
+  onViewModeChange: (mode: ViewMode) => void;
+  onUpload: (files: FileList) => void;
+  onDeleteImage: (id: string) => void;
+  onAutoFill: () => void;
+  uploadProgress: number;
+  onReplaceImage?: (id: string) => void;
+  className?: string;
+  style?: CSSProperties;
+}
+
+export default function LeftSidebar({
+  images,
+  viewMode,
+  onViewModeChange,
+  onUpload,
+  onDeleteImage,
+  onAutoFill,
+  uploadProgress,
+  className,
+  style,
+}: LeftSidebarProps) {
+  const [isDragging, setIsDragging] = useState(false);
+
+  const handleDragOver = (event: React.DragEvent) => {
+    event.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = () => {
+    setIsDragging(false);
+  };
+
+  const handleDrop = (event: React.DragEvent) => {
+    event.preventDefault();
+    setIsDragging(false);
+    if (event.dataTransfer.files?.length) {
+      onUpload(event.dataTransfer.files);
+    }
+  };
+
+  const handleFileInput = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files?.length) {
+      onUpload(event.target.files);
+      event.target.value = '';
+    }
+  };
+
+  const gridClass =
+    viewMode === 'large'
+      ? 'grid-cols-2 sm:grid-cols-3'
+      : viewMode === 'small'
+      ? 'grid-cols-3 sm:grid-cols-4'
+      : 'grid-cols-1';
+
+  const imageHeight =
+    viewMode === 'large' ? 'h-24' : viewMode === 'small' ? 'h-16' : 'h-12';
+
+  return (
+    <div className={`flex h-full flex-col bg-white ${className ?? ''}`} style={style}>
+      <div className="p-4 border-b border-gray-200">
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-sm font-medium">Upload</span>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={onAutoFill}
+              className="p-1.5 hover:bg-gray-100 rounded transition-colors"
+              title="Autofill"
+              type="button"
+            >
+              <Wand2 className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => onViewModeChange('large')}
+              className={`p-1.5 rounded transition-colors ${
+                viewMode === 'large' ? 'bg-gray-800 text-white' : 'hover:bg-gray-100'
+              }`}
+              title="Large Icons"
+              type="button"
+            >
+              <Grid3x3 className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => onViewModeChange('small')}
+              className={`p-1.5 rounded transition-colors ${
+                viewMode === 'small' ? 'bg-gray-800 text-white' : 'hover:bg-gray-100'
+              }`}
+              title="Small Icons"
+              type="button"
+            >
+              <Grid3x3 className="w-3 h-3" />
+            </button>
+            <button
+              onClick={() => onViewModeChange('list')}
+              className={`p-1.5 rounded transition-colors ${
+                viewMode === 'list' ? 'bg-gray-800 text-white' : 'hover:bg-gray-100'
+              }`}
+              title="List View"
+              type="button"
+            >
+              <List className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <div
+          className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+            isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300'
+          }`}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+        >
+          <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+          <p className="text-sm text-gray-600 mb-2">Drag & drop images here</p>
+          <label className="text-xs text-blue-600 cursor-pointer hover:underline">
+            or browse files
+            <input
+              type="file"
+              multiple
+              accept="image/*"
+              className="hidden"
+              onChange={handleFileInput}
+            />
+          </label>
+        </div>
+
+        {uploadProgress > 0 && uploadProgress < 100 && (
+          <div className="mt-3">
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div
+                className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                style={{ width: `${uploadProgress}%` }}
+              />
+            </div>
+            <p className="text-xs text-gray-600 mt-1 text-center">{uploadProgress}%</p>
+          </div>
+        )}
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-4">
+        <div className={`grid gap-2 ${gridClass}`}>
+          {images.map((image) => (
+            <div
+              key={image.id}
+              className="relative group cursor-pointer border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow"
+              draggable
+              onDragStart={(event) => {
+                event.dataTransfer.setData('text/plain', image.id);
+                event.dataTransfer.effectAllowed = 'copy';
+              }}
+            >
+              <img
+                src={image.image_url}
+                alt={image.file_name}
+                className={`w-full object-cover ${imageHeight}`}
+              />
+              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+                
+                <button
+                  onClick={() => onDeleteImage(image.id)}
+                  className="p-1.5 bg-white rounded hover:bg-gray-100"
+                  title="Delete"
+                  type="button"
+                >
+                  <Trash2 className="w-3 h-3" />
+                </button>
+                
+              </div>
+              {viewMode === 'list' && <p className="text-xs p-1 truncate">{image.file_name}</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="p-4 border-t border-gray-200">
+        <label className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 px-4 rounded-lg cursor-pointer flex items-center justify-center gap-2 transition-colors">
+          <Upload className="w-4 h-4" />
+          Upload images
+          <input
+            type="file"
+            multiple
+            accept="image/*"
+            className="hidden"
+            onChange={handleFileInput}
+          />
+        </label>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,208 @@
+import { CSSProperties } from 'react';
+import { LayoutGrid, Palette, Type, ZoomIn, ZoomOut } from 'lucide-react';
+import { AlbumPage, LayoutTemplateId, layoutTemplates } from './layouts';
+import { coverColors } from './constants';
+
+type RightSidebarProps = {
+  page: AlbumPage | null;
+  selectedSlotId: string | null;
+  onSlotZoomChange: (slotId: string, zoom: number) => void;
+  onTextChange: (value: string) => void;
+  onLayoutChange: (layoutId: LayoutTemplateId) => void;
+  onBackgroundChange: (color: string) => void;
+  className?: string;
+  style?: CSSProperties;
+  isLocked?: boolean;
+  lockedCopy?: {
+    title: string;
+    message: string;
+  } | null;
+};
+
+export default function RightSidebar({
+  page,
+  selectedSlotId,
+  onSlotZoomChange,
+  onTextChange,
+  onLayoutChange,
+  onBackgroundChange,
+  className,
+  style,
+  isLocked = false,
+  lockedCopy,
+}: RightSidebarProps) {
+  if (!page) {
+    return (
+      <div
+        className={`bg-white flex items-center justify-center text-sm text-gray-500 ${className ?? 'w-80 border-l border-gray-200'}`}
+        style={style}
+      >
+        Select a page to edit its settings.
+      </div>
+    );
+  }
+
+  if (isLocked) {
+    return (
+      <div className={`bg-white flex flex-col h-full ${className ?? 'w-80 border-l border-gray-200'}`} style={style}>
+        <div className="p-6 space-y-3">
+          <p className="text-base font-semibold text-gray-800">{lockedCopy?.title ?? 'Editing locked'}</p>
+          <p className="text-sm text-gray-600">
+            {lockedCopy?.message ?? 'This page cannot be edited in the builder.'}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const selectedSlot = page.slots.find((slot) => slot.id === selectedSlotId) ?? null;
+  const slotZoom = selectedSlot?.zoom ?? 1;
+
+  return (
+    <div
+      className={`bg-white flex flex-col h-full overflow-y-auto ${className ?? 'w-80 border-l border-gray-200'}`}
+      style={style}
+    >
+      <div className="p-1 border-b border-gray-200">
+        <h3 className="text-sm font-semibold mb-3 flex items-center gap-1">
+          <Type className="w-4 h-4" />
+          Caption
+        </h3>
+        <textarea
+          value={page.text}
+          onChange={(event) => onTextChange(event.target.value)}
+          placeholder="Add caption text..."
+          rows={2}
+          className="w-full px-1 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+        />
+
+      </div>
+        <div className="p-1 border-b border-gray-200">
+        <h3 className="text-sm font-semibold mb-3 flex items-center gap-1">
+          <LayoutGrid className="w-4 h-4" />
+          Layout
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 auto-rows-[minmax(90px,1fr)] max-h-64 overflow-y-auto pr-1">
+          {layoutTemplates.map((template) => {
+            const isSelected = page.layoutId === template.id;
+            return (
+              <button
+                key={template.id}
+                type="button"
+                onClick={() => onLayoutChange(template.id)}
+                aria-label={template.label}
+                title={template.label}
+                className={`group relative flex h-full w-full items-center justify-center rounded-2xl border-2 bg-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+                  isSelected
+                    ? 'border-blue-500 bg-blue-50 shadow-sm'
+                    : 'border-gray-200 bg-white hover:border-gray-300'
+                }`}
+              >
+                <span className="sr-only">{template.label}</span>
+                <div className="pointer-events-none flex h-full w-full items-center justify-center p-1">
+                  <div
+                    className={`flex h-full w-full items-center justify-center rounded-2xl border ${
+                      isSelected ? 'border-blue-200 bg-white' : 'border-gray-200 bg-gray-50'
+                    }`}
+                  >
+                    <div className="w-full h-full rounded-xl p-1">
+                      <div className={`grid h-full w-full ${template.previewClass}`}>
+                        {Array.from({ length: template.slotCount }).map((_, index) => (
+                          <div
+                            key={`${template.id}-slot-${index}`}
+                            className={`rounded-md border ${
+                              isSelected ? 'border-blue-300 bg-blue-50' : 'border-gray-300 bg-white'
+                            } ${template.previewSlotClassNames?.[index] ?? ''}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="p-1 border-b border-gray-200">
+        <h3 className="text-sm font-semibold mb-3 flex items-center gap-1">
+          <ZoomIn className="w-4 h-4" />
+          Image zoom
+        </h3>
+        {selectedSlot ? (
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onSlotZoomChange(selectedSlot.id, Math.max(0.5, slotZoom - 0.1))}
+                className="p-1 bg-gray-100 hover:bg-gray-200 rounded transition-colors"
+              >
+                <ZoomOut className="w-4 h-4" />
+              </button>
+              <input
+                type="range"
+                min={0.5}
+                max={2}
+                step={0.05}
+                value={slotZoom}
+                onChange={(event) => onSlotZoomChange(selectedSlot.id, parseFloat(event.target.value))}
+                className="flex-1"
+              />
+              <button
+                type="button"
+                onClick={() => onSlotZoomChange(selectedSlot.id, Math.min(2, slotZoom + 0.1))}
+                className="p-1 bg-gray-100 hover:bg-gray-200 rounded transition-colors"
+              >
+                <ZoomIn className="w-4 h-4" />
+              </button>
+             
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-gray-500">Select an image slot to adjust zoom.</p>
+        )}
+      </div>
+
+      
+
+      <div className="p-1">
+        <h3 className="text-sm font-semibold mb-3 flex items-center gap-1">
+          <Palette className="w-4 h-4" />
+          Background
+        </h3>
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1">
+            <input
+              type="color"
+              value={page.background}
+              onChange={(event) => onBackgroundChange(event.target.value)}
+              className="w-10 h-10 border border-gray-300 rounded cursor-pointer"
+            />
+            <input
+              type="text"
+              value={page.background}
+              onChange={(event) => onBackgroundChange(event.target.value)}
+              className="flex-1 px-2 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div className="grid grid-cols-6 gap-1">
+            {coverColors.map((color) => (
+              <button
+                key={color}
+                type="button"
+                onClick={() => onBackgroundChange(color)}
+                className={`w-full aspect-square rounded border-2 transition-all ${
+                  page.background === color ? 'border-blue-500 scale-110' : 'border-gray-300'
+                }`}
+                style={{ backgroundColor: color }}
+                title={color}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      
+    </div>
+  );
+}
