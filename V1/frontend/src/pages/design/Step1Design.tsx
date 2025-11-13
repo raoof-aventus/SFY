@@ -21,6 +21,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
   const hasCoverColor = Boolean(coverInfo.coverColor);
   const hasFontSelection = Boolean(coverInfo.selectedFont?.label);
   const isFormValid = isCoverPhotoCustom && trimmedTitle.length > 0 && trimmedSubtitle.length > 0 && hasCoverColor && hasFontSelection;
+  const caveatFontStyle = { fontFamily: 'Caveat, cursive' };
 
   const openFilePicker = () => {
     fileInputRef.current?.click();
@@ -62,7 +63,12 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[2fr_1fr]">
         <section className="rounded-3xl border border-[#e0eadf] bg-white px-6 py-8 shadow-2xl shadow-[#1a4d3a]/10 sm:px-8 lg:px-10">
           <header className="mb-8 text-center sm:text-left">
-            <h1 className="text-2xl sm:text-3xl font-serif text-[#1a4d3a]">Design Your Album</h1>
+            <h1
+              className="text-2xl sm:text-3xl text-[#1a4d3a]"
+              style={caveatFontStyle}
+            >
+              Design Your Album
+            </h1>
             <p className="mt-2 text-sm text-[#6b7f7a]">
               Personalise your cover and instantly preview how your keepsake will look before it goes to print.
             </p>
@@ -70,8 +76,8 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
 
           <form className="space-y-10" onSubmit={handleSubmit}>
             <fieldset className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              <div className="flex flex-col gap-2 text-sm font-semibold text-[#1a4d3a]">
-                Choose Cover Photo*
+              <div className="flex flex-col gap-2 text-sm text-[#1a4d3a]">
+                <span style={caveatFontStyle}>Choose Cover Photo*</span>
                 <button
                   type="button"
                   onClick={openFilePicker}
@@ -96,7 +102,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
               </div>
 
               <label className="flex flex-col gap-2 text-sm font-semibold text-[#1a4d3a]">
-                Album Title*
+                <span style={caveatFontStyle}>Album Title*</span>
                 <input
                   type="text"
                   value={coverInfo.albumTitle}
@@ -108,7 +114,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
               </label>
 
               <label className="flex flex-col gap-2 text-sm font-semibold text-[#1a4d3a]">
-                Album Sub Title*
+                <span style={caveatFontStyle}>Album Sub Title*</span>
                 <input
                   type="text"
                   value={coverInfo.albumSubtitle}
@@ -121,7 +127,12 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
             </fieldset>
 
             <section>
-              <p className="mb-4 text-sm font-semibold text-[#1a4d3a]">Select Cover Color*</p>
+              <p
+                className="mb-4 text-sm font-semibold text-[#1a4d3a]"
+                style={caveatFontStyle}
+              >
+                Select Cover Color*
+              </p>
               <div className="flex flex-wrap gap-3">
                 {coverColors.map((color) => (
                   <button
@@ -141,7 +152,12 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
             </section>
 
             <section>
-              <p className="mb-4 text-sm font-semibold text-[#1a4d3a]">Select a Font*</p>
+              <p
+                className="mb-4 text-sm font-semibold text-[#1a4d3a]"
+                style={caveatFontStyle}
+              >
+                Select a Font*
+              </p>
               <div className="flex flex-wrap gap-4">
                 {fontOptions.map((font) => (
                   <button
@@ -163,7 +179,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
 
             <section>
               <label className="flex flex-col gap-3 text-sm font-semibold text-[#1a4d3a]">
-                Special Notes*
+                <span style={caveatFontStyle}>Special Notes*</span>
                 <textarea
                   rows={4}
                   maxLength={500}
@@ -177,7 +193,12 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
             </section>
 
             <section>
-              <p className="mb-2 text-sm font-semibold text-[#1a4d3a]">Select number of pages*</p>
+              <p
+                className="mb-2 text-sm font-semibold text-[#1a4d3a]"
+                style={caveatFontStyle}
+              >
+                Select number of pages*
+              </p>
               <div className="flex flex-wrap gap-4">
                 {pageOptions.map((option) => (
                   <button
@@ -216,7 +237,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
               disabled={!isConfirmed || isSubmitting || !isFormValid}
               className="inline-flex items-center justify-center gap-3 rounded-full bg-[#1a4d3a] px-6 sm:px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-[#1a4d3a]/20 transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
             >
-              {isSubmitting ? 'Saving...' : 'Continue'}
+              <span style={caveatFontStyle}>{isSubmitting ? 'Saving...' : 'Proceed'}</span>
               <ArrowRight size={18} />
             </button>
             {!isFormValid && (
