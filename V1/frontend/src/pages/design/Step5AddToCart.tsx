@@ -54,6 +54,28 @@ export default function Step5AddToCart({
     ]
   );
 
+  const frontCoverPreview = useMemo(
+    () => ({
+      coverPhoto: coverInfo.coverPhoto,
+      albumTitle: coverInfo.albumTitle || 'Stories For You',
+      albumSubtitle: coverInfo.albumSubtitle || '2025 Edition',
+      coverColor: coverInfo.coverColor,
+      fontFamily: coverInfo.selectedFont.fontFamily,
+    }),
+    [
+      coverInfo.albumTitle,
+      coverInfo.albumSubtitle,
+      coverInfo.coverColor,
+      coverInfo.coverPhoto,
+      coverInfo.selectedFont.fontFamily,
+    ]
+  );
+  const previewImage = frontCoverPreview.coverPhoto || '/placeholder.jpg';
+  const previewTextColorClass = useMemo(() => {
+    const normalized = (frontCoverPreview.coverColor || '').trim().toLowerCase();
+    return normalized === '#ffffff' ? 'text-[#1a1a1a]' : 'text-white';
+  }, [frontCoverPreview.coverColor]);
+
   const [cartItems, setCartItems] = useState<CartItem[]>(
     () => (initialCart?.length ? initialCart.map((item) => ({ ...item })) : [defaultItem])
   );
@@ -178,12 +200,29 @@ export default function Step5AddToCart({
               {cartItems.map((item) => (
                 <article key={item.id} className="rounded-3xl border border-[#e0eadf] bg-white p-4 sm:p-6 shadow-sm">
                   <div className="flex flex-col gap-4 sm:flex-row">
-                    <div className="flex-shrink-0 w-full sm:w-36 rounded-2xl bg-[#f4f0e7] overflow-hidden border border-[#e0eadf]">
-                      {item.image ? (
-                        <img src={item.image} alt={item.title} className="h-full w-full object-cover" />
-                      ) : (
-                        <div className="flex h-32 items-center justify-center text-xs text-[#6b7f7a]">No cover preview</div>
-                      )}
+                    <div className="flex-shrink-0 w-full sm:w-36">
+                      <div className="overflow-hidden rounded-2xl border border-[#e0eadf] bg-white shadow-sm">
+                        <div className="h-[10rem] w-full overflow-hidden bg-[#f4f0e7]">
+                          <img
+                            src={previewImage}
+                            alt="Front cover preview"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <div
+                          className={`flex flex-col gap-1 px-3 py-2 text-[11px] ${previewTextColorClass}`}
+                          style={{
+                            backgroundColor: frontCoverPreview.coverColor,
+                            fontFamily: frontCoverPreview.fontFamily || 'serif',
+                          }}
+                        >
+                          <p className="truncate text-[16px] font-semibold leading-tight text-center">
+                            {frontCoverPreview.albumTitle}
+                          </p>
+                          <p className="truncate text-[14px] opacity-90 text-center">{frontCoverPreview.albumSubtitle}</p>
+                          <p className="text-[8px] uppercase tracking-[0.2em] opacity-80 text-center">Storiesforyou</p>
+                        </div>
+                      </div>
                     </div>
                     <div className="flex-1 space-y-3">
                       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
