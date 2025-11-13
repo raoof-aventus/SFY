@@ -21,8 +21,6 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
   const hasCoverColor = Boolean(coverInfo.coverColor);
   const hasFontSelection = Boolean(coverInfo.selectedFont?.label);
   const isFormValid = isCoverPhotoCustom && trimmedTitle.length > 0 && trimmedSubtitle.length > 0 && hasCoverColor && hasFontSelection;
-  const normalizedCoverColor = coverInfo.coverColor?.trim().toLowerCase() ?? '';
-  const previewTextColorClass = normalizedCoverColor === '#ffffff' ? 'text-[#1a1a1a]' : 'text-white';
 
   const openFilePicker = () => {
     fileInputRef.current?.click();
@@ -230,8 +228,8 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
         </section>
 
 <aside
-  className={`rounded-1xl border border-[#e0eadf] p-6 shadow-xl shadow-[#1a4d3a]/10 ${previewTextColorClass}`}
-  style={{ backgroundColor: coverInfo.coverColor || '#0d3b2e', height: 'min-content' }}
+  className="rounded-1xl border border-[#e0eadf] p-6 text-white shadow-xl shadow-[#1a4d3a]/10"
+  style={{ backgroundColor: coverInfo.coverColor || '#0d3b2e', height: 'min-content'  }}
 >
   <div className="overflow-hidden rounded-none">
     <img
@@ -245,13 +243,18 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
     className="mt-4 text-center"
     style={{ fontFamily: coverInfo.selectedFont.fontFamily }}
   >
-    <p className="text-2xl italic font-semibold">
+    <p className="text-2xl italic font-semibold text-white">
       {coverInfo.albumTitle || 'Stories For Your'}
     </p>
-    <p className="text-sm mt-1">
+    <p className="text-sm text-white mt-1">
       {coverInfo.albumSubtitle || '2025'}
     </p>
-    <p className="text-xs mt-3 opacity-90">Storiesforyou</p>
+    <p
+      className="text-xs mt-3 text-white opacity-90"
+      style={{ fontFamily: '"Th Sarabun New", serif' }}
+    >
+      Storiesforyou
+    </p>
   </div>
 </aside>
 
