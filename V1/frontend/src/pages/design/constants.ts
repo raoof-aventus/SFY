@@ -1,4 +1,5 @@
 export const coverColors = [
+  '#ffffff',
   '#f4e4d7',
   '#f6d9ff',
   '#f5c6d7',
@@ -14,6 +15,7 @@ export const coverColors = [
   '#8b0e13',
   '#0c3a9e',
   '#0f3b2c',
+  '#000000',
 ];
 
 export type FontOption = {
