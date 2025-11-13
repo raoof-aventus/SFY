@@ -34,11 +34,8 @@ export type CheckoutFormData = {
   phone: string;
   saveForNextTime: boolean;
   textUpdates: boolean;
-  paymentMethod: 'card' | 'cashfree';
-  cardNumber: string;
-  cardExpiry: string;
-  cardCvv: string;
-  cardName: string;
-  billingMatchesShipping: boolean;
   discountCode?: string;
+  paymentProvider?: 'razorpay';
+  paymentReferenceId?: string;
+  paymentOrderId?: string;
 };

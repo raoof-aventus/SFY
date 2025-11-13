@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '../../../lib/supabase';
+import { resolveApiUrl } from '../../../utils/apiBase';
 import { OrderData } from '../types';
 
 type Step7Props = {
@@ -9,12 +10,103 @@ type Step7Props = {
   onBack: () => void;
 };
 
+type RazorpaySuccessResponse = {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+};
+
+type RazorpayOptions = {
+  key: string;
+  amount: number;
+  currency: string;
+  order_id: string;
+  name: string;
+  description: string;
+  prefill?: {
+    name?: string;
+    email?: string;
+    contact?: string;
+  };
+  notes?: Record<string, string>;
+  handler: (response: RazorpaySuccessResponse) => void;
+  theme?: {
+    color?: string;
+  };
+};
+
+type RazorpayInstance = {
+  open: () => void;
+  on: (event: string, handler: (response: any) => void) => void;
+};
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: RazorpayOptions) => RazorpayInstance;
+  }
+}
+
+const RAZORPAY_SCRIPT_ID = 'razorpay-checkout-js';
+const RAZORPAY_SCRIPT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
+const paymentsApiBase = resolveApiUrl(import.meta.env.VITE_PAYMENTS_BASE_URL || '/api/payments');
+const razorpayKeyId = import.meta.env.VITE_RAZORPAY_KEY_ID;
+
+const formatCurrency = (value: number) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
+
+const loadRazorpayCheckout = () => {
+  return new Promise<void>((resolve, reject) => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      reject(new Error('Razorpay checkout requires a browser'));
+      return;
+    }
+    if (window.Razorpay) {
+      resolve();
+      return;
+    }
+    const existingScript = document.getElementById(RAZORPAY_SCRIPT_ID) as HTMLScriptElement | null;
+    if (existingScript) {
+      existingScript.addEventListener(
+        'load',
+        () => {
+          resolve();
+        },
+        { once: true }
+      );
+      existingScript.addEventListener(
+        'error',
+        () => {
+          reject(new Error('Unable to load Razorpay checkout'));
+        },
+        { once: true }
+      );
+      return;
+    }
+    const script = document.createElement('script');
+    script.id = RAZORPAY_SCRIPT_ID;
+    script.src = RAZORPAY_SCRIPT_SRC;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Unable to load Razorpay checkout'));
+    document.body.appendChild(script);
+  });
+};
+
+const estimateOrderAmount = (orderData: OrderData) => {
+  const pages = Math.max(1, orderData.pages ?? 20);
+  const basePrice = orderData.bookSize === '10x10' ? 4500 : 4000;
+  const additionalPerPage = 120;
+  const additionalPages = Math.max(0, pages - 20);
+  return basePrice + additionalPages * additionalPerPage;
+};
+
 const isSupabaseConfigured = (client: SupabaseClient | null): client is SupabaseClient => Boolean(client);
 
 export function Step7({ orderData, updateOrderData, onBack }: Step7Props) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
 
   const canProceed =
     orderData.fullName.trim() &&
@@ -26,62 +118,153 @@ export function Step7({ orderData, updateOrderData, onBack }: Step7Props) {
     orderData.address.trim() &&
     orderData.paymentMethod;
 
-  
+  const estimatedAmount = useMemo(() => estimateOrderAmount(orderData), [orderData]);
+
+  const placeSupabaseOrder = async () => {
+    if (!isSupabaseConfigured(supabase)) {
+      setOrderPlaced(true);
+      return;
+    }
+    const { error } = await supabase
+      .from('orders')
+      .insert({
+        recipient_type: orderData.recipientType,
+        image_type: orderData.imageType,
+        age_group: orderData.ageGroup,
+        recipient_name: orderData.recipientName,
+        book_size: orderData.bookSize,
+        pages: orderData.pages,
+        cover_color: orderData.coverColor,
+        font: orderData.font,
+        story_description: orderData.storyDescription,
+        custom_title: orderData.customTitle,
+        full_name: orderData.fullName,
+        phone: orderData.phone,
+        email: orderData.email,
+        city: orderData.city,
+        state: orderData.state,
+        pincode: orderData.pincode,
+        address: orderData.address,
+        shipping_same_as_billing: orderData.shippingSameAsBilling,
+        payment_method: orderData.paymentMethod,
+        status: 'PENDING',
+      })
+      .select()
+      .single();
+
+    if (error) {
+      throw error;
+    }
+
+    setOrderPlaced(true);
+  };
+
+  const handlePayment = async () => {
+    if (!razorpayKeyId) {
+      setPaymentError('Razorpay key is not configured for this environment.');
+      setIsSubmitting(false);
+      return;
+    }
+
+    const amountPaise = Math.max(1, Math.round(estimatedAmount * 100));
+    const shippingAddress = [orderData.address, orderData.city, orderData.state, orderData.pincode]
+      .filter(Boolean)
+      .join(', ');
+
+    const notes: Record<string, string> = {
+      email: orderData.email,
+      phone: orderData.phone,
+      shippingAddress,
+      orderType: 'Storybook',
+    };
+
+    setPaymentError(null);
+
+    try {
+      const createOrderResponse = await fetch(`${paymentsApiBase}/razorpay/order`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: amountPaise,
+          currency: 'INR',
+          receipt: `storybook-${Date.now()}`,
+          notes,
+        }),
+      });
+
+      if (!createOrderResponse.ok) {
+        const errorBody = await createOrderResponse.json().catch(() => null);
+        throw new Error(errorBody?.message || 'Unable to create Razorpay order.');
+      }
+
+      const order = await createOrderResponse.json();
+
+      await loadRazorpayCheckout();
+
+      if (typeof window === 'undefined' || !window.Razorpay) {
+        throw new Error('Razorpay checkout could not be initialized.');
+      }
+
+      const razorpay = new window.Razorpay({
+        key: razorpayKeyId,
+        amount: order.amount,
+        currency: order.currency ?? 'INR',
+        order_id: order.id,
+        name: 'Stories for You',
+        description: 'Storybook order',
+        prefill: {
+          name: orderData.fullName,
+          email: orderData.email,
+          contact: orderData.phone,
+        },
+        notes,
+        theme: { color: '#1a4d3a' },
+        handler: async () => {
+          try {
+            await placeSupabaseOrder();
+          } catch (orderError) {
+            console.error('Error placing order after payment:', orderError);
+            setErrorMessage('Order could not be recorded after the payment. Please reach out to support.');
+          } finally {
+            setIsSubmitting(false);
+          }
+        },
+      });
+
+      razorpay.on('payment.failed', (failure) => {
+        setIsSubmitting(false);
+        setPaymentError(failure?.error?.description || 'Payment failed. Please try again.');
+      });
+
+      razorpay.open();
+    } catch (error) {
+      setIsSubmitting(false);
+      setPaymentError(error instanceof Error ? error.message : 'Unable to start Razorpay checkout.');
+    }
+  };
 
   const handleSubmit = async () => {
     if (!canProceed || isSubmitting) {
       return;
     }
 
-    if (!isSupabaseConfigured(supabase)) {
-      setErrorMessage('Ordering service is not configured. Please contact support.');
+    setErrorMessage(null);
+    setPaymentError(null);
+    setIsSubmitting(true);
+
+    if (orderData.paymentMethod === 'COD') {
+      try {
+        await placeSupabaseOrder();
+      } catch (orderError) {
+        console.error('Error placing order:', orderError);
+        setErrorMessage('Failed to place the order. Please try again shortly.');
+      } finally {
+        setIsSubmitting(false);
+      }
       return;
     }
 
-    setIsSubmitting(true);
-    setErrorMessage(null);
-
-    try {
-      const { data: order, error } = await supabase
-        .from('orders')
-        .insert({
-          recipient_type: orderData.recipientType,
-          image_type: orderData.imageType,
-          age_group: orderData.ageGroup,
-          recipient_name: orderData.recipientName,
-          book_size: orderData.bookSize,
-          pages: orderData.pages,
-          cover_color: orderData.coverColor,
-          font: orderData.font,
-          story_description: orderData.storyDescription,
-          custom_title: orderData.customTitle,
-          full_name: orderData.fullName,
-          phone: orderData.phone,
-          email: orderData.email,
-          city: orderData.city,
-          state: orderData.state,
-          pincode: orderData.pincode,
-          address: orderData.address,
-          shipping_same_as_billing: orderData.shippingSameAsBilling,
-          payment_method: orderData.paymentMethod,
-          status: 'PENDING',
-        })
-        .select()
-        .single();
-
-      if (error) {
-        throw error;
-      }
-
-      if (order) {
-        setOrderPlaced(true);
-      }
-    } catch (error) {
-      console.error('Error placing order:', error);
-      setErrorMessage('Failed to place the order. Please try again shortly.');
-    } finally {
-      setIsSubmitting(false);
-    }
+    await handlePayment();
   };
 
   if (orderPlaced) {
@@ -96,6 +279,12 @@ export function Step7({ orderData, updateOrderData, onBack }: Step7Props) {
       </section>
     );
   }
+
+  const submitLabel = isSubmitting
+    ? orderData.paymentMethod === 'ONLINE'
+      ? 'Redirecting to Razorpay…'
+      : 'Placing Order…'
+    : 'Order Now';
 
   return (
     <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-5xl w-full">
@@ -233,13 +422,23 @@ export function Step7({ orderData, updateOrderData, onBack }: Step7Props) {
             </div>
           </div>
         </div>
-
-        
       </div>
+
+      {orderData.paymentMethod === 'ONLINE' && (
+        <p className="mt-6 text-sm text-[#1a4d3a]" style={{ fontFamily: 'cursive' }}>
+          Total payable via Razorpay: {formatCurrency(estimatedAmount)}.
+        </p>
+      )}
 
       {errorMessage && (
         <p className="mt-6 text-sm text-red-500" style={{ fontFamily: 'cursive' }}>
           {errorMessage}
+        </p>
+      )}
+
+      {paymentError && (
+        <p className="mt-2 text-sm text-red-500" style={{ fontFamily: 'cursive' }}>
+          {paymentError}
         </p>
       )}
 
@@ -259,7 +458,7 @@ export function Step7({ orderData, updateOrderData, onBack }: Step7Props) {
           className="px-6 sm:px-8 py-3 bg-[#1a4d3f] text-white rounded-full hover:bg-[#2a5d4f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           style={{ fontFamily: 'cursive' }}
         >
-          {isSubmitting ? 'Placing Order…' : 'Order Now'}
+          {submitLabel}
         </button>
       </div>
     </section>

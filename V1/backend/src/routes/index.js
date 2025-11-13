@@ -6,6 +6,7 @@ const albumAutosavesRoutes = require("./albumAutosaves.routes");
 const albumPagesRoutes = require("./albumPages.routes");
 const pageVersionsRoutes = require("./pageVersions.routes");
 const ordersRoutes = require("./orders.routes");
+const paymentsRoutes = require("./payments.routes");
 const userProfileRoutes = require("./userProfile.routes");
 const authRoutes = require("./auth.routes");
 
@@ -17,6 +18,7 @@ router.use("/album-autosaves", albumAutosavesRoutes);
 router.use("/album-pages", albumPagesRoutes);
 router.use("/page-versions", pageVersionsRoutes);
 router.use("/orders", ordersRoutes);
+router.use("/payments", paymentsRoutes);
 router.use("/user-profile", userProfileRoutes);
 router.use("/auth", authRoutes);
 

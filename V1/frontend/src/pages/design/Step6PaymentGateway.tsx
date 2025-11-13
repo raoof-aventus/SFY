@@ -1,9 +1,10 @@
 import { ChangeEvent, FormEvent, useMemo, useState } from 'react';
-import { ArrowLeft, CreditCard, Lock } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
 import { BuilderState } from './layouts';
 import { useDesignAlbum } from '../../context/DesignAlbumContext';
 import { CartItem, CheckoutFormData } from './types';
 import { calculateAlbumPrice } from './pricing';
+import { resolveApiUrl } from '../../utils/apiBase';
 
 type Step6PaymentGatewayProps = {
   builderState: BuilderState;
@@ -16,6 +17,47 @@ type Step6PaymentGatewayProps = {
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
 
+type RazorpaySuccessResponse = {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+};
+
+type RazorpayOptions = {
+  key: string;
+  amount: number;
+  currency: string;
+  order_id: string;
+  name: string;
+  description: string;
+  prefill?: {
+    name?: string;
+    email?: string;
+    contact?: string;
+  };
+  notes?: Record<string, string>;
+  handler: (response: RazorpaySuccessResponse) => void;
+  theme?: {
+    color?: string;
+  };
+};
+
+type RazorpayInstance = {
+  open: () => void;
+  on: (event: string, handler: (response: any) => void) => void;
+};
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: RazorpayOptions) => RazorpayInstance;
+  }
+}
+
+const RAZORPAY_SCRIPT_ID = 'razorpay-checkout-js';
+const RAZORPAY_SCRIPT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
+
+const paymentsApiBase = resolveApiUrl(import.meta.env.VITE_PAYMENTS_BASE_URL || '/api/payments');
+const razorpayKeyId = import.meta.env.VITE_RAZORPAY_KEY_ID;
 export default function Step6PaymentGateway({ builderState, cartItems, discountValue = 0, onBackToCart, onPlaceOrder }: Step6PaymentGatewayProps) {
   const { coverInfo } = useDesignAlbum();
 
@@ -59,14 +101,11 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
     phone: '',
     saveForNextTime: false,
     textUpdates: false,
-    paymentMethod: 'card',
-    cardNumber: '',
-    cardExpiry: '',
-    cardCvv: '',
-    cardName: '',
-    billingMatchesShipping: true,
     discountCode: '',
   });
+
+  const [isPaymentProcessing, setIsPaymentProcessing] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
 
   const [discountStatus, setDiscountStatus] = useState<string | null>(null);
 
@@ -85,6 +124,123 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
     }));
   };
 
+  const loadRazorpayCheckout = () => {
+    return new Promise<void>((resolve, reject) => {
+      if (typeof window === 'undefined' || typeof document === 'undefined') {
+        reject(new Error('Razorpay checkout requires a browser'));
+        return;
+      }
+      if (window.Razorpay) {
+        resolve();
+        return;
+      }
+      const existingScript = document.getElementById(RAZORPAY_SCRIPT_ID) as HTMLScriptElement | null;
+      if (existingScript) {
+        existingScript.addEventListener(
+          'load',
+          () => {
+            resolve();
+          },
+          { once: true }
+        );
+        existingScript.addEventListener(
+          'error',
+          () => {
+            reject(new Error('Unable to load Razorpay checkout'));
+          },
+          { once: true }
+        );
+        return;
+      }
+      const script = document.createElement('script');
+      script.id = RAZORPAY_SCRIPT_ID;
+      script.src = RAZORPAY_SCRIPT_SRC;
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error('Unable to load Razorpay checkout'));
+      document.body.appendChild(script);
+    });
+  };
+
+  const handlePayment = async () => {
+    if (isPaymentProcessing) {
+      return;
+    }
+    if (!razorpayKeyId) {
+      setPaymentError('Razorpay key is not configured for this environment.');
+      return;
+    }
+    const amountPaise = Math.max(1, Math.round(total * 100));
+    const shippingAddress = [form.address, form.apartment, form.city, form.state, form.postalCode]
+      .filter(Boolean)
+      .join(', ');
+    const notes: Record<string, string> = {
+      email: form.email,
+      phone: form.phone,
+      shippingAddress,
+      orderSource: builderState.activePageId ?? 'album',
+    };
+
+    setPaymentError(null);
+    setIsPaymentProcessing(true);
+
+    try {
+      const createOrderResponse = await fetch(`${paymentsApiBase}/razorpay/order`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: amountPaise,
+          currency: 'INR',
+          receipt: `album-${Date.now()}`,
+          notes,
+        }),
+      });
+      if (!createOrderResponse.ok) {
+        const errorBody = await createOrderResponse.json().catch(() => null);
+        throw new Error(errorBody?.message || 'Unable to create Razorpay order.');
+      }
+      const order = await createOrderResponse.json();
+      await loadRazorpayCheckout();
+      if (typeof window === 'undefined' || !window.Razorpay) {
+        throw new Error('Razorpay checkout could not be initialized.');
+      }
+      const fullName = [form.firstName, form.lastName].filter(Boolean).join(' ').trim();
+      const razorpay = new window.Razorpay({
+        key: razorpayKeyId,
+        amount: order.amount,
+        currency: order.currency ?? 'INR',
+        order_id: order.id,
+        name: 'Stories for You',
+        description: 'Album order',
+        prefill: {
+          name: fullName,
+          email: form.email,
+          contact: form.phone,
+        },
+        notes,
+        theme: { color: '#1a4d3a' },
+        handler: (payload) => {
+          const updatedForm = {
+            ...form,
+            paymentProvider: 'razorpay',
+            paymentReferenceId: payload.razorpay_payment_id,
+            paymentOrderId: payload.razorpay_order_id,
+          };
+          setForm(updatedForm);
+          onPlaceOrder(updatedForm);
+        },
+      });
+      razorpay.on('payment.failed', (failure) => {
+        setPaymentError(failure?.error?.description || 'Payment failed. Please try again.');
+      });
+      razorpay.open();
+    } catch (error) {
+      setPaymentError(error instanceof Error ? error.message : 'Unable to start Razorpay checkout.');
+    } finally {
+      setIsPaymentProcessing(false);
+    }
+  };
+
   const handleDiscountApply = () => {
     if (!form.discountCode?.trim()) {
       setDiscountStatus('Enter a code to apply savings');
@@ -95,7 +251,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    onPlaceOrder(form);
+    handlePayment();
   };
 
   return (
@@ -279,114 +435,22 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                 <Lock className="w-5 h-5 text-[#6b7f7a]" />
               </div>
 
-              <div className="space-y-3">
-                <label className="flex items-center justify-between rounded-2xl border px-4 py-3 text-sm font-semibold text-[#1a4d3a]">
-                  <span className="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      name="payment"
-                      value="card"
-                      checked={form.paymentMethod === 'card'}
-                      onChange={handleFieldChange('paymentMethod')}
-                      className="accent-[#1a4d3a]"
-                    />
-                    <span>Credit card</span>
-                    <span className="flex items-center gap-1 text-xs text-[#6b7f7a]">
-                      <CreditCard className="w-4 h-4" />
-                      VISA · MasterCard · AMEX
-                    </span>
-                  </span>
-                </label>
-                <label className="flex items-center justify-between rounded-2xl border px-4 py-3 text-sm font-semibold text-[#1a4d3a]">
-                  <span className="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      name="payment"
-                      value="cashfree"
-                      checked={form.paymentMethod === 'cashfree'}
-                      onChange={handleFieldChange('paymentMethod')}
-                      className="accent-[#1a4d3a]"
-                    />
-                    <span>Cashfree Payments</span>
-                  </span>
-                  <span className="text-xs text-[#6b7f7a]">UPI · Cards · Wallets · NetBanking</span>
-                </label>
-              </div>
+              <p className="text-sm text-[#6b7f7a]">
+                You&apos;ll be redirected to Razorpay to complete the payment securely. Please review your contact and delivery details before continuing.
+              </p>
 
-
-              {form.paymentMethod === 'card' && (
-                <div className="space-y-3">
-                  <div>
-                    <label className="text-xs uppercase text-[#6b7f7a] font-semibold">Card number</label>
-                    <input
-                      type="text"
-                      value={form.cardNumber}
-                      onChange={handleFieldChange('cardNumber')}
-                      className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#1a4d3a]"
-                      placeholder="1234 5678 9012 3456"
-                      required
-                    />
-                  </div>
-                  <div className="grid gap-4 sm:grid-cols-3">
-                    <div className="sm:col-span-1">
-                      <label className="text-xs uppercase text-[#6b7f7a] font-semibold">Expiration date</label>
-                      <input
-                        type="text"
-                        value={form.cardExpiry}
-                        onChange={handleFieldChange('cardExpiry')}
-                        className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#1a4d3a]"
-                        placeholder="MM / YY"
-                        required
-                      />
-                    </div>
-                    <div className="sm:col-span-1">
-                      <label className="text-xs uppercase text-[#6b7f7a] font-semibold">Security code</label>
-                      <input
-                        type="text"
-                        value={form.cardCvv}
-                        onChange={handleFieldChange('cardCvv')}
-                        className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#1a4d3a]"
-                        placeholder="CVV"
-                        required
-                      />
-                    </div>
-                    <div className="sm:col-span-1">
-                      <label className="text-xs uppercase text-[#6b7f7a] font-semibold">Name on card</label>
-                      <input
-                        type="text"
-                        value={form.cardName}
-                        onChange={handleFieldChange('cardName')}
-                        className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#1a4d3a]"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <label className="inline-flex items-center gap-2 text-sm text-[#1a4d3a]">
-                    <input
-                      type="checkbox"
-                      checked={form.billingMatchesShipping}
-                      onChange={handleFieldChange('billingMatchesShipping')}
-                      className="rounded border-[#d7e3db]"
-                    />
-                    Use shipping address as billing address
-                  </label>
-                </div>
+              {paymentError && (
+                <p className="text-xs text-[#d32f2f]">Payment error: {paymentError}</p>
               )}
 
-              {form.paymentMethod === 'cashfree' && (
-                <div className="rounded-2xl border border-dashed border-[#d7e3db] bg-[#f8f5ed] p-4 text-sm text-[#1a4d3a]">
-                  You&apos;ll be redirected to Cashfree to complete UPI, wallet, or netbanking payment.
-                </div>
-              )}
+              <button
+                type="submit"
+                disabled={isPaymentProcessing}
+                className="w-full rounded-full bg-[#0f3b2c] px-6 py-3 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isPaymentProcessing ? 'Redirecting to Razorpay…' : `Pay ${formatCurrency(total)} via Razorpay`}
+              </button>
             </section>
-
-            <button
-              type="submit"
-              className="w-full rounded-full bg-[#0f3b2c] px-6 py-3 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5"
-            >
-              Pay now
-            </button>
           </div>
 
           <aside className="space-y-4">
