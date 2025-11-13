@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { AlertCircle, ArrowRight } from 'lucide-react';
 import Header from './components/Header';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -94,14 +94,19 @@ function AppContent() {
   const [isChromeVisible, setChromeVisible] = useState(true);
   const [postLoginDestination, setPostLoginDestination] = useState<'design-book' | null>(null);
   const [session, setSession] = useState<StoredUserSession | null>(() => loadUserSession());
+  const [inlineNotice, setInlineNotice] = useState<string | null>(null);
 
   const handleNavigate = useCallback((page: AppPage) => {
+    if (page === 'login' && session) {
+      setInlineNotice('You are already Logged in');
+      return;
+    }
     const targetPath = pageToPath[page] ?? '/';
     navigate(targetPath);
     if (page !== 'login') {
       setPostLoginDestination(null);
     }
-  }, [navigate]);
+  }, [navigate, session]);
 
   const handleRequireLogin = useCallback((destination: 'design-book') => {
     setPostLoginDestination(destination);
@@ -130,6 +135,14 @@ function AppContent() {
     return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
+  useEffect(() => {
+    if (!inlineNotice) {
+      return undefined;
+    }
+    const id = window.setTimeout(() => setInlineNotice(null), 3500);
+    return () => window.clearTimeout(id);
+  }, [inlineNotice]);
+
   const handleLoginSuccess = useCallback(() => {
     setSession(loadUserSession());
     if (postLoginDestination) {
@@ -148,6 +161,20 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-[#f5f1e8]">
+      {inlineNotice && (
+        <div className="fixed top-4 right-4 z-50 flex items-center gap-3 rounded-2xl border border-[#d7e3db] bg-white px-4 py-3 text-sm font-semibold text-[#1a4d3a] shadow-lg">
+          <AlertCircle size={18} className="text-[#e8a427]" />
+          <span>{inlineNotice}</span>
+          <button
+            type="button"
+            aria-label="Dismiss notification"
+            onClick={() => setInlineNotice(null)}
+            className="text-xs font-bold text-[#6a6f89]"
+          >
+            x
+          </button>
+        </div>
+      )}
       <Header onNavigate={handleNavigate} />
 
       {isChromeVisible && (

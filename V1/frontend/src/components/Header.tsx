@@ -19,7 +19,7 @@ type HeaderProps = {
 
 const Header = ({ onNavigate }: HeaderProps) => {
   return (
-    <div className="bg-[#1a4d3a] text-white py-3 px-4 sm:px-6">
+    <div className="bg-[#1a4d3a] text-white py-5 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto flex flex-col gap-3 text-center text-xs sm:text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-0">
         <div className="flex items-center justify-center gap-2 sm:justify-start">
           <Mail size={16} />
