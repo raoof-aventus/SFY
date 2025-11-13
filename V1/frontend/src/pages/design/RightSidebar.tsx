@@ -44,7 +44,7 @@ export default function RightSidebar({
 
   if (isLocked) {
     return (
-      <div className={`bg-white flex flex-col h-full ${className ?? 'w-80 border-l border-gray-200'}`} style={style}>
+      <div className={`bg-white flex flex-col h-full ${className ?? 'w-80 border-l border-gray-200'}`} style={{ borderLeftWidth: 0,borderRightWidth:130, ...style }}>
         <div className="p-6 space-y-3">
           <p className="text-base font-semibold text-gray-800">{lockedCopy?.title ?? 'Editing locked'}</p>
           <p className="text-sm text-gray-600">
@@ -61,7 +61,7 @@ export default function RightSidebar({
   return (
     <div
       className={`bg-white flex flex-col h-full min-h-0 overflow-y-auto ${className ?? 'w-80 border-l border-gray-200'}`}
-      style={style}
+      style={{ borderLeftWidth: 2,borderRightWidth:19, ...style }}
     >
       <div className="p-1 border-b border-gray-200">
         <h3 className="text-sm font-semibold mb-3 flex items-center gap-1">
@@ -137,7 +137,7 @@ export default function RightSidebar({
                 onClick={() => onSlotZoomChange(selectedSlot.id, Math.max(0.5, slotZoom - 0.1))}
                 className="p-1 bg-gray-100 hover:bg-gray-200 rounded transition-colors"
               >
-                <ZoomOut className="w-4 h-4" />
+                <ZoomOut className="w-2 h-2" />
               </button>
               <input
                 type="range"
@@ -153,7 +153,7 @@ export default function RightSidebar({
                 onClick={() => onSlotZoomChange(selectedSlot.id, Math.min(2, slotZoom + 0.1))}
                 className="p-1 bg-gray-100 hover:bg-gray-200 rounded transition-colors"
               >
-                <ZoomIn className="w-4 h-4" />
+                <ZoomIn className="w-2 h-2" />
               </button>
              
             </div>

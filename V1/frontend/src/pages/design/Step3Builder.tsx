@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDesignAlbum } from '../../context/DesignAlbumContext';
 import LeftSidebar from './LeftSidebar';
 import MainCanvas from './MainCanvas';
@@ -208,6 +208,32 @@ export const DesignAlbumStep3 = ({
       message: 'The back cover is intentionally left blank for printing. Interior pages remain fully editable.',
     };
   }, [activePage]);
+
+  const activePageNumber = useMemo(() => {
+    if (!activePage) {
+      return null;
+    }
+    const match = activePage.name?.match(/Page\s+(\d+)/i);
+    if (!match) {
+      return null;
+    }
+    return Number(match[1]);
+  }, [activePage]);
+
+  const isPageTwoOrGreater = (activePageNumber ?? 0) > 1;
+
+  const rightSidebarStyle = useMemo<CSSProperties | undefined>(() => {
+    const style: CSSProperties = {};
+    if (isDesktop) {
+      style.width = rightSidebarWidth;
+      style.minWidth = rightSidebarWidth;
+    }
+    if (isPageTwoOrGreater) {
+      style.borderLeftWidth = 0;
+      style.borderRightWidth = 130;
+    }
+    return Object.keys(style).length > 0 ? style : undefined;
+  }, [isDesktop, rightSidebarWidth, isPageTwoOrGreater]);
 
   const notifyStateChange = useCallback(
     (state: BuilderState) => {
@@ -902,14 +928,7 @@ export const DesignAlbumStep3 = ({
           className="w-full lg:flex-shrink-0 border-t lg:border-t-0 lg:border-l border-gray-200"
           isLocked={isActivePageLocked}
           lockedCopy={lockedSidebarCopy}
-          style={
-            isDesktop
-              ? {
-                  width: rightSidebarWidth,
-                  minWidth: rightSidebarWidth,
-                }
-              : undefined
-          }
+          style={rightSidebarStyle}
         />
       </div>
 
