@@ -839,7 +839,7 @@ export const DesignAlbumStep3 = ({
         onNavigateHome={onNavigateHome}
       />
 
-      <div className="flex flex-1 overflow-hidden flex-col lg:flex-row">
+      <div className="flex flex-1 overflow-hidden flex-col lg:flex-row min-h-0">
         <LeftSidebar
           images={sidebarImages}
           viewMode={viewMode}
@@ -860,7 +860,7 @@ export const DesignAlbumStep3 = ({
           }
         />
 
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col min-h-0">
           <MainCanvas
             pages={builderState.pages}
             currentPageIndex={activeIndex}

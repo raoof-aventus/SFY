@@ -1,5 +1,6 @@
+import coverImage from '../../assets/1.jpg';
+
 export const coverColors = [
-  '#ffffff',
   '#f4e4d7',
   '#f6d9ff',
   '#f5c6d7',
@@ -15,7 +16,8 @@ export const coverColors = [
   '#8b0e13',
   '#0c3a9e',
   '#0f3b2c',
-  '#000000',
+  '#ffffff',
+  //'#000000',
 ];
 
 export type FontOption = {
@@ -59,8 +61,7 @@ export const getTotalPages = (selection: string) => {
   return base;
 };
 
-export const defaultCover =
-  'https://images.pexels.com/photos/2781814/pexels-photo-2781814.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop';
+export const defaultCover = coverImage;
 
 export const MIN_PHOTOS = 5;
 export const MAX_PHOTOS = 75;

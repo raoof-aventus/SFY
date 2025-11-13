@@ -60,7 +60,7 @@ export default function RightSidebar({
 
   return (
     <div
-      className={`bg-white flex flex-col h-full overflow-y-auto ${className ?? 'w-80 border-l border-gray-200'}`}
+      className={`bg-white flex flex-col h-full min-h-0 overflow-y-auto ${className ?? 'w-80 border-l border-gray-200'}`}
       style={style}
     >
       <div className="p-1 border-b border-gray-200">
