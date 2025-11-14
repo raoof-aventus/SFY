@@ -56,7 +56,7 @@ const renderSlotPreview = (
 
   return (
     <div key={slot.id ?? `slot-${slotIndex}`} className={`rounded-sm overflow-hidden ${baseClass}`}>
-      <img src={photo.url} alt={photo.file.name} className="w-full h-full object-cover" />
+      <img src={photo.url} alt={photo.originalFileName || photo.file?.name || 'Uploaded photo'} className="w-full h-full object-cover" />
     </div>
   );
 };
@@ -206,3 +206,4 @@ export default function PageNavigation({
     </div>
   );
 }
+

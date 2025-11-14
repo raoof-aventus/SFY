@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import BookPreview from './components/BookPreview';
 import StepIndicator from './components/StepIndicator';
 import { createInitialOrderData, OrderData, TOTAL_STEPS } from './types';
@@ -9,18 +10,57 @@ import { Step4 } from './steps/Step4';
 import { Step5 } from './steps/Step5';
 import { Step6 } from './steps/Step6';
 import { Step7 } from './steps/Step7';
+import { useProjectDraftPersist, DraftRecord } from '../../hooks/useProjectDraftPersist';
+import { loadUserSession, StoredUserSession } from '../../utils/userSession';
+import { projectDraftsBaseUrl } from '../dashboardHelpers';
+import { hydrateAssets, serializeAsset } from '../../types/media';
 
 type DesignBookPageProps = {
   onNavigateHome?: () => void;
 };
 
+type BookDraftPayload = {
+  version?: string;
+  step?: number;
+  orderData?: Partial<OrderData>;
+};
+
+const parseBookDraftPayload = (rawPayload?: string | null): BookDraftPayload | null => {
+  if (!rawPayload) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(rawPayload);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch (error) {
+    console.warn('Failed to parse book draft payload', error);
+    return null;
+  }
+};
+
 export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
+  const [session] = useState<StoredUserSession | null>(() => loadUserSession());
+  const [searchParams] = useSearchParams();
+  const draftIdParam = searchParams.get('draftId');
+  const initialDraftId = draftIdParam ? Number(draftIdParam) : null;
+  const { persistDraft, registerDraft } = useProjectDraftPersist({
+    projectType: 'book',
+    userId: session?.id,
+    initialDraftId: Number.isFinite(initialDraftId) ? initialDraftId : null,
+  });
   const [orderData, setOrderData] = useState<OrderData>(() => createInitialOrderData());
   const [currentStep, setCurrentStep] = useState(1);
   const [furthestStep, setFurthestStep] = useState(1);
+  const [isLoadingDraft, setLoadingDraft] = useState(false);
+  const [draftError, setDraftError] = useState<string | null>(null);
+  const autosaveEnabled = Boolean(session?.id);
+  const lastSavedRef = useRef<string>('');
 
-  const updateOrderData = useCallback((updates: Partial<OrderData>) => {
-    setOrderData((previous) => ({ ...previous, ...updates }));
+  const updateOrderData = useCallback((updates: Partial<OrderData> | ((previous: OrderData) => Partial<OrderData>)) => {
+    setOrderData((previous) => {
+      const patch = typeof updates === 'function' ? updates(previous) : updates;
+      return { ...previous, ...patch };
+    });
   }, []);
 
   const goNext = useCallback(() => {
@@ -49,6 +89,57 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
     },
     [furthestStep],
   );
+
+  useEffect(() => {
+    if (!session?.id || !draftIdParam) {
+      setDraftError(null);
+      return;
+    }
+    const numericId = Number(draftIdParam);
+    if (!Number.isFinite(numericId)) {
+      setDraftError('Invalid draft reference.');
+      return;
+    }
+    const controller = new AbortController();
+    setLoadingDraft(true);
+    setDraftError(null);
+    fetch(`${projectDraftsBaseUrl}/${numericId}?userId=${session.id}`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Unable to load your saved project.');
+        }
+        return response.json() as Promise<DraftRecord>;
+      })
+      .then((record) => {
+        const payload = parseBookDraftPayload(record.payload);
+        registerDraft(record.id, record.projectKey);
+        if (payload?.orderData) {
+          const { photos: serializedPhotos, ...rest } = payload.orderData as Partial<OrderData> & {
+            photos?: ReturnType<typeof serializeAsset>[] | undefined;
+          };
+          setOrderData((previous) => ({
+            ...previous,
+            ...rest,
+            photos: hydrateAssets(serializedPhotos ?? []),
+          }));
+        }
+        if (payload?.step) {
+          setCurrentStep(payload.step);
+          setFurthestStep(payload.step);
+        }
+      })
+      .catch((error) => {
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          return;
+        }
+        console.error('Failed to load book draft', error);
+        setDraftError(error instanceof Error ? error.message : 'Unable to load saved project.');
+      })
+      .finally(() => {
+        setLoadingDraft(false);
+      });
+    return () => controller.abort();
+  }, [draftIdParam, registerDraft, session?.id]);
 
   const stepContent = useMemo(() => {
     switch (currentStep) {
@@ -97,9 +188,75 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
     }
   }, [currentStep]);
 
+  if (isLoadingDraft) {
+    return (
+      <main className="min-h-screen bg-[#f5f1e8] flex items-center justify-center px-4 py-10">
+        <p className="text-sm text-[#1a4d3a]">Loading your saved book design...</p>
+      </main>
+    );
+  }
+
+  useEffect(() => {
+    if (!autosaveEnabled) {
+      return;
+    }
+    const sanitizedPhotos = orderData.photos.map(serializeAsset);
+    const payload = {
+      version: 'book/v1',
+      step: currentStep,
+      orderData: {
+        ...orderData,
+        photos: sanitizedPhotos,
+      },
+    };
+    const serialized = JSON.stringify(payload);
+    if (serialized === lastSavedRef.current) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      const coverImageCandidate = sanitizedPhotos.find((photo) => photo.remoteUrl || photo.url);
+      const savePromise = persistDraft({
+        step: currentStep,
+        title: orderData.customTitle || orderData.recipientName || 'Untitled Book',
+        coverImageUrl: coverImageCandidate?.remoteUrl || coverImageCandidate?.url || null,
+        payload,
+      });
+      if (savePromise) {
+        savePromise
+          .then(() => {
+            lastSavedRef.current = serialized;
+          })
+          .catch((error) => {
+            console.warn('Autosave failed', error);
+          });
+      }
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [autosaveEnabled, currentStep, orderData, persistDraft]);
+
   return (
     <main className="min-h-screen bg-[#f5f1e8] py-10 px-4 sm:px-6">
       <div className="mx-auto max-w-7xl space-y-10">
+        {!autosaveEnabled && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-900">
+            Login to your account to autosave progress and resume this book later.
+          </div>
+        )}
+        {draftError && (
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-800 flex flex-wrap items-center gap-3">
+            <span>{draftError}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setDraftError(null);
+                registerDraft(null, null);
+              }}
+              className="rounded-full border border-rose-300 px-3 py-1 text-xs font-semibold text-rose-700"
+            >
+              Start new project
+            </button>
+          </div>
+        )}
         <header className="space-y-2 text-center">
           <h1 className="text-3xl sm:text-4xl font-semibold text-[#1a4d3f]" style={{ fontFamily: 'cursive' }}>
             Design Your Book

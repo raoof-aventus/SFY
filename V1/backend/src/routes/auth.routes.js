@@ -29,7 +29,8 @@ router.post(
       const mobile = req.body.mobile;
       const otp = String(crypto.randomInt(100000, 1000000));
       const expiresAt = await storeOtp(mobile, otp);
-      await sendOtpSms({ mobile, otp });
+      const { testApiUsername, testApiPassword } = req.body;
+      await sendOtpSms({ mobile, otp, testApiUsername, testApiPassword });
 
       const payload = {
         message: "OTP sent successfully",

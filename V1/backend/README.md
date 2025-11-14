@@ -18,6 +18,34 @@ The server listens on `PORT` (default 5000) and exposes routes under `/api`.
 - `POST /api/albums` - create an album (title + optional fields).
 - `PUT /api/albums/:id` - update album metadata.
 - `DELETE /api/albums/:id` - remove an album.
+- `GET /api/project-drafts?userId=123` - list autosaved projects for a user (optional `projectType` filter).
+- `GET /api/project-drafts/:id?userId=123` - fetch a specific draft owned by the requesting user.
+- `POST /api/project-drafts` - create/update a draft payload (`userId`, `projectType`, `step`, `payload`).
+- `PUT /api/project-drafts/:id` - update fields for an existing draft (requires `userId` in the body).
+- `DELETE /api/project-drafts/:id?userId=123` - remove a draft.
+
+> **Database schema hint:**  
+> The draft routes expect a `project_drafts` table similar to:
+>
+> ```sql
+> CREATE TABLE project_drafts (
+>   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+>   user_id BIGINT UNSIGNED NOT NULL,
+>   project_key VARCHAR(64) NOT NULL,
+>   project_type ENUM('album','book') NOT NULL,
+>   step INT UNSIGNED NOT NULL DEFAULT 1,
+>   title VARCHAR(255) NULL,
+>   cover_image_url TEXT NULL,
+>   payload LONGTEXT NULL,
+>   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+>   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+>   UNIQUE KEY project_drafts_key_unique (project_key),
+>   KEY project_drafts_user_idx (user_id),
+>   CONSTRAINT project_drafts_user_fk FOREIGN KEY (user_id) REFERENCES `user`(id)
+> );
+> ```
+>
+> Adjust the column names/types to match your production schema if it differs.
 
 The SQL assumes you have an `albums` table with at least the columns used inside `routes/albums.routes.js`. Adjust the column names or queries to match your actual schema.
 

@@ -13,6 +13,9 @@ export const DesignAlbumStep2 = ({ onNavigateBack, onNavigateNext }: Step2Props)
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const hasPendingUploads = photos.some((photo) => photo.status === 'uploading');
+  const hasErroredPhoto = photos.some((photo) => photo.status === 'error');
+  const validPhotos = photos.filter((photo) => photo.status !== 'error');
 
   const handleChooseClick = () => {
     fileInputRef.current?.click();
@@ -39,11 +42,19 @@ export const DesignAlbumStep2 = ({ onNavigateBack, onNavigateNext }: Step2Props)
   };
 
   const handleUpload = () => {
-    if (photos.length < MIN_PHOTOS) {
+    if (hasPendingUploads) {
+      setUploadError('Please wait for all photos to finish uploading.');
+      return;
+    }
+    if (hasErroredPhoto) {
+      setUploadError('Remove or replace any photos that failed to upload.');
+      return;
+    }
+    if (validPhotos.length < MIN_PHOTOS) {
       setUploadError(`Please select at least ${MIN_PHOTOS} photos before continuing.`);
       return;
     }
-    if (photos.length > MAX_PHOTOS) {
+    if (validPhotos.length > MAX_PHOTOS) {
       setUploadError(`You can upload up to ${MAX_PHOTOS} photos.`);
       return;
     }
@@ -83,7 +94,7 @@ export const DesignAlbumStep2 = ({ onNavigateBack, onNavigateNext }: Step2Props)
           <ImagePlus size={28} className="text-[#1a4d3a]" />
           <p className="font-semibold">Drag images here or click to choose files</p>
           <p className="text-xs text-[#6b7f7a]">
-            Supported formats: JPG, PNG. Selected {photos.length} / {MAX_PHOTOS}.
+            Supported formats: JPG, PNG. Selected {validPhotos.length} / {MAX_PHOTOS}.
           </p>
         </div>
 
@@ -104,10 +115,18 @@ export const DesignAlbumStep2 = ({ onNavigateBack, onNavigateNext }: Step2Props)
                   key={photo.id}
                   className="flex items-start gap-3 rounded-2xl border border-[#d7e3db] bg-[#f9f6f0] p-3 shadow-sm"
                 >
-                  <img src={photo.url} alt={photo.file.name} className="h-14 w-14 rounded-lg object-cover" />
+                  <img
+                    src={photo.url}
+                    alt={photo.originalFileName || photo.file?.name || 'Uploaded photo'}
+                    className="h-14 w-14 rounded-lg object-cover"
+                  />
                   <div className="flex-1">
-                    <p className="font-semibold">{photo.file.name}</p>
-                    <p className="text-[11px] text-[#6b7f7a]">{(photo.file.size / 1024 / 1024).toFixed(2)} MB</p>
+                    <p className="font-semibold">{photo.originalFileName || photo.file?.name || 'Uploaded photo'}</p>
+                    <p className="text-[11px] text-[#6b7f7a]">
+                      {((photo.file?.size ?? photo.fileSize ?? 0) / 1024 / 1024).toFixed(2)} MB
+                      {photo.status === 'uploading' && ' • Uploading...'}
+                      {photo.status === 'error' && ' • Upload failed'}
+                    </p>
                   </div>
                   <button
                     type="button"

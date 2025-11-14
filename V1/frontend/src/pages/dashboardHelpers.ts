@@ -3,6 +3,7 @@ import { resolveApiUrl } from '../utils/apiBase';
 export const userProfileBaseUrl = resolveApiUrl('/api/user-profile', import.meta.env.VITE_USER_PROFILE_BASE_URL);
 export const ordersBaseUrl = resolveApiUrl('/api/orders', import.meta.env.VITE_ORDERS_BASE_URL);
 export const autosavesBaseUrl = resolveApiUrl('/api/album-autosaves', import.meta.env.VITE_AUTOSAVES_BASE_URL);
+export const projectDraftsBaseUrl = resolveApiUrl('/api/project-drafts', import.meta.env.VITE_PROJECT_DRAFTS_BASE_URL);
 
 export const statusChipColor: Record<string, string> = {
   pending: 'bg-amber-100 text-amber-800',

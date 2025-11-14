@@ -9,7 +9,7 @@ type Step1Props = {
 };
 
 export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
-  const { coverInfo, updateCoverInfo } = useDesignAlbum();
+  const { coverInfo, updateCoverInfo, uploadCoverPhoto } = useDesignAlbum();
   const [specialNotes, setSpecialNotes] = useState(coverInfo.specialNotes);
   const [isConfirmed, setIsConfirmed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,6 +42,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
       coverPhoto: blobUrl,
       coverPhotoName: file.name,
     });
+    uploadCoverPhoto(file);
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -92,6 +93,12 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                 <p className="text-xs font-normal text-[#6b7f7a]">
                   {coverInfo.coverPhotoName ? `Selected: ${coverInfo.coverPhotoName}` : 'JPG or PNG - up to 10MB'}
                 </p>
+                {coverInfo.coverPhotoStatus === 'uploading' && (
+                  <p className="text-xs font-semibold text-[#1a4d3a]">Uploading cover photo...</p>
+                )}
+                {coverInfo.coverPhotoStatus === 'error' && (
+                  <p className="text-xs font-semibold text-red-600">Upload failed. Please try again.</p>
+                )}
                 {!isCoverPhotoCustom && (
                   <p className="text-xs font-semibold text-red-600">Upload a custom cover photo before continuing.</p>
                 )}

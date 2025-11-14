@@ -1,4 +1,4 @@
-import { ImageType, OrderData, RecipientType } from '../types';
+import { ImageType, OrderData, RecipientType, UpdateOrderDataFn } from '../types';
 import adultOriginal from '../../../assets/design-your-story/Adult.png';
 import childOriginal from '../../../assets/design-your-story/Child.png';
 
@@ -22,7 +22,7 @@ const imageTypeOptions: Array<{ type: ImageType; label: string }> = [
 
 type Step1Props = {
   orderData: OrderData;
-  updateOrderData: (data: Partial<OrderData>) => void;
+  updateOrderData: UpdateOrderDataFn;
   onNext: () => void;
   onBack: () => void;
 };

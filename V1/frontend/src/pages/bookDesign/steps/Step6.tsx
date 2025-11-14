@@ -1,10 +1,12 @@
-import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { ChangeEvent, useCallback, useMemo, useRef, useState } from 'react';
 import { Upload, X } from 'lucide-react';
-import { OrderData } from '../types';
+import { OrderData, UpdateOrderDataFn } from '../types';
+import { uploadImageToCloudinary, isCloudinaryConfigured } from '../../../utils/cloudinary';
+import { generateMediaId, releaseObjectUrl } from '../../../utils/media';
 
 type Step6Props = {
   orderData: OrderData;
-  updateOrderData: (data: Partial<OrderData>) => void;
+  updateOrderData: UpdateOrderDataFn;
   onNext: () => void;
   onBack: () => void;
 };
@@ -18,7 +20,8 @@ const IMAGE_REQUIREMENTS: Record<number, { min: number; max: number }> = {
 export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
-  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+  const uploadsEnabled = isCloudinaryConfigured();
+  const photoUploadFolder = import.meta.env.VITE_CLOUDINARY_BOOK_FOLDER || 'book-projects';
 
   const selectedPages = orderData.pages ?? 20;
   const imageRequirement = IMAGE_REQUIREMENTS[selectedPages] ?? {
@@ -27,16 +30,47 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
   };
 
   const existingPhotos = useMemo(() => orderData.photos ?? [], [orderData.photos]);
-  const totalPhotos = existingPhotos.length;
-  const canProceed = totalPhotos >= imageRequirement.min && totalPhotos <= imageRequirement.max;
+  const successfulPhotos = useMemo(() => existingPhotos.filter((photo) => photo.status !== 'error'), [existingPhotos]);
+  const hasPendingUploads = existingPhotos.some((photo) => photo.status === 'uploading');
+  const totalPhotos = successfulPhotos.length;
+  const canProceed = !hasPendingUploads && totalPhotos >= imageRequirement.min && totalPhotos <= imageRequirement.max;
 
-  useEffect(() => {
-    const urls = existingPhotos.map((file) => URL.createObjectURL(file));
-    setPreviewUrls(urls);
-    return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, [existingPhotos]);
+  const uploadNewPhoto = useCallback(
+    (photoId: string, file?: File) => {
+      if (!uploadsEnabled || !file) {
+        updateOrderData((previous) => ({
+          photos: previous.photos.map((photo) => (photo.id === photoId ? { ...photo, status: 'uploaded' } : photo)),
+        }));
+        return;
+      }
+      uploadImageToCloudinary(file, { folder: photoUploadFolder })
+        .then((result) => {
+          updateOrderData((previous) => ({
+            photos: previous.photos.map((photo) => {
+              if (photo.id !== photoId) {
+                return photo;
+              }
+              releaseObjectUrl(photo.url);
+              return {
+                ...photo,
+                url: result.secureUrl || photo.url,
+                remoteUrl: result.secureUrl || photo.remoteUrl || photo.url,
+                status: 'uploaded',
+                file: undefined,
+              };
+            }),
+          }));
+        })
+        .catch((uploadError) => {
+          console.error('Failed to upload photo', uploadError);
+          updateOrderData((previous) => ({
+            photos: previous.photos.map((photo) => (photo.id === photoId ? { ...photo, status: 'error' } : photo)),
+          }));
+        });
+    },
+    [photoUploadFolder, updateOrderData, uploadsEnabled]
+  );
+
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? []);
@@ -96,15 +130,24 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
         <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleFileChange} className="hidden" />
       </div>
 
-      {previewUrls.length > 0 && (
+      {existingPhotos.length > 0 && (
         <div className="mb-6">
           <h3 className="text-lg mb-3" style={{ fontFamily: 'cursive' }}>
             Selected Photos
           </h3>
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 max-h-64 overflow-y-auto">
-            {previewUrls.map((preview, index) => (
-              <div key={preview} className="relative group">
-                <img src={preview} alt={`Preview ${index + 1}`} className="w-full h-24 object-cover rounded-lg" />
+            {existingPhotos.map((photo, index) => (
+              <div key={photo.id} className="relative group">
+                <img
+                  src={photo.url}
+                  alt={photo.originalFileName || 'Uploaded photo'}
+                  className="w-full h-24 object-cover rounded-lg"
+                />
+                {photo.status !== 'uploaded' && (
+                  <div className="absolute inset-0 bg-black/50 text-white text-[11px] flex items-center justify-center rounded-lg">
+                    {photo.status === 'uploading' ? 'Uploading…' : 'Upload failed'}
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={() => removePhoto(index)}
@@ -116,12 +159,20 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
               </div>
             ))}
           </div>
+          {hasPendingUploads && (
+            <p className="mt-2 text-xs text-[#6b7f7a]">Please wait for pending uploads to finish.</p>
+          )}
         </div>
       )}
 
       {error && (
         <p className="text-sm text-red-500 mb-4" style={{ fontFamily: 'cursive' }}>
           {error}
+        </p>
+      )}
+      {existingPhotos.some((photo) => photo.status === 'error') && (
+        <p className="text-sm text-red-500 mb-4" style={{ fontFamily: 'cursive' }}>
+          Remove or re-upload any photos that failed to upload.
         </p>
       )}
 

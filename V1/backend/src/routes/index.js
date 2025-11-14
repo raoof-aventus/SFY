@@ -9,6 +9,7 @@ const ordersRoutes = require("./orders.routes");
 const paymentsRoutes = require("./payments.routes");
 const userProfileRoutes = require("./userProfile.routes");
 const authRoutes = require("./auth.routes");
+const projectDraftRoutes = require("./projectDrafts.routes");
 
 const router = Router();
 
@@ -21,5 +22,6 @@ router.use("/orders", ordersRoutes);
 router.use("/payments", paymentsRoutes);
 router.use("/user-profile", userProfileRoutes);
 router.use("/auth", authRoutes);
+router.use("/project-drafts", projectDraftRoutes);
 
 module.exports = router;

@@ -1,15 +1,18 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { defaultCover, fontOptions, FontOption } from '../pages/design/constants';
+import { isCloudinaryConfigured, uploadImageToCloudinary } from '../utils/cloudinary';
+import { generateMediaId, releaseObjectUrl } from '../utils/media';
+import type { UploadAsset, SerializableAsset } from '../types/media';
+import { hydrateAssets, serializeAsset } from '../types/media';
 
-export type SelectedPhoto = {
-  id: string;
-  file: File;
-  url: string;
-};
+export type SelectedPhoto = UploadAsset;
 
-type CoverInfo = {
+export type CoverInfo = {
   coverPhoto: string;
   coverPhotoName: string;
+  coverPhotoRemoteUrl?: string | null;
+  coverPhotoStatus: 'idle' | 'uploading' | 'uploaded' | 'error';
+  coverPhotoPublicId?: string | null;
   albumTitle: string;
   albumSubtitle: string;
   coverColor: string;
@@ -23,6 +26,7 @@ type UploadableFile = File & { previewUrl?: string };
 type DesignAlbumContextValue = {
   coverInfo: CoverInfo;
   updateCoverInfo: (updates: Partial<CoverInfo>) => void;
+  uploadCoverPhoto: (file: File) => void;
   photos: SelectedPhoto[];
   addPhotos: (files: FileList | UploadableFile[]) => void;
   removePhoto: (photoId: string) => void;
@@ -34,26 +38,29 @@ const DesignAlbumContext = createContext<DesignAlbumContextValue | undefined>(un
 
 type ProviderProps = {
   children: ReactNode;
+  initialCoverInfo?: Partial<CoverInfo>;
+  initialPhotos?: SerializableAsset[] | null;
 };
 
-const generatePhotoId = (file: File) =>
-  `${file.name}-${file.size}-${file.lastModified}-${Math.random().toString(16).slice(2)}`;
+const photoUploadFolder = import.meta.env.VITE_CLOUDINARY_ALBUM_FOLDER || 'album-projects';
+const cloudUploadsEnabled = isCloudinaryConfigured();
 
-const isBlobUrl = (url: string) => url.startsWith('blob:');
-
-export const DesignAlbumProvider = ({ children }: ProviderProps) => {
+export const DesignAlbumProvider = ({ children, initialCoverInfo, initialPhotos }: ProviderProps) => {
   const [coverInfo, setCoverInfo] = useState<CoverInfo>({
-    coverPhoto: defaultCover,
-    coverPhotoName: 'Sample-cover.jpg',
-    albumTitle: '',
-    albumSubtitle: '',
-    coverColor: '#0f3b2c',
-    selectedFont: fontOptions[0],
-    specialNotes: '',
-    selectedPages: '20 Pages',
+    coverPhoto: initialCoverInfo?.coverPhoto ?? defaultCover,
+    coverPhotoName: initialCoverInfo?.coverPhotoName ?? 'Sample-cover.jpg',
+    coverPhotoRemoteUrl: initialCoverInfo?.coverPhotoRemoteUrl ?? null,
+    coverPhotoStatus: initialCoverInfo?.coverPhotoStatus ?? 'idle',
+    coverPhotoPublicId: initialCoverInfo?.coverPhotoPublicId ?? null,
+    albumTitle: initialCoverInfo?.albumTitle ?? '',
+    albumSubtitle: initialCoverInfo?.albumSubtitle ?? '',
+    coverColor: initialCoverInfo?.coverColor ?? '#0f3b2c',
+    selectedFont: initialCoverInfo?.selectedFont ?? fontOptions[0],
+    specialNotes: initialCoverInfo?.specialNotes ?? '',
+    selectedPages: initialCoverInfo?.selectedPages ?? '20 Pages',
   });
 
-  const [photos, setPhotos] = useState<SelectedPhoto[]>([]);
+  const [photos, setPhotos] = useState<SelectedPhoto[]>(() => hydrateAssets(initialPhotos));
 
   const updateCoverInfo = (updates: Partial<CoverInfo>) => {
     setCoverInfo((prev) => ({
@@ -62,76 +69,129 @@ export const DesignAlbumProvider = ({ children }: ProviderProps) => {
     }));
   };
 
-  const addPhotos = useCallback((files: FileList | UploadableFile[]) => {
-    const incoming = Array.isArray(files) ? files : Array.from(files);
-    if (incoming.length === 0) {
+  const uploadCoverPhoto = useCallback((file: File) => {
+    setCoverInfo((prev) => ({
+      ...prev,
+      coverPhotoStatus: cloudUploadsEnabled ? 'uploading' : 'uploaded',
+      coverPhotoName: file.name,
+    }));
+    if (!cloudUploadsEnabled) {
       return;
     }
+    uploadImageToCloudinary(file, { folder: photoUploadFolder })
+      .then((result) => {
+        setCoverInfo((prev) => ({
+          ...prev,
+          coverPhotoRemoteUrl: result.secureUrl || prev.coverPhotoRemoteUrl || prev.coverPhoto,
+          coverPhoto: result.secureUrl || prev.coverPhoto,
+          coverPhotoStatus: 'uploaded',
+          coverPhotoPublicId: result.publicId ?? prev.coverPhotoPublicId ?? null,
+        }));
+      })
+      .catch((error) => {
+        console.error('Cover photo upload failed', error);
+        setCoverInfo((prev) => ({
+          ...prev,
+          coverPhotoStatus: 'error',
+        }));
+      });
+  }, []);
 
-    setPhotos((prev) => {
-      const next = [...prev];
-
-      incoming.forEach((file) => {
-        const existing = next.find(
-          (photo) => photo.file.name === file.name && photo.file.size === file.size && photo.file.lastModified === file.lastModified
+  const beginPhotoUpload = useCallback((photoId: string, file?: File) => {
+    if (!file || !cloudUploadsEnabled) {
+      setPhotos((prev) =>
+        prev.map((photo) => (photo.id === photoId ? { ...photo, status: 'uploaded' } : photo))
+      );
+      return;
+    }
+    uploadImageToCloudinary(file, { folder: photoUploadFolder })
+      .then((result) => {
+        setPhotos((prev) =>
+          prev.map((photo) => {
+            if (photo.id !== photoId) {
+              return photo;
+            }
+            if (photo.url && photo.url.startsWith('blob:') && result.secureUrl) {
+              releaseObjectUrl(photo.url);
+            }
+            return {
+              ...photo,
+              url: result.secureUrl || photo.url,
+              remoteUrl: result.secureUrl || photo.remoteUrl || photo.url,
+              publicId: result.publicId ?? photo.publicId ?? null,
+              status: 'uploaded',
+              file: undefined,
+            };
+          })
         );
+      })
+      .catch((error) => {
+        console.error('Failed to upload image', error);
+        setPhotos((prev) => prev.map((photo) => (photo.id === photoId ? { ...photo, status: 'error' } : photo)));
+      });
+  }, []);
 
-        if (!existing) {
-          const previewUrl = (file as UploadableFile).previewUrl;
-          const url = previewUrl ?? URL.createObjectURL(file);
-          next.push({
-            id: generatePhotoId(file),
-            file,
-            url,
-          });
-        }
+  const addPhotos = useCallback(
+    (files: FileList | UploadableFile[]) => {
+      const incoming = Array.isArray(files) ? files : Array.from(files);
+      if (incoming.length === 0) {
+        return;
+      }
+
+      const newPhotos: SelectedPhoto[] = incoming.map((file) => {
+        const previewUrl = (file as UploadableFile).previewUrl ?? URL.createObjectURL(file);
+        return {
+          id: generateMediaId(file),
+          file,
+          url: previewUrl,
+          originalFileName: file.name,
+          fileSize: file.size,
+          status: cloudUploadsEnabled ? 'uploading' : 'uploaded',
+        };
       });
 
-      return next;
-    });
-  }, []);
+      setPhotos((prev) => [...prev, ...newPhotos]);
+      newPhotos.forEach((photo) => beginPhotoUpload(photo.id, photo.file));
+    },
+    [beginPhotoUpload]
+  );
 
   const removePhoto = useCallback((photoId: string) => {
     setPhotos((prev) => {
-      const next = prev.filter((photo) => {
+      prev.forEach((photo) => {
         if (photo.id === photoId) {
-          if (isBlobUrl(photo.url)) {
-            URL.revokeObjectURL(photo.url);
-          }
-          return false;
+          releaseObjectUrl(photo.url);
         }
-        return true;
       });
-      return next;
+      return prev.filter((photo) => photo.id !== photoId);
     });
   }, []);
 
   const replacePhoto = useCallback((photoId: string, file: UploadableFile) => {
+    const previewUrl = file.previewUrl ?? URL.createObjectURL(file);
     setPhotos((prev) =>
       prev.map((photo) => {
         if (photo.id !== photoId) {
           return photo;
         }
-        if (isBlobUrl(photo.url)) {
-          URL.revokeObjectURL(photo.url);
-        }
-        const previewUrl = file.previewUrl;
-        const url = previewUrl ?? URL.createObjectURL(file);
+        releaseObjectUrl(photo.url);
         return {
           ...photo,
           file,
-          url,
+          url: previewUrl,
+          originalFileName: file.name,
+          fileSize: file.size,
+          status: cloudUploadsEnabled ? 'uploading' : 'uploaded',
         };
       })
     );
-  }, []);
+    beginPhotoUpload(photoId, file);
+  }, [beginPhotoUpload]);
 
   const clearPhotos = useCallback(() => {
     setPhotos((prev) => {
       prev.forEach((photo) => {
-        if (isBlobUrl(photo.url)) {
-          URL.revokeObjectURL(photo.url);
-        }
+        releaseObjectUrl(photo.url);
       });
       return [];
     });
@@ -140,9 +200,7 @@ export const DesignAlbumProvider = ({ children }: ProviderProps) => {
   useEffect(() => {
     return () => {
       photos.forEach((photo) => {
-        if (isBlobUrl(photo.url)) {
-          URL.revokeObjectURL(photo.url);
-        }
+        releaseObjectUrl(photo.url);
       });
     };
   }, [photos]);
@@ -151,13 +209,14 @@ export const DesignAlbumProvider = ({ children }: ProviderProps) => {
     () => ({
       coverInfo,
       updateCoverInfo,
+      uploadCoverPhoto,
       photos,
       addPhotos,
       removePhoto,
       replacePhoto,
       clearPhotos,
     }),
-    [coverInfo, photos, addPhotos, removePhoto, replacePhoto, clearPhotos]
+    [coverInfo, photos, addPhotos, removePhoto, replacePhoto, clearPhotos, uploadCoverPhoto]
   );
 
   return <DesignAlbumContext.Provider value={value}>{children}</DesignAlbumContext.Provider>;
@@ -170,3 +229,5 @@ export const useDesignAlbum = () => {
   }
   return context;
 };
+
+export const serializeSelectedPhotos = (photos: SelectedPhoto[]) => photos.map(serializeAsset);

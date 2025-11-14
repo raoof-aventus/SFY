@@ -316,7 +316,7 @@ export default function MainCanvas({
           <>
             <img
               src={assignedImage.url}
-              alt={assignedImage.file.name}
+              alt={assignedImage.originalFileName || assignedImage.file?.name || 'Selected photo'}
               onPointerDown={handleCropPointerDown}
               className={`h-full w-full object-cover rounded-lg ${
                 isCropOpen ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
@@ -579,4 +579,5 @@ export default function MainCanvas({
     </div>
   );
 }
+
 

@@ -1,8 +1,8 @@
-import { OrderData } from '../types';
+import { OrderData, UpdateOrderDataFn } from '../types';
 
 type Step4Props = {
   orderData: OrderData;
-  updateOrderData: (data: Partial<OrderData>) => void;
+  updateOrderData: UpdateOrderDataFn;
   onNext: () => void;
   onBack: () => void;
 };

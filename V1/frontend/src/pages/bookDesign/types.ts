@@ -1,7 +1,12 @@
+import type { UploadAsset, SerializableAsset } from '../../types/media';
+
 export type RecipientType = 'CHILD' | 'ADULT' | '';
 export type ImageType = 'ORIGINAL' | 'ANIME' | '';
 export type BookSize = '8x8' | '10x10' | '';
 export type PaymentMethod = 'COD' | 'ONLINE' | '';
+
+export type UploadedPhoto = UploadAsset;
+export type SerializedPhoto = SerializableAsset;
 
 export interface OrderData {
   recipientType: RecipientType;
@@ -15,7 +20,7 @@ export interface OrderData {
   storyDescription: string;
   customTitle: string;
   customSubtitle: string;
-  photos: File[];
+  photos: UploadedPhoto[];
   fullName: string;
   phone: string;
   email: string;
@@ -52,3 +57,5 @@ export const createInitialOrderData = (): OrderData => ({
 });
 
 export const TOTAL_STEPS = 7;
+
+export type UpdateOrderDataFn = (updates: Partial<OrderData> | ((previous: OrderData) => Partial<OrderData>)) => void;

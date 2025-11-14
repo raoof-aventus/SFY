@@ -4,11 +4,11 @@ import { supabase } from '../../../lib/supabase';
 import { resolveApiUrl } from '../../../utils/apiBase';
 import { appendOrderReceipt, type OrderDataReceiptSnapshot } from '../../../utils/orderReceipt';
 import { loadUserSession } from '../../../utils/userSession';
-import { OrderData } from '../types';
+import { OrderData, UpdateOrderDataFn } from '../types';
 
 type Step7Props = {
   orderData: OrderData;
-  updateOrderData: (data: Partial<OrderData>) => void;
+  updateOrderData: UpdateOrderDataFn;
   onBack: () => void;
   onNavigateHome?: () => void;
 };

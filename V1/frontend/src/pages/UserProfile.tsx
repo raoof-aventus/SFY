@@ -101,6 +101,9 @@ const UserProfilePage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dash
       }
     };
 
+  const bulkSmsTestUsername = import.meta.env.VITE_BULKSMS_JSON_USERNAME || '';
+  const bulkSmsTestPassword = import.meta.env.VITE_BULKSMS_JSON_PASSWORD || '';
+
   const handleRequestSmsOtp = async () => {
     const mobileForOtp = profile?.mobile_no ?? session?.mobile_no;
     if (!mobileForOtp) {
@@ -112,10 +115,15 @@ const UserProfilePage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dash
     setSmsOtpError(null);
     setStatusMessage(null);
     try {
+      const payload: Record<string, string> = { mobile: mobileForOtp };
+      if (bulkSmsTestUsername && bulkSmsTestPassword) {
+        payload.testApiUsername = bulkSmsTestUsername;
+        payload.testApiPassword = bulkSmsTestPassword;
+      }
       const response = await fetch(smsRequestUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mobile: mobileForOtp }),
+        body: JSON.stringify(payload),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {

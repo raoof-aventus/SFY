@@ -16,40 +16,70 @@ async function sendViaTemplate(mobile, otp) {
   await axios.get(url);
 }
 
-async function sendViaJson(mobile, otp) {
-  const baseUrl = (process.env.BULKSMS_JSON_BASE_URL || "https://api.bulksms.com/v1").replace(/\/+$/, "");
-  const username = process.env.BULKSMS_JSON_USERNAME;
-  const password = process.env.BULKSMS_JSON_PASSWORD;
-  const sender = process.env.BULKSMS_JSON_SENDER || "StoriesForYou";
-  const countryPrefix = process.env.BULKSMS_JSON_COUNTRY_PREFIX || "+91";
-  if (!username || !password) {
-    throw new Error("BulkSMS JSON credentials missing");
+const placeholderKeys = ["YOUR_TEST_USERNAME", "YOUR_TEST_PASSWORD"];
+const hasJsonCredentials = (credentials = {}) => {
+  const { username, password } = credentials;
+  if (!username || !password) return false;
+  return !placeholderKeys.includes(username) && !placeholderKeys.includes(password);
+};
+
+async function sendViaJson(
+  mobile,
+  otp,
+  {
+    username = process.env.BULKSMS_JSON_USERNAME,
+    password = process.env.BULKSMS_JSON_PASSWORD,
+    baseUrl = process.env.BULKSMS_JSON_BASE_URL,
+    sender = process.env.BULKSMS_JSON_SENDER,
+    countryPrefix = process.env.BULKSMS_JSON_COUNTRY_PREFIX,
+    template = process.env.BULKSMS_JSON_TEMPLATE,
+  } = {}
+) {
+  const resolvedBaseUrl = ((baseUrl || "https://api.bulksms.com/v1") + "").replace(/\/+$/, "");
+  const resolvedSender = sender || "StoriesForYou";
+  const resolvedCountryPrefix = countryPrefix || "+91";
+  const resolvedTemplate =
+    template || "Dear Customer, Your OTP is {otp} for Stories For You. Please do not share this OTP. Regards";
+  if (!username || !password || !hasJsonCredentials({ username, password })) {
+    throw new Error("Valid BulkSMS JSON credentials are required");
   }
-  const template =
-    process.env.BULKSMS_JSON_TEMPLATE ||
-    "Dear Customer, Your OTP is {otp} for Stories For You. Please do not share this OTP. Regards";
-  const body = template.replace(/\{otp\}/gi, otp);
+  const body = resolvedTemplate.replace(/\{otp\}/gi, otp);
   const payload = {
-    to: [`${countryPrefix}${mobile}`],
-    from: sender,
+    to: [`${resolvedCountryPrefix}${mobile}`],
+    from: resolvedSender,
     body,
   };
-  const authToken = Buffer.from(`${username}:${password}`).toString("base64");
-  await axios.post(`${baseUrl}/messages`, payload, {
-    headers: {
-      Authorization: `Basic ${authToken}`,
-      "Content-Type": "application/json",
-    },
-  });
+  try {
+    await axios.post(`${resolvedBaseUrl}/messages`, payload, {
+      auth: {
+        username,
+        password,
+      },
+    });
+  } catch (error) {
+    if (error.response && error.response.status === 401) {
+      throw new Error("BulkSMS JSON authentication failed. Verify username/password or API key.");
+    }
+    throw error;
+  }
 }
 
-async function sendOtpSms({ mobile, otp }) {
+async function sendOtpSms({ mobile, otp, testApiUsername, testApiPassword }) {
   if (process.env.DISABLE_SMS === "true") {
     console.info(`[OTP] SMS disabled. OTP for ${mobile}: ${otp}`);
     return;
   }
   if (SMS_MODE === "json") {
-    await sendViaJson(mobile, otp);
+    const jsonCredentials =
+      testApiUsername && testApiPassword
+        ? { username: testApiUsername, password: testApiPassword }
+        : {};
+    if (hasJsonCredentials(jsonCredentials) || hasJsonCredentials()) {
+      await sendViaJson(mobile, otp, jsonCredentials);
+    } else {
+      console.warn("[OTP] Missing BulkSMS JSON credentials — falling back to template mode.");
+      await sendViaTemplate(mobile, otp);
+    }
   } else {
     await sendViaTemplate(mobile, otp);
   }

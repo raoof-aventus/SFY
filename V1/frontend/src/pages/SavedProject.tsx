@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Clock } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import useProtectedSession from '../hooks/useProtectedSession';
-import { autosavesBaseUrl, formatDate } from './dashboardHelpers';
+import { projectDraftsBaseUrl, formatDate } from './dashboardHelpers';
 
 type DashboardPageProps = {
   onNavigateHome: () => void;
@@ -11,11 +12,14 @@ type DashboardPageProps = {
 
 type SavedProject = {
   id: number;
-  albumId: number;
-  pageNumber: number;
-  payload?: string;
-  albumTitle?: string | null;
+  userId: number;
+  projectKey: string;
+  projectType: 'album' | 'book';
+  step: number;
+  title?: string | null;
+  coverImageUrl?: string | null;
   createdAt: string;
+  updatedAt: string;
 };
 
 const SavedProjectPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: DashboardPageProps) => {
@@ -32,7 +36,7 @@ const SavedProjectPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Das
       setLoading(true);
       setError(null);
       try {
-        const response = await fetch(`${autosavesBaseUrl}?userId=${session.id}`, { signal: controller.signal });
+        const response = await fetch(`${projectDraftsBaseUrl}?userId=${session.id}`, { signal: controller.signal });
         if (!response.ok) {
           throw new Error('Unable to fetch your saved projects.');
         }
@@ -118,18 +122,37 @@ const SavedProjectPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Das
               {projects.map((project) => (
                 <article key={project.id} className="rounded-3xl border border-[#e2e7e4] bg-white p-5 shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm text-[#6a6f89]">Album</p>
-                      <p className="text-base font-semibold text-[#1a1b1f]">
-                        {project.albumTitle || `#${project.albumId}`}
-                      </p>
+                    <div className="flex items-center gap-3">
+                      {project.coverImageUrl && (
+                        <img
+                          src={project.coverImageUrl}
+                          alt={project.title || 'Project cover'}
+                          className="h-14 w-14 rounded-2xl object-cover"
+                        />
+                      )}
+                      <div>
+                        <p className="text-sm text-[#6a6f89]">
+                          {project.projectType === 'book' ? 'Book draft' : 'Album draft'}
+                        </p>
+                        <p className="text-base font-semibold text-[#1a1b1f]">
+                          {project.title || 'Untitled project'}
+                        </p>
+                        <p className="text-xs text-[#6a6f89]">Step {project.step}</p>
+                      </div>
                     </div>
-                    <div className="inline-flex items-center gap-2 rounded-full bg-[#f1eee6] px-3 py-1 text-xs text-[#1a4d3a]">
-                      <Clock size={12} />
-                      Saved {formatDate(project.createdAt)}
+                    <div className="text-right space-y-2">
+                      <div className="inline-flex items-center gap-2 rounded-full bg-[#f1eee6] px-3 py-1 text-xs text-[#1a4d3a]">
+                        <Clock size={12} />
+                        Updated {formatDate(project.updatedAt || project.createdAt)}
+                      </div>
+                      <Link
+                        to={project.projectType === 'book' ? `/design/book?draftId=${project.id}` : `/design?draftId=${project.id}`}
+                        className="inline-flex items-center justify-center rounded-full border border-[#1a4d3a] px-3 py-1 text-xs font-semibold text-[#1a4d3a] hover:bg-[#1a4d3a] hover:text-white transition"
+                      >
+                        Resume
+                      </Link>
                     </div>
                   </div>
-                  <p className="mt-3 text-sm text-[#6a6f89]">Page {project.pageNumber}</p>
                 </article>
               ))}
             </div>

@@ -162,7 +162,7 @@ export const DesignAlbumStep3 = ({
       photos.map((photo) => ({
         id: photo.id,
         image_url: photo.url,
-        file_name: photo.file.name,
+        file_name: photo.originalFileName || photo.file?.name || 'Uploaded image',
       })),
     [photos]
   );
