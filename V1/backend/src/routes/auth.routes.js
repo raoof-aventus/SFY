@@ -5,7 +5,9 @@ const crypto = require("crypto");
 const { pool } = require("../../config/db");
 const validateRequest = require("../middleware/validateRequest");
 const { storeOtp, verifyStoredOtp, OTP_EXPIRY_SECONDS } = require("../utils/otpStore");
+const { storeEmailOtp, verifyEmailOtp, EMAIL_OTP_EXPIRY_SECONDS } = require("../utils/emailOtpStore");
 const { sendOtpSms } = require("../utils/sendOtpSms");
+const { sendOtpEmail } = require("../utils/sendOtpEmail");
 
 const router = Router();
 
@@ -45,6 +47,34 @@ router.post(
 );
 
 router.post(
+  "/email-otp/request",
+  [
+    body("email").trim().isEmail().withMessage("email must be valid"),
+  ],
+  validateRequest,
+  async (req, res, next) => {
+    try {
+      const email = req.body.email.toLowerCase();
+      const otp = String(crypto.randomInt(100000, 1000000));
+      const expiresAt = await storeEmailOtp(email, otp);
+      await sendOtpEmail({ email, otp });
+
+      const payload = {
+        message: "Email OTP sent successfully",
+        expiresIn: EMAIL_OTP_EXPIRY_SECONDS,
+        expiresAt,
+      };
+      if (process.env.NODE_ENV !== "production" && process.env.EXPOSE_DEBUG_OTP === "true") {
+        payload.debugOtp = otp;
+      }
+      res.json(payload);
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+router.post(
   "/otp/verify",
   [
     body("mobile")
@@ -69,6 +99,38 @@ router.post(
       }
 
       const [rows] = await pool.query(`${USER_SELECT} WHERE mobile_no = ? LIMIT 1`, [mobile]);
+      const user = rows.length ? rows[0] : null;
+      res.json({
+        existingUser: Boolean(user),
+        user,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+router.post(
+  "/email-otp/verify",
+  [
+    body("email").trim().isEmail().withMessage("email must be valid"),
+    body("otp").trim().isLength({ min: 4, max: 8 }).withMessage("otp must be 4-8 digits"),
+  ],
+  validateRequest,
+  async (req, res, next) => {
+    try {
+      const { email, otp } = req.body;
+      const result = await verifyEmailOtp(email.toLowerCase(), otp);
+      if (!result.valid) {
+        const message =
+          result.reason === "expired"
+            ? "OTP expired. Please request a new one."
+            : result.reason === "mismatch"
+            ? "Invalid OTP. Please try again."
+            : "OTP not found. Request a new OTP.";
+        return res.status(400).json({ message });
+      }
+      const [rows] = await pool.query(`${USER_SELECT} WHERE email_id = ? LIMIT 1`, [email.toLowerCase()]);
       const user = rows.length ? rows[0] : null;
       res.json({
         existingUser: Boolean(user),

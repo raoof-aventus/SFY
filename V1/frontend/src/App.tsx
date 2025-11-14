@@ -4,19 +4,22 @@ import Header from './components/Header';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import AboutPage from './pages/About';
-import LoginPage from './pages/Login';
-import UserDashboardPage from './pages/UserDashboard';
-import DesignAlbumPage from './pages/design/DesignAlbumPage';
-import DesignBookPage from './pages/bookDesign/DesignBookPage';
+import ContactPage from './pages/Contact';
 import BlogsPage from './pages/Blogs';
 import FaqsPage from './pages/Faqs';
+import LoginPage from './pages/Login';
 import PrivacyPolicyPage from './pages/PrivacyPolicy';
-import TermsConditionsPage from './pages/TermsConditions';
 import ReturnPolicyPage from './pages/ReturnPolicy';
-import ContactPage from './pages/Contact';
+import TermsConditionsPage from './pages/TermsConditions';
+import AnniversaryOccasionPage from './pages/occasions/Anniversary';
 import BirthdayOccasionPage from './pages/occasions/Birthday';
 import WeddingOccasionPage from './pages/occasions/Wedding';
-import AnniversaryOccasionPage from './pages/occasions/Anniversary';
+import DesignAlbumPage from './pages/design/DesignAlbumPage';
+import DesignBookPage from './pages/bookDesign/DesignBookPage';
+import OrdersPage from './pages/Orders';
+import SavedProjectPage from './pages/SavedProject';
+import UserDashboardPage from './pages/UserDashboard';
+import UserProfilePage from './pages/UserProfile';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination, Autoplay } from 'swiper/modules';
 
@@ -36,6 +39,9 @@ type AppPage =
   | 'faqs'
   | 'login'
   | 'dashboard'
+  | 'dashboard-orders'
+  | 'dashboard-profile'
+  | 'dashboard-saved'
   | 'privacy'
   | 'terms'
   | 'returns'
@@ -53,6 +59,9 @@ const pageToPath: Record<AppPage, string> = {
   faqs: '/faqs',
   login: '/login',
   dashboard: '/dashboard',
+  'dashboard-orders': '/dashboard/orders',
+  'dashboard-profile': '/dashboard/profile',
+  'dashboard-saved': '/dashboard/saved',
   privacy: '/privacy',
   terms: '/terms',
   returns: '/returns',
@@ -577,6 +586,36 @@ function AppContent() {
           element={
             <UserDashboardPage
               onNavigateHome={() => handleNavigate('home')}
+              onLogout={handleLogout}
+            />
+          }
+        />
+        <Route
+          path="/dashboard/profile"
+          element={
+            <UserProfilePage
+              onNavigateHome={() => handleNavigate('home')}
+              onNavigateDashboard={() => handleNavigate('dashboard')}
+              onLogout={handleLogout}
+            />
+          }
+        />
+        <Route
+          path="/dashboard/orders"
+          element={
+            <OrdersPage
+              onNavigateHome={() => handleNavigate('home')}
+              onNavigateDashboard={() => handleNavigate('dashboard')}
+              onLogout={handleLogout}
+            />
+          }
+        />
+        <Route
+          path="/dashboard/saved"
+          element={
+            <SavedProjectPage
+              onNavigateHome={() => handleNavigate('home')}
+              onNavigateDashboard={() => handleNavigate('dashboard')}
               onLogout={handleLogout}
             />
           }

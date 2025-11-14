@@ -1,43 +1,31 @@
 import { useState, useEffect, useRef } from 'react';
-import { ArrowRight, ChevronDown, LogOut, Menu, Package2, UserRound, X } from 'lucide-react';
+import { ArrowRight, Bookmark, ChevronDown, LogOut, Menu, Package2, UserRound, X } from 'lucide-react';
 import logo from '../assets/logo.png';
 import { StoredUserSession } from '../utils/userSession';
 
+type DashboardSection = 'profile' | 'orders' | 'saved';
+type DashboardEntry = 'dashboard' | 'dashboard-orders' | 'dashboard-profile' | 'dashboard-saved';
+
+type NavbarPage =
+  | 'home'
+  | 'about'
+  | 'contact'
+  | 'design'
+  | 'design-book'
+  | 'blogs'
+  | 'faqs'
+  | 'login'
+  | DashboardEntry
+  | 'privacy'
+  | 'terms'
+  | 'returns'
+  | 'occasion-birthday'
+  | 'occasion-anniversary'
+  | 'occasion-wedding';
+
 type NavbarProps = {
-  activePage:
-    | 'home'
-    | 'about'
-    | 'contact'
-    | 'design'
-    | 'design-book'
-    | 'blogs'
-    | 'faqs'
-    | 'login'
-    | 'dashboard'
-    | 'privacy'
-    | 'terms'
-    | 'returns'
-    | 'occasion-birthday'
-    | 'occasion-anniversary'
-    | 'occasion-wedding';
-  onNavigate: (
-    page:
-      | 'home'
-      | 'about'
-      | 'contact'
-      | 'design'
-      | 'design-book'
-      | 'blogs'
-      | 'faqs'
-      | 'login'
-      | 'dashboard'
-      | 'privacy'
-      | 'terms'
-      | 'returns'
-      | 'occasion-birthday'
-      | 'occasion-anniversary'
-      | 'occasion-wedding'
-  ) => void;
+  activePage: NavbarPage;
+  onNavigate: (page: NavbarPage) => void;
   onRequireLogin?: (destination: 'design-book') => void;
   userSession?: StoredUserSession | null;
   onLogout?: () => void;
@@ -92,25 +80,19 @@ const Navbar = ({ activePage, onNavigate, onRequireLogin, userSession, onLogout 
 
   const accountLabel = userSession?.name?.trim() || userSession?.mobile_no || 'My Account';
 
-  const setPreferredDashboardTab = (tab: 'orders' | 'profile') => {
-    if (typeof window !== 'undefined') {
-      try {
-        window.sessionStorage.setItem('dashboardTab', tab);
-      } catch {
-        // ignore storage errors
-      }
-    }
+  const dashboardRouteMap: Record<DashboardSection, DashboardEntry> = {
+    profile: 'dashboard-profile',
+    orders: 'dashboard-orders',
+    saved: 'dashboard-saved',
   };
 
-  const handleDesktopDashboardNavigate = (tab: 'orders' | 'profile') => {
-    setPreferredDashboardTab(tab);
-    onNavigate('dashboard');
+  const handleDashboardNavigate = (section: DashboardSection) => {
+    onNavigate(dashboardRouteMap[section]);
     setProfileMenuOpen(false);
   };
 
-  const handleMobileDashboardNavigate = (tab: 'orders' | 'profile') => {
-    setPreferredDashboardTab(tab);
-    onNavigate('dashboard');
+  const handleMobileDashboardNavigate = (section: DashboardSection) => {
+    onNavigate(dashboardRouteMap[section]);
     setMobileOpen(false);
   };
 
@@ -286,7 +268,7 @@ const Navbar = ({ activePage, onNavigate, onRequireLogin, userSession, onLogout 
                 <div className="absolute right-0 mt-3 w-60 rounded-2xl border border-[#e2e7e4] bg-white py-2 shadow-xl z-50">
                   <button
                     type="button"
-                    onClick={() => handleDesktopDashboardNavigate('profile')}
+                    onClick={() => handleDashboardNavigate('profile')}
                     className="flex w-full items-center gap-3 px-4 py-2 text-sm text-left text-[#1a4d3a] hover:bg-[#f5f1e8]"
                   >
                     <UserRound size={18} />
@@ -294,11 +276,19 @@ const Navbar = ({ activePage, onNavigate, onRequireLogin, userSession, onLogout 
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDesktopDashboardNavigate('orders')}
+                    onClick={() => handleDashboardNavigate('orders')}
                     className="flex w-full items-center gap-3 px-4 py-2 text-sm text-left text-[#1a4d3a] hover:bg-[#f5f1e8]"
                   >
                     <Package2 size={18} />
                     Orders
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDashboardNavigate('saved')}
+                    className="flex w-full items-center gap-3 px-4 py-2 text-sm text-left text-[#1a4d3a] hover:bg-[#f5f1e8]"
+                  >
+                    <Bookmark size={18} />
+                    Saved Projects
                   </button>
                   <button
                     type="button"
@@ -400,6 +390,14 @@ const Navbar = ({ activePage, onNavigate, onRequireLogin, userSession, onLogout 
               >
                 <Package2 size={18} />
                 Orders
+              </button>
+              <button
+                type="button"
+                onClick={() => handleMobileDashboardNavigate('saved')}
+                className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-[#1a4d3a] hover:bg-[#f5f1e8]"
+              >
+                <Bookmark size={18} />
+                Saved Projects
               </button>
               <button
                 type="button"
