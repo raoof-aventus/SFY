@@ -1,4 +1,24 @@
-import { OrderData } from '../types';
+import { ImageType, OrderData, RecipientType } from '../types';
+import adultOriginal from '../../../assets/design-your-story/Adult.png';
+import childOriginal from '../../../assets/design-your-story/Child.png';
+
+const recipientOptions: Array<{ type: RecipientType; label: string; image: string }> = [
+  {
+    type: 'CHILD',
+    image: childOriginal,
+    label: 'Child',
+  },
+  {
+    type: 'ADULT',
+    image: adultOriginal,
+    label: 'Adult',
+  },
+];
+
+const imageTypeOptions: Array<{ type: ImageType; label: string }> = [
+  { type: 'ORIGINAL', label: 'Original' },
+  { type: 'ANIME', label: 'Anime' },
+];
 
 type Step1Props = {
   orderData: OrderData;
@@ -25,20 +45,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
           Recipient Type*
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {[
-            {
-              type: 'CHILD' as const,
-              image:
-                'https://images.pexels.com/photos/1257110/pexels-photo-1257110.jpeg?auto=compress&cs=tinysrgb&w=300',
-              label: 'Child',
-            },
-            {
-              type: 'ADULT' as const,
-              image:
-                'https://images.pexels.com/photos/1024311/pexels-photo-1024311.jpeg?auto=compress&cs=tinysrgb&w=300',
-              label: 'Adult',
-            },
-          ].map(({ type, image, label }) => (
+          {recipientOptions.map(({ type, image, label }) => (
             <button
               key={type}
               type="button"
@@ -63,10 +70,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
           Image Type*
         </label>
         <div className="flex flex-col sm:flex-row gap-4">
-          {[
-            { type: 'ORIGINAL' as const, label: 'Original' },
-            { type: 'ANIME' as const, label: 'Anime' },
-          ].map(({ type, label }) => (
+          {imageTypeOptions.map(({ type, label }) => (
             <button
               key={type}
               type="button"

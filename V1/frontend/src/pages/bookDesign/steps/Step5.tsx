@@ -42,12 +42,15 @@ export function Step5({ orderData, onNext, onBack }: Step5Props) {
             {orderData.storyDescription || '—'}
           </p>
         </div>
-        {orderData.customTitle && (
+        {(orderData.customTitle || orderData.customSubtitle) && (
           <div>
             <span className="font-semibold" style={{ fontFamily: 'cursive' }}>
-              Custom Title:{' '}
+              Custom Title/Subtitle:{' '}
             </span>
-            <span style={{ fontFamily: 'cursive' }}>{orderData.customTitle}</span>
+            <div style={{ fontFamily: 'cursive' }}>
+              {orderData.customTitle && <p className="mb-1">{orderData.customTitle}</p>}
+              {orderData.customSubtitle && <p className="text-sm text-gray-600">{orderData.customSubtitle}</p>}
+            </div>
           </div>
         )}
       </div>

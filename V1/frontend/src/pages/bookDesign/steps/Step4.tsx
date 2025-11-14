@@ -62,17 +62,36 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
         </p>
       </div>
 
-      <div className="mb-6">
-        <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
-          Custom title (optional)
+      <div className="mb-6 space-y-4">
+        <label className="block text-lg text-gray-700" style={{ fontFamily: 'cursive' }}>
+          Personalise the Cover
         </label>
-        <input
-          type="text"
-          value={orderData.customTitle}
-          onChange={(event) => updateOrderData({ customTitle: event.target.value })}
-          className="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none"
-          style={{ fontFamily: 'cursive' }}
-        />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <p className="text-sm text-gray-500 mb-1" style={{ fontFamily: 'cursive' }}>
+              Title
+            </p>
+            <input
+              type="text"
+              value={orderData.customTitle}
+              onChange={(event) => updateOrderData({ customTitle: event.target.value })}
+              className="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none"
+              style={{ fontFamily: 'cursive' }}
+            />
+          </div>
+          <div>
+            <p className="text-sm text-gray-500 mb-1" style={{ fontFamily: 'cursive' }}>
+              Subtitle (optional)
+            </p>
+            <input
+              type="text"
+              value={orderData.customSubtitle}
+              onChange={(event) => updateOrderData({ customSubtitle: event.target.value })}
+              className="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none"
+              style={{ fontFamily: 'cursive' }}
+            />
+          </div>
+        </div>
       </div>
 
       <div className="flex flex-col sm:flex-row justify-between gap-4 mt-8">

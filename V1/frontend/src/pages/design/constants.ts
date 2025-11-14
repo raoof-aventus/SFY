@@ -27,20 +27,24 @@ export type FontOption = {
 
 export const fontOptions: FontOption[] = [
   {
-    label: 'Cursive',
-    fontFamily: '"Brush Script MT","Lucida Handwriting",cursive',
+    label: 'Canyon',
+    fontFamily: "'Buffalo', cursive",
   },
   {
-    label: 'Elegant',
-    fontFamily: '"Playfair Display","Times New Roman",serif',
+    label: 'Regant',
+    fontFamily: "'London', serif",
   },
   {
-    label: 'Ember',
-    fontFamily: '"Poppins","Helvetica Neue",sans-serif',
+    label: 'moon',
+    fontFamily: "'Luna', sans-serif",
   },
   {
     label: 'Breeze',
-    fontFamily: '"Comic Sans MS","Comic Sans",cursive',
+    fontFamily: "'Twister', cursive",
+  },
+  {
+    label: 'Ember',
+    fontFamily: "'Candal', sans-serif",
   },
 ];
 

@@ -14,6 +14,7 @@ export interface OrderData {
   font: string;
   storyDescription: string;
   customTitle: string;
+  customSubtitle: string;
   photos: File[];
   fullName: string;
   phone: string;
@@ -37,6 +38,7 @@ export const createInitialOrderData = (): OrderData => ({
   font: '',
   storyDescription: '',
   customTitle: '',
+  customSubtitle: '',
   photos: [],
   fullName: '',
   phone: '',

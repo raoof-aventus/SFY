@@ -9,17 +9,26 @@ type Step6Props = {
   onBack: () => void;
 };
 
-const MIN_PHOTOS = 10;
-const MAX_PHOTOS = 15;
+const IMAGE_REQUIREMENTS: Record<number, { min: number; max: number }> = {
+  20: { min: 20, max: 30 },
+  25: { min: 25, max: 35 },
+  30: { min: 30, max: 40 },
+};
 
 export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
 
+  const selectedPages = orderData.pages ?? 20;
+  const imageRequirement = IMAGE_REQUIREMENTS[selectedPages] ?? {
+    min: Math.max(1, selectedPages),
+    max: selectedPages + 10,
+  };
+
   const existingPhotos = useMemo(() => orderData.photos ?? [], [orderData.photos]);
   const totalPhotos = existingPhotos.length;
-  const canProceed = totalPhotos >= MIN_PHOTOS && totalPhotos <= MAX_PHOTOS;
+  const canProceed = totalPhotos >= imageRequirement.min && totalPhotos <= imageRequirement.max;
 
   useEffect(() => {
     const urls = existingPhotos.map((file) => URL.createObjectURL(file));
@@ -36,8 +45,8 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
     }
 
     const prospectiveTotal = totalPhotos + files.length;
-    if (prospectiveTotal > MAX_PHOTOS) {
-      setError(`You can upload a maximum of ${MAX_PHOTOS} photos.`);
+    if (prospectiveTotal > imageRequirement.max) {
+      setError(`You can upload a maximum of ${imageRequirement.max} photos.`);
       return;
     }
 
@@ -54,7 +63,7 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
     }
   };
 
-  const remainingRequired = Math.max(0, MIN_PHOTOS - totalPhotos);
+  const remainingRequired = Math.max(0, imageRequirement.min - totalPhotos);
 
   return (
     <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
@@ -64,10 +73,10 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
 
       <div className="mb-6">
         <p className="text-lg mb-4 text-gray-700" style={{ fontFamily: 'cursive' }}>
-          Upload minimum {MIN_PHOTOS} and up to {MAX_PHOTOS} photos
+          Upload minimum {imageRequirement.min} and up to {imageRequirement.max} photos
         </p>
         <p className="text-sm mb-4 text-gray-600" style={{ fontFamily: 'cursive' }}>
-          Photos uploaded: {totalPhotos} / {MAX_PHOTOS}
+          Photos uploaded: {totalPhotos} / {imageRequirement.max}
         </p>
 
         <button

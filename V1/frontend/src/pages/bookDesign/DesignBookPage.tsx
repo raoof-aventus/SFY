@@ -66,7 +66,14 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
         return <Step6 orderData={orderData} updateOrderData={updateOrderData} onNext={goNext} onBack={goBack} />;
       case 7:
       default:
-        return <Step7 orderData={orderData} updateOrderData={updateOrderData} onBack={goBack} />;
+        return (
+          <Step7
+            orderData={orderData}
+            updateOrderData={updateOrderData}
+            onBack={goBack}
+            onNavigateHome={onNavigateHome}
+          />
+        );
     }
   }, [currentStep, goBack, goNext, orderData, updateOrderData]);
 

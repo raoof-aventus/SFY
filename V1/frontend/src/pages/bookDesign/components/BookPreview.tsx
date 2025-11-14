@@ -1,4 +1,8 @@
-import { OrderData } from '../types';
+import { ImageType, OrderData, RecipientType } from '../types';
+import adultAnim from '../../../assets/design-your-story/Adultanim.png';
+import adultOriginal from '../../../assets/design-your-story/Adult.png';
+import childAnim from '../../../assets/design-your-story/Childanim.png';
+import childOriginal from '../../../assets/design-your-story/Child.png';
 
 type BookPreviewProps = {
   orderData: OrderData;
@@ -18,9 +22,42 @@ const getFontFamily = (font: string) => {
   }
 };
 
+const getPreviewImage = (recipientType: RecipientType, imageType: ImageType) => {
+  if (recipientType === 'CHILD') {
+    return imageType === 'ANIME' ? childAnim : childOriginal;
+  }
+
+  if (recipientType === 'ADULT') {
+    return imageType === 'ANIME' ? adultAnim : adultOriginal;
+  }
+
+  return undefined;
+};
+
 export function BookPreview({ orderData }: BookPreviewProps) {
   const coverColor = orderData.coverColor || '#e8dcc4';
   const displayTitle = orderData.customTitle || 'Title Here';
+  const displaySubtitle = orderData.customSubtitle || '';
+  const recipientLabel =
+    orderData.recipientType === 'CHILD'
+      ? 'Child'
+      : orderData.recipientType === 'ADULT'
+      ? 'Adult'
+      : '';
+  const imageStyleLabel =
+    orderData.imageType === 'ANIME' ? 'Anime' : orderData.imageType === 'ORIGINAL' ? 'Original' : '';
+  const bookSizeLabel =
+    orderData.bookSize === '10x10' ? '10" x 10"' : orderData.bookSize === '8x8' ? '8" x 8"' : '';
+  const previewImage =
+    orderData.recipientType && orderData.imageType
+      ? getPreviewImage(orderData.recipientType, orderData.imageType)
+      : undefined;
+  const previewSizeStyles =
+    orderData.bookSize === '10x10'
+      ? { width: '20rem', height: '26rem' }
+      : orderData.bookSize === '8x8'
+      ? { width: '18rem', height: '22rem' }
+      : { width: '18rem', height: '22rem' };
 
   return (
     <aside className="w-full rounded-3xl bg-white/70 p-6 shadow-lg shadow-[#1a4d3f]/10 backdrop-blur">
@@ -29,18 +66,36 @@ export function BookPreview({ orderData }: BookPreviewProps) {
       </h2>
       <div className="flex flex-col items-center gap-6">
         <div
-          className="w-72 sm:w-80 h-96 rounded-2xl shadow-2xl flex flex-col items-center justify-center p-8 transition-all duration-300"
-          style={{ backgroundColor: coverColor }}
+          className="relative overflow-hidden rounded-2xl shadow-2xl transition-all duration-300"
+          style={{ backgroundColor: coverColor, ...previewSizeStyles }}
         >
-          <h3
-            className="text-3xl text-white text-center mb-6 leading-snug drop-shadow-md"
-            style={{ fontFamily: getFontFamily(orderData.font) }}
-          >
-            {displayTitle}
-          </h3>
-          <p className="text-white text-lg tracking-wide drop-shadow-sm" style={{ fontFamily: 'cursive' }}>
-            Storiesforyou
-          </p>
+          {previewImage && (
+            <>
+              <img
+                src={previewImage}
+                alt={`${recipientLabel} ${imageStyleLabel} preview`}
+                className="absolute inset-0 h-full w-full object-cover opacity-80"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/20 to-black/70" />
+            </>
+          )}
+          <div className="relative z-10 flex h-full flex-col items-center justify-center gap-3 p-8">
+            <h3
+              className="text-3xl text-white text-center mb-6 leading-snug drop-shadow-md"
+              style={{ fontFamily: getFontFamily(orderData.font) }}
+            >
+              {displayTitle}
+            </h3>
+            <p className="text-white text-lg tracking-wide drop-shadow-sm" style={{ fontFamily: 'cursive' }}>
+              {displaySubtitle || 'Storiesforyou'}
+            </p>
+            {imageStyleLabel && (
+              <span className="text-xs uppercase tracking-wide text-white/80">{imageStyleLabel}</span>
+            )}
+            {bookSizeLabel && (
+              <span className="text-xs uppercase tracking-wide text-white/80">{bookSizeLabel}</span>
+            )}
+          </div>
         </div>
         <div className="text-center text-gray-600 text-sm max-w-md px-2">
           <p style={{ fontFamily: 'cursive' }}>
@@ -53,8 +108,16 @@ export function BookPreview({ orderData }: BookPreviewProps) {
             <span>Recipient:</span>
             <span className="font-semibold text-[#0f2a20]">
               {orderData.recipientName || '—'}
-              {orderData.recipientType ? ` (${orderData.recipientType})` : ''}
+              {recipientLabel ? ` (${recipientLabel})` : ''}
             </span>
+          </p>
+          <p className="flex justify-between" style={{ fontFamily: 'cursive' }}>
+            <span>Image Style:</span>
+            <span className="font-semibold text-[#0f2a20]">{imageStyleLabel || '—'}</span>
+          </p>
+          <p className="flex justify-between" style={{ fontFamily: 'cursive' }}>
+            <span>Subtitle:</span>
+            <span className="font-semibold text-[#0f2a20]">{displaySubtitle || '—'}</span>
           </p>
           <p className="flex justify-between" style={{ fontFamily: 'cursive' }}>
             <span>Book Size:</span>

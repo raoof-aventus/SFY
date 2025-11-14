@@ -8,6 +8,7 @@ type Step3Props = {
 };
 
 const colors = [
+  '#ffffff',
   '#f5e6d3',
   '#ffc0cb',
   '#ff9baa',
@@ -45,8 +46,10 @@ export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props
               key={color}
               type="button"
               onClick={() => updateOrderData({ coverColor: color })}
-              className={`w-12 h-12 rounded-full transition-all ${
-                orderData.coverColor === color ? 'ring-4 ring-[#1a4d3f] ring-offset-2 scale-110' : 'hover:scale-105'
+              className={`w-12 h-12 rounded-full border-2 transition-all ${
+                orderData.coverColor === color
+                  ? 'border-[#1a4d3f] ring-4 ring-[#1a4d3f] ring-offset-2 scale-110'
+                  : 'border-[#d7e3db] hover:border-[#1a4d3f] hover:scale-105'
               }`}
               style={{ backgroundColor: color }}
               title={color}

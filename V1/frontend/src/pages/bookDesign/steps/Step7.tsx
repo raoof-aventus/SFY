@@ -1,13 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '../../../lib/supabase';
 import { resolveApiUrl } from '../../../utils/apiBase';
+import { appendOrderReceipt } from '../../../utils/orderReceipt';
 import { OrderData } from '../types';
 
 type Step7Props = {
   orderData: OrderData;
   updateOrderData: (data: Partial<OrderData>) => void;
   onBack: () => void;
+  onNavigateHome?: () => void;
 };
 
 type RazorpaySuccessResponse = {
@@ -92,19 +94,28 @@ const loadRazorpayCheckout = () => {
   });
 };
 
-const estimateOrderAmount = (orderData: OrderData) => {
-  const pages = Math.max(1, orderData.pages ?? 20);
-  const basePrice = orderData.bookSize === '10x10' ? 4500 : 4000;
-  const additionalPerPage = 120;
-  const additionalPages = Math.max(0, pages - 20);
-  return basePrice + additionalPages * additionalPerPage;
+const PAGE_PRICE_MAP: Record<number, number> = {
+  20: 1599,
+  25: 1999,
+  30: 2599,
+};
+
+const IMAGE_RANGE_MAP: Record<number, { min: number; max: number }> = {
+  20: { min: 20, max: 30 },
+  25: { min: 25, max: 35 },
+  30: { min: 30, max: 40 },
+};
+
+const estimateOrderAmount = (pages: number) => {
+  return PAGE_PRICE_MAP[pages] ?? PAGE_PRICE_MAP[20];
 };
 
 const isSupabaseConfigured = (client: SupabaseClient | null): client is SupabaseClient => Boolean(client);
 
-export function Step7({ orderData, updateOrderData, onBack }: Step7Props) {
+export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: Step7Props) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [shouldNavigateHome, setShouldNavigateHome] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
@@ -118,14 +129,23 @@ export function Step7({ orderData, updateOrderData, onBack }: Step7Props) {
     orderData.address.trim() &&
     orderData.paymentMethod;
 
-  const estimatedAmount = useMemo(() => estimateOrderAmount(orderData), [orderData]);
+  const selectedPages = orderData.pages ?? 20;
+  const estimatedAmount = useMemo(() => estimateOrderAmount(selectedPages), [selectedPages]);
+  const imageRequirement = IMAGE_RANGE_MAP[selectedPages] ?? {
+    min: Math.max(1, selectedPages),
+    max: selectedPages + 10,
+  };
 
-  const placeSupabaseOrder = async () => {
+  type PaymentDetails = {
+    transactionId?: string;
+    paymentOrderId?: string;
+  };
+
+  const placeSupabaseOrder = useCallback(async () => {
     if (!isSupabaseConfigured(supabase)) {
-      setOrderPlaced(true);
-      return;
+      return null;
     }
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('orders')
       .insert({
         recipient_type: orderData.recipientType,
@@ -138,6 +158,7 @@ export function Step7({ orderData, updateOrderData, onBack }: Step7Props) {
         font: orderData.font,
         story_description: orderData.storyDescription,
         custom_title: orderData.customTitle,
+        custom_subtitle: orderData.customSubtitle,
         full_name: orderData.fullName,
         phone: orderData.phone,
         email: orderData.email,
@@ -156,8 +177,46 @@ export function Step7({ orderData, updateOrderData, onBack }: Step7Props) {
       throw error;
     }
 
-    setOrderPlaced(true);
-  };
+    return data;
+  }, [orderData]);
+
+  const handleOrderSuccess = useCallback(
+    (
+      createdRecord?: { id?: number | string; order_id?: number | string },
+      paymentDetails?: PaymentDetails
+    ) => {
+      const { photos, ...restData } = orderData;
+      const snapshot = {
+        ...restData,
+        photosCount: photos.length,
+      };
+      const receipt = {
+        orderId: createdRecord?.id ?? createdRecord?.order_id ?? `local-${Date.now()}`,
+        amount: estimatedAmount,
+        paymentMethod: orderData.paymentMethod,
+        transactionId: paymentDetails?.transactionId,
+        paymentOrderId: paymentDetails?.paymentOrderId,
+        customerName: orderData.fullName,
+        mobile: orderData.phone,
+        email: orderData.email,
+        address: orderData.address,
+        createdAt: new Date().toISOString(),
+        orders: snapshot,
+      };
+      appendOrderReceipt(receipt);
+      setOrderPlaced(true);
+      if (onNavigateHome) {
+        setShouldNavigateHome(true);
+      }
+    },
+    [orderData, estimatedAmount, onNavigateHome]
+  );
+
+  useEffect(() => {
+    if (shouldNavigateHome && onNavigateHome) {
+      onNavigateHome();
+    }
+  }, [onNavigateHome, shouldNavigateHome]);
 
   const handlePayment = async () => {
     if (!razorpayKeyId) {
@@ -219,9 +278,13 @@ export function Step7({ orderData, updateOrderData, onBack }: Step7Props) {
         },
         notes,
         theme: { color: '#1a4d3a' },
-        handler: async () => {
+        handler: async (payload: RazorpaySuccessResponse) => {
           try {
-            await placeSupabaseOrder();
+            const createdOrder = await placeSupabaseOrder();
+            handleOrderSuccess(createdOrder, {
+              transactionId: payload.razorpay_payment_id,
+              paymentOrderId: payload.razorpay_order_id,
+            });
           } catch (orderError) {
             console.error('Error placing order after payment:', orderError);
             setErrorMessage('Order could not be recorded after the payment. Please reach out to support.');
@@ -254,7 +317,8 @@ export function Step7({ orderData, updateOrderData, onBack }: Step7Props) {
 
     if (orderData.paymentMethod === 'COD') {
       try {
-        await placeSupabaseOrder();
+        const createdOrder = await placeSupabaseOrder();
+        handleOrderSuccess(createdOrder);
       } catch (orderError) {
         console.error('Error placing order:', orderError);
         setErrorMessage('Failed to place the order. Please try again shortly.');
@@ -419,6 +483,14 @@ export function Step7({ orderData, updateOrderData, onBack }: Step7Props) {
                   </button>
                 ))}
               </div>
+            </div>
+            <div className="rounded-2xl border border-[#d7e3db] bg-[#f5f1e8] p-4 text-sm text-[#1a4d3f] space-y-1">
+              <p style={{ fontFamily: 'cursive' }}>
+                Price for {selectedPages} pages: <span className="font-semibold">{formatCurrency(estimatedAmount)}</span>
+              </p>
+              <p style={{ fontFamily: 'cursive' }}>
+                Upload between {imageRequirement.min} and {imageRequirement.max} images.
+              </p>
             </div>
           </div>
         </div>
