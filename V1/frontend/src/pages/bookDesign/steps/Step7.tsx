@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '../../../lib/supabase';
 import { resolveApiUrl } from '../../../utils/apiBase';
-import { appendOrderReceipt } from '../../../utils/orderReceipt';
+import { appendOrderReceipt, type OrderDataReceiptSnapshot } from '../../../utils/orderReceipt';
+import { loadUserSession } from '../../../utils/userSession';
 import { OrderData } from '../types';
 
 type Step7Props = {
@@ -52,6 +53,17 @@ const RAZORPAY_SCRIPT_ID = 'razorpay-checkout-js';
 const RAZORPAY_SCRIPT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
 const paymentsApiBase = resolveApiUrl(import.meta.env.VITE_PAYMENTS_BASE_URL || '/api/payments');
 const razorpayKeyId = import.meta.env.VITE_RAZORPAY_KEY_ID;
+const ordersApiBase = resolveApiUrl('/api/orders', import.meta.env.VITE_ORDERS_BASE_URL);
+
+type BackendOrderMetadata = {
+  orderNumber: number | string;
+  amount: number;
+  shippingAddress: string | null;
+  customerName: string;
+  paymentId?: string;
+  paymentOrderId?: string;
+  snapshot: OrderDataReceiptSnapshot;
+};
 
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
@@ -136,6 +148,50 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
     max: selectedPages + 10,
   };
 
+  const persistOrderToBackend = useCallback(
+    async (metadata: BackendOrderMetadata) => {
+      if (!ordersApiBase) {
+        return;
+      }
+      const session = loadUserSession();
+      if (!session?.id) {
+        return;
+      }
+
+      try {
+        const response = await fetch(ordersApiBase, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: Number(session.id),
+            orderNumber: metadata.orderNumber,
+            status: 'processing',
+            totalAmount: Number(metadata.amount),
+            currency: 'INR',
+            itemsJson: JSON.stringify(metadata.snapshot),
+            shippingAddress: metadata.shippingAddress || null,
+            notes: JSON.stringify({
+              paymentProvider: 'razorpay',
+              paymentId: metadata.paymentId,
+              paymentOrderId: metadata.paymentOrderId,
+              customerName: metadata.customerName,
+            }),
+          }),
+        });
+        if (!response.ok) {
+          const errorText = await response.text().catch(() => null);
+          console.warn('Unable to persist book order to backend', {
+            status: response.status,
+            body: errorText,
+          });
+        }
+      } catch (error) {
+        console.error('Failed to persist book order to backend', error);
+      }
+    },
+    [ordersApiBase]
+  );
+
   type PaymentDetails = {
     transactionId?: string;
     paymentOrderId?: string;
@@ -190,6 +246,9 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
         ...restData,
         photosCount: photos.length,
       };
+      const shippingAddress = [orderData.address, orderData.city, orderData.state, orderData.pincode]
+        .filter(Boolean)
+        .join(', ');
       const receipt = {
         orderId: createdRecord?.id ?? createdRecord?.order_id ?? `local-${Date.now()}`,
         amount: estimatedAmount,
@@ -199,11 +258,20 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
         customerName: orderData.fullName,
         mobile: orderData.phone,
         email: orderData.email,
-        address: orderData.address,
+        address: shippingAddress || orderData.address,
         createdAt: new Date().toISOString(),
         orders: snapshot,
       };
       appendOrderReceipt(receipt);
+      void persistOrderToBackend({
+        orderNumber: receipt.orderId,
+        amount: receipt.amount,
+        shippingAddress: shippingAddress || orderData.address,
+        customerName: receipt.customerName,
+        paymentId: receipt.transactionId,
+        paymentOrderId: receipt.paymentOrderId,
+        snapshot,
+      });
       setOrderPlaced(true);
       if (onNavigateHome) {
         setShouldNavigateHome(true);

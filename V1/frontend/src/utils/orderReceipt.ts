@@ -8,7 +8,7 @@ export type OrderDataReceiptSnapshot = Omit<OrderData, 'photos'> & {
   photosCount: number;
 };
 
-export type OrderReceipt = {
+export type OrderReceipt<T = OrderDataReceiptSnapshot> = {
   orderId: number | string;
   amount: number;
   paymentMethod: PaymentMethod | '';
@@ -19,7 +19,7 @@ export type OrderReceipt = {
   email?: string;
   address: string;
   createdAt: string;
-  orders: OrderDataReceiptSnapshot;
+  orders: T;
 };
 
 export const loadOrderReceipts = (): OrderReceipt[] => {
@@ -39,7 +39,7 @@ export const loadOrderReceipts = (): OrderReceipt[] => {
   }
 };
 
-export const appendOrderReceipt = (receipt: OrderReceipt) => {
+export const appendOrderReceipt = <T>(receipt: OrderReceipt<T>) => {
   if (!isBrowser()) {
     return;
   }

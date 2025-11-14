@@ -5,6 +5,8 @@ import { useDesignAlbum } from '../../context/DesignAlbumContext';
 import { CartItem, CheckoutFormData } from './types';
 import { calculateAlbumPrice } from './pricing';
 import { resolveApiUrl } from '../../utils/apiBase';
+import { loadUserSession } from '../../utils/userSession';
+import { appendOrderReceipt } from '../../utils/orderReceipt';
 
 type Step6PaymentGatewayProps = {
   builderState: BuilderState;
@@ -58,6 +60,7 @@ const RAZORPAY_SCRIPT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
 
 const paymentsApiBase = resolveApiUrl(import.meta.env.VITE_PAYMENTS_BASE_URL || '/api/payments');
 const razorpayKeyId = import.meta.env.VITE_RAZORPAY_KEY_ID;
+const ordersApiBase = resolveApiUrl('/api/orders', import.meta.env.VITE_ORDERS_BASE_URL);
 export default function Step6PaymentGateway({ builderState, cartItems, discountValue = 0, onBackToCart, onPlaceOrder }: Step6PaymentGatewayProps) {
   const { coverInfo } = useDesignAlbum();
 
@@ -115,6 +118,61 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
   const taxes = discountedSubtotal * 0.12;
   const total = discountedSubtotal + taxes;
   const hasCartDiscount = effectiveDiscount > 0;
+
+  type BackendOrderMetadata = {
+    orderNumber: string;
+    shippingAddress: string;
+    customerName: string;
+    paymentId?: string;
+    paymentOrderId?: string;
+  };
+
+  const persistOrderToBackend = async ({ orderNumber, shippingAddress, customerName, paymentId, paymentOrderId }: BackendOrderMetadata) => {
+    if (!ordersApiBase) {
+      return;
+    }
+    const session = loadUserSession();
+    if (!session?.id) {
+      return;
+    }
+
+    try {
+      const itemsSnapshot = {
+        cartItems: hydratedItems,
+        builderState,
+        coverInfo,
+        discountValue,
+      };
+
+      const response = await fetch(ordersApiBase, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: Number(session.id),
+          orderNumber,
+          status: 'processing',
+          totalAmount: Number(total),
+          currency: 'INR',
+          itemsJson: JSON.stringify(itemsSnapshot),
+          shippingAddress: shippingAddress || null,
+          notes: JSON.stringify({
+            paymentProvider: 'razorpay',
+            paymentId,
+            paymentOrderId,
+            customerName,
+            discountValue,
+          }),
+        }),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text().catch(() => null);
+        console.warn('Unable to persist album order to backend', { status: response.status, body: errorText });
+      }
+    } catch (error) {
+      console.error('Failed to persist album order to backend', error);
+    }
+  };
 
   const handleFieldChange = (field: keyof CheckoutFormData) => (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const value = event.target.type === 'checkbox' ? (event.target as HTMLInputElement).checked : event.target.value;
@@ -227,6 +285,39 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
             paymentOrderId: payload.razorpay_order_id,
           };
           setForm(updatedForm);
+          const designOrderSnapshot = {
+            builderState,
+            cartItems: hydratedItems,
+            coverDetails: {
+              albumTitle: coverInfo.albumTitle,
+              albumSubtitle: coverInfo.albumSubtitle,
+              coverColor: coverInfo.coverColor,
+              selectedPages: coverInfo.selectedPages,
+            },
+            discountApplied: discountValue,
+            total,
+          };
+          const persistedOrderNumber = payload.razorpay_order_id ?? order.id ?? `album-${Date.now()}`;
+          appendOrderReceipt({
+            orderId: persistedOrderNumber,
+            amount: total,
+            paymentMethod: 'ONLINE',
+            transactionId: payload.razorpay_payment_id,
+            paymentOrderId: payload.razorpay_order_id ?? order.id,
+            customerName: fullName || form.email,
+            mobile: form.phone,
+            email: form.email,
+            address: shippingAddress || form.address,
+            createdAt: new Date().toISOString(),
+            orders: designOrderSnapshot,
+          });
+          void persistOrderToBackend({
+            orderNumber: persistedOrderNumber,
+            shippingAddress: shippingAddress || form.address,
+            customerName: fullName || form.email,
+            paymentId: payload.razorpay_payment_id,
+            paymentOrderId: payload.razorpay_order_id ?? order.id,
+          });
           onPlaceOrder(updatedForm);
         },
       });
