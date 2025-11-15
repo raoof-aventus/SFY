@@ -27,6 +27,7 @@ const SavedProjectPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Das
   const [projects, setProjects] = useState<SavedProject[]>([]);
   const [isLoading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!session?.id) return;
@@ -61,6 +62,26 @@ const SavedProjectPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Das
   if (!session) {
     return null;
   }
+
+  const handleDelete = async (projectId: number) => {
+    if (!session?.id) return;
+    const confirmation = window.confirm('Delete this autosaved project? This cannot be undone.');
+    if (!confirmation) return;
+    setDeletingId(projectId);
+    try {
+      const response = await fetch(`${projectDraftsBaseUrl}/${projectId}?userId=${session.id}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) {
+        throw new Error('Unable to delete project. Please try again.');
+      }
+      setProjects((prev) => prev.filter((project) => project.id !== projectId));
+    } catch (deleteError) {
+      alert(deleteError instanceof Error ? deleteError.message : 'Failed to delete project.');
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   return (
     <main className="bg-[#f5f1e8] px-4 py-10 sm:px-6">
@@ -140,21 +161,31 @@ const SavedProjectPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Das
                         <p className="text-xs text-[#6a6f89]">Step {project.step}</p>
                       </div>
                     </div>
-                    <div className="text-right space-y-2">
-                      <div className="inline-flex items-center gap-2 rounded-full bg-[#f1eee6] px-3 py-1 text-xs text-[#1a4d3a]">
-                        <Clock size={12} />
-                        Updated {formatDate(project.updatedAt || project.createdAt)}
+                      <div className="text-right space-y-2">
+                        <div className="inline-flex items-center gap-2 rounded-full bg-[#f1eee6] px-3 py-1 text-xs text-[#1a4d3a]">
+                          <Clock size={12} />
+                          Updated {formatDate(project.updatedAt || project.createdAt)}
+                        </div>
+                      <div className="flex flex-wrap gap-2 justify-end">
+                        <Link
+                          to={project.projectType === 'book' ? `/design/book?draftId=${project.id}` : `/design?draftId=${project.id}`}
+                          className="inline-flex items-center justify-center rounded-full border border-[#1a4d3a] px-3 py-1 text-xs font-semibold text-[#1a4d3a] hover:bg-[#1a4d3a] hover:text-white transition"
+                        >
+                          Resume
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(project.id)}
+                          disabled={deletingId === project.id}
+                          className="inline-flex items-center justify-center rounded-full border border-[#b9382d] px-3 py-1 text-xs font-semibold text-[#b9382d] hover:bg-[#b9382d] hover:text-white transition disabled:opacity-60"
+                        >
+                          {deletingId === project.id ? 'Deleting...' : 'Delete'}
+                        </button>
                       </div>
-                      <Link
-                        to={project.projectType === 'book' ? `/design/book?draftId=${project.id}` : `/design?draftId=${project.id}`}
-                        className="inline-flex items-center justify-center rounded-full border border-[#1a4d3a] px-3 py-1 text-xs font-semibold text-[#1a4d3a] hover:bg-[#1a4d3a] hover:text-white transition"
-                      >
-                        Resume
-                      </Link>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                ))}
             </div>
           )}
         </section>
