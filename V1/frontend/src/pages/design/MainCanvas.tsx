@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
+import Cropper, { type Point } from 'react-easy-crop';
+import 'react-easy-crop/react-easy-crop.css';
 import {
   ArrowLeftRight,
   Move,
@@ -100,16 +102,8 @@ export default function MainCanvas({
   const [draggedSlot, setDraggedSlot] = useState<string | null>(null);
   const [swapSource, setSwapSource] = useState<{ pageId: string; slotId: string } | null>(null);
   const [activeCropSlotId, setActiveCropSlotId] = useState<string | null>(null);
-  const [cropDrag, setCropDrag] = useState<{
-    slotId: string;
-    pageId: string;
-    startX: number;
-    startY: number;
-    originOffsetX: number;
-    originOffsetY: number;
-    boundsWidth: number;
-    boundsHeight: number;
-  } | null>(null);
+  const [cropperPosition, setCropperPosition] = useState<Point>({ x: 0, y: 0 });
+  const [cropperAspect, setCropperAspect] = useState(1);
   const totalPages = pages.length;
   const { primaryIndex, secondaryIndex } = getDisplaySpreadIndices(currentPageIndex, totalPages);
   const currentPage = typeof primaryIndex === 'number' ? pages[primaryIndex] : undefined;
@@ -123,33 +117,19 @@ export default function MainCanvas({
 
   useEffect(() => {
     if (!activeCropSlotId) {
-      setCropDrag(null);
-    }
-  }, [activeCropSlotId]);
-
-  useEffect(() => {
-    if (!cropDrag) {
       return;
     }
-    const handlePointerMove = (event: PointerEvent) => {
-      event.preventDefault();
-      const deltaX = (event.clientX - cropDrag.startX) / (cropDrag.boundsWidth || 1);
-      const deltaY = (event.clientY - cropDrag.startY) / (cropDrag.boundsHeight || 1);
-      onCropSlot(cropDrag.pageId, cropDrag.slotId, {
-        offsetX: cropDrag.originOffsetX + deltaX,
-        offsetY: cropDrag.originOffsetY + deltaY,
-      });
-    };
-    const handlePointerUp = () => {
-      setCropDrag(null);
-    };
-    window.addEventListener('pointermove', handlePointerMove);
-    window.addEventListener('pointerup', handlePointerUp);
-    return () => {
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
-    };
-  }, [cropDrag, onCropSlot]);
+    for (const pageEntry of pages) {
+      const targetSlot = pageEntry.slots.find((slot) => slot.id === activeCropSlotId);
+      if (targetSlot) {
+        setCropperPosition({
+          x: -(targetSlot.offsetX ?? 0) * 100,
+          y: -(targetSlot.offsetY ?? 0) * 100,
+        });
+        break;
+      }
+    }
+  }, [activeCropSlotId, pages]);
 
   const handleDragOver = (event: React.DragEvent, slotId: string) => {
     event.preventDefault();
@@ -264,7 +244,22 @@ export default function MainCanvas({
       onSetActivePage(page.id);
       onSelectSlot(slot.id);
       setSwapSource(null);
-      setActiveCropSlotId((current) => (current === slot.id ? null : slot.id));
+      if (activeCropSlotId === slot.id) {
+        setActiveCropSlotId(null);
+        return;
+      }
+      const slotElement = event.currentTarget.closest('[data-slot-id]') as HTMLElement | null;
+      const bounds = slotElement?.getBoundingClientRect();
+      if (bounds?.width && bounds?.height) {
+        setCropperAspect(bounds.width / bounds.height);
+      } else {
+        setCropperAspect(1);
+      }
+      setCropperPosition({
+        x: -(offsetX ?? 0) * 100,
+        y: -(offsetY ?? 0) * 100,
+      });
+      setActiveCropSlotId(slot.id);
     };
 
     const handleSwapToggle = (event: React.MouseEvent) => {
@@ -278,31 +273,21 @@ export default function MainCanvas({
       });
     };
 
-    const handleCropPointerDown = (event: React.PointerEvent<HTMLImageElement>) => {
+    const handleCropChange = (position: Point) => {
       if (!isCropOpen) {
         return;
       }
-      event.preventDefault();
-      event.stopPropagation();
-      const bounds = (event.currentTarget.parentElement as HTMLElement)?.getBoundingClientRect();
-      if (!bounds) {
-        return;
-      }
-      setCropDrag({
-        slotId: slot.id,
-        pageId: page.id,
-        startX: event.clientX,
-        startY: event.clientY,
-        originOffsetX: offsetX,
-        originOffsetY: offsetY,
-        boundsWidth: bounds.width,
-        boundsHeight: bounds.height,
+      setCropperPosition(position);
+      onCropSlot(page.id, slot.id, {
+        offsetX: -(position.x / 100),
+        offsetY: -(position.y / 100),
       });
     };
 
     return (
       <div
         key={slot.id}
+        data-slot-id={slot.id}
         onClick={handleSlotClick}
         onDragOver={(event) => handleDragOver(event, slot.id)}
         onDragLeave={() => handleDragLeave(slot.id)}
@@ -314,17 +299,35 @@ export default function MainCanvas({
       >
         {assignedImage ? (
           <>
-            <img
-              src={assignedImage.url}
-              alt={assignedImage.originalFileName || assignedImage.file?.name || 'Selected photo'}
-              onPointerDown={handleCropPointerDown}
-              className={`h-full w-full object-cover rounded-lg ${
-                isCropOpen ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
-              }`}
-              style={{
-                transform: `translate(${offsetX * 100}%, ${offsetY * 100}%) scale(${slot.zoom}) rotate(${rotation}deg)`,
-              }}
-            />
+            <div className="relative h-full w-full rounded-lg overflow-hidden">
+              {isCropOpen ? (
+                <Cropper
+                  image={assignedImage.url}
+                  crop={cropperPosition}
+                  onCropChange={handleCropChange}
+                  zoom={slot.zoom}
+                  onZoomChange={() => undefined}
+                  aspect={cropperAspect}
+                  cropShape="rect"
+                  showGrid={false}
+                  zoomWithScroll={false}
+                  objectFit="cover"
+                  rotation={rotation}
+                  mediaProps={{
+                    alt: assignedImage.originalFileName || assignedImage.file?.name || 'Selected photo',
+                  }}
+                />
+              ) : (
+                <img
+                  src={assignedImage.url}
+                  alt={assignedImage.originalFileName || assignedImage.file?.name || 'Selected photo'}
+                  className="h-full w-full rounded-lg object-cover pointer-events-none"
+                  style={{
+                    transform: `translate(${offsetX * 100}%, ${offsetY * 100}%) scale(${slot.zoom}) rotate(${rotation}deg)`,
+                  }}
+                />
+              )}
+            </div>
             <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 shadow-sm opacity-0 group-hover:opacity-100 transition">
               <span className="inline-flex items-center justify-center rounded-full p-1 text-gray-600 cursor-grab">
                 <Move className="w-3.5 h-3.5" />
@@ -383,13 +386,13 @@ export default function MainCanvas({
                 className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-wrap items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-gray-700 shadow-lg"
                 onClick={(event) => event.stopPropagation()}
               >
-                <span className="text-gray-500 font-medium">Drag photo to reposition</span>
+                <span className="text-gray-500 font-medium">Use the crop tool to reposition</span>
                 <button
                   type="button"
                   onClick={(event) => {
                     event.stopPropagation();
                     onCropSlot(page.id, slot.id, { offsetX: 0, offsetY: 0 });
-                    setCropDrag(null);
+                    setCropperPosition({ x: 0, y: 0 });
                   }}
                   className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition"
                 >
@@ -400,7 +403,6 @@ export default function MainCanvas({
                   onClick={(event) => {
                     event.stopPropagation();
                     setActiveCropSlotId(null);
-                    setCropDrag(null);
                   }}
                   className="px-2 py-0.5 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition"
                 >
