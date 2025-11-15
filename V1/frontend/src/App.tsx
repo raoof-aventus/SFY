@@ -184,7 +184,7 @@ function AppContent() {
           </button>
         </div>
       )}
-      <Header onNavigate={handleNavigate} />
+      <Header onNavigate={handleNavigate} userSession={session} onLogout={handleLogout} />
 
       {isChromeVisible && (
         <Navbar

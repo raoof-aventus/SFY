@@ -1,4 +1,5 @@
 import { Mail } from 'lucide-react';
+import { StoredUserSession } from '../utils/userSession';
 
 type HeaderProps = {
   onNavigate?: (
@@ -15,9 +16,11 @@ type HeaderProps = {
       | 'terms'
       | 'returns'
   ) => void;
+  userSession?: StoredUserSession | null;
+  onLogout?: () => void;
 };
 
-const Header = ({ onNavigate }: HeaderProps) => {
+const Header = ({ onNavigate, userSession, onLogout }: HeaderProps) => {
   return (
     <div className="bg-[#1a4d3a] text-white py-5 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto flex flex-col gap-3 text-center text-xs sm:text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-0">
@@ -65,7 +68,15 @@ const Header = ({ onNavigate }: HeaderProps) => {
               FAQS
             </a>
           )}
-          {onNavigate ? (
+          {userSession ? (
+            <button
+              type="button"
+              onClick={() => onLogout?.()}
+              className="hover:text-gray-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454] rounded-md px-1"
+            >
+              LOGOUT
+            </button>
+          ) : onNavigate ? (
             <button
               type="button"
               onClick={() => onNavigate('login')}
