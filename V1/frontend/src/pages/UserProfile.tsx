@@ -382,9 +382,6 @@ const UserProfilePage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dash
               <p className="text-sm text-[#6a6f89]">
                 Email changes need SMS verification, and mobile changes require email verification.
               </p>
-              <p className="text-xs text-[#5f6f65]">
-                Use the BulkSMS test API key plus the SMTP test API key (via env vars) when exercising these OTP flows in staging.
-              </p>
             </div>
           </div>
 
