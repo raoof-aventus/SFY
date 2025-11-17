@@ -23,6 +23,14 @@ The server listens on `PORT` (default 5000) and exposes routes under `/api`.
 - `POST /api/project-drafts` - create/update a draft payload (`userId`, `projectType`, `step`, `payload`).
 - `PUT /api/project-drafts/:id` - update fields for an existing draft (requires `userId` in the body).
 - `DELETE /api/project-drafts/:id?userId=123` - remove a draft.
+- `GET /api/data/users` - lightweight public roster for the marketing site.
+- `GET /api/data/admin/users` - admin-only roster that surfaces device, location and status fields (requires `x-admin-scopes` to contain `data:read`).
+- `GET /api/data/admin/orders` - compact order feed for dashboards (requires `x-admin-scopes` to contain `data:orders`).
+- `GET /api/data/admin/users/:id/activity` - most recent activity log entries for a user (requires `x-admin-scopes` to contain `data:activity`).
+
+> **Admin scopes:**  
+> Admin tooling calls must send the `x-admin-scopes` header with the scopes they were granted.  
+> For the new data routes, make sure your tokens/session provider includes `data:read`, `data:orders` and `data:activity` so the Express middleware lets the request through.
 
 > **Database schema hint:**  
 > The draft routes expect a `project_drafts` table similar to:

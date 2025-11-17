@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import Table from '../components/Table';
 import Badge from '../components/Badge';
 import Modal from '../components/Modal';
-import { orderApi } from '../../lib/api';
+import { dataApi, orderApi } from '../../lib/api';
 
 export default function OrderManagement() {
   const [orders, setOrders] = useState<any[]>([]);
@@ -14,6 +14,8 @@ export default function OrderManagement() {
   const [showOrderModal, setShowOrderModal] = useState(false);
   const [orderItems, setOrderItems] = useState<any[]>([]);
   const [statusHistory, setStatusHistory] = useState<any[]>([]);
+  const [orderDetails, setOrderDetails] = useState<any>(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
 
   useEffect(() => {
     loadOrders();
@@ -22,7 +24,10 @@ export default function OrderManagement() {
   const loadOrders = async () => {
     setLoading(true);
     try {
-      const data = await orderApi.getOrders({ status: statusFilter, search: searchTerm });
+      const data = await dataApi.listOrders({
+        status: statusFilter || undefined,
+        search: searchTerm || undefined,
+      });
       setOrders(data);
     } catch (error) {
       console.error('Failed to load orders:', error);
@@ -33,11 +38,24 @@ export default function OrderManagement() {
 
   const handleViewOrder = async (order: any) => {
     setSelectedOrder(order);
-    const details = await orderApi.getOrderDetails(order.id);
-    const history = await orderApi.getOrderStatusHistory(order.id);
-    setOrderItems(details?.order_items || []);
-    setStatusHistory(history);
+    setOrderDetails(null);
+    setOrderItems([]);
+    setStatusHistory([]);
     setShowOrderModal(true);
+    setDetailsLoading(true);
+    try {
+      const [details, history] = await Promise.all([
+        orderApi.getOrderDetails(order.id),
+        orderApi.getOrderStatusHistory(order.id),
+      ]);
+      setOrderDetails(details);
+      setOrderItems(details?.order_items || []);
+      setStatusHistory(history);
+    } catch (error) {
+      console.error('Failed to load order details:', error);
+    } finally {
+      setDetailsLoading(false);
+    }
   };
 
   const handleUpdateStatus = async (newStatus: string) => {
@@ -72,8 +90,8 @@ export default function OrderManagement() {
       header: 'Customer',
       accessor: (row: any) => (
         <div>
-          <p className="font-medium text-gray-900">{row.users?.full_name}</p>
-          <p className="text-sm text-gray-500">{row.users?.email}</p>
+          <p className="font-medium text-gray-900">{row.customer_name || 'Unknown'}</p>
+          <p className="text-sm text-gray-500">{row.customer_email || 'N/A'}</p>
         </div>
       ),
     },
@@ -84,7 +102,11 @@ export default function OrderManagement() {
     {
       header: 'Total',
       accessor: (row: any) => (
-        <span className="font-medium text-gray-900">${row.total.toFixed(2)}</span>
+        <span className="font-medium text-gray-900">
+          {new Intl.NumberFormat('en-IN', { style: 'currency', currency: row.currency || 'INR' }).format(
+            Number(row.total_amount || 0)
+          )}
+        </span>
       ),
     },
     {
@@ -110,6 +132,50 @@ export default function OrderManagement() {
       ),
     },
   ];
+
+  const orderCurrency = orderDetails?.currency || selectedOrder?.currency || 'INR';
+  const grandTotal = useMemo(
+    () => Number(orderDetails?.total ?? selectedOrder?.total_amount ?? 0),
+    [orderDetails, selectedOrder]
+  );
+  const itemsSubtotal = useMemo(
+    () => orderItems.reduce((sum, item) => sum + Number(item.total_price || 0), 0),
+    [orderItems]
+  );
+  const shippingAddressLines = useMemo(() => {
+    if (!orderDetails?.shipping_address) {
+      return [];
+    }
+    const value = orderDetails.shipping_address;
+    const buildLines = (address: Record<string, any>) =>
+      [
+        address.name,
+        address.addressLine1 || address.street,
+        address.addressLine2,
+        address.landmark,
+        [address.city, address.state, address.postalCode || address.zip || address.pincode]
+          .filter(Boolean)
+          .join(', '),
+      ].filter(Boolean);
+
+    if (typeof value === 'string') {
+      try {
+        const parsed = JSON.parse(value);
+        if (parsed && typeof parsed === 'object') {
+          return buildLines(parsed);
+        }
+      } catch {
+        return [value];
+      }
+      return [value];
+    }
+
+    return buildLines(value);
+  }, [orderDetails]);
+  const formatCurrency = (amount: number | string | null | undefined) =>
+    new Intl.NumberFormat('en-IN', { style: 'currency', currency: orderCurrency || 'INR' }).format(
+      Number(amount ?? 0)
+    );
 
   return (
     <div className="space-y-6">
@@ -172,11 +238,16 @@ export default function OrderManagement() {
       >
         {selectedOrder && (
           <div className="space-y-6">
+            {detailsLoading && <p className="text-sm text-gray-500">Loading order details…</p>}
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <p className="text-sm text-gray-600">Customer</p>
-                <p className="font-medium text-gray-900">{selectedOrder.users?.full_name}</p>
-                <p className="text-sm text-gray-500">{selectedOrder.users?.email}</p>
+                <p className="font-medium text-gray-900">
+                  {orderDetails?.users?.full_name || selectedOrder.customer_name || 'N/A'}
+                </p>
+                <p className="text-sm text-gray-500">
+                  {orderDetails?.users?.email || selectedOrder.customer_email || 'N/A'}
+                </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Status</p>
@@ -190,45 +261,52 @@ export default function OrderManagement() {
               </div>
               <div>
                 <p className="text-sm text-gray-600">Total Amount</p>
-                <p className="font-medium text-gray-900 text-lg">${selectedOrder.total.toFixed(2)}</p>
+                <p className="font-medium text-gray-900 text-lg">{formatCurrency(grandTotal)}</p>
               </div>
             </div>
 
             <div>
               <h4 className="font-semibold text-gray-900 mb-3">Order Items</h4>
               <div className="border border-gray-200 rounded-lg overflow-hidden">
-                <table className="w-full">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Product</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Quantity</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Price</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
-                    {orderItems.map((item: any) => (
-                      <tr key={item.id}>
-                        <td className="px-4 py-3 text-sm text-gray-900">{item.product_name}</td>
-                        <td className="px-4 py-3 text-sm text-gray-700">{item.quantity}</td>
-                        <td className="px-4 py-3 text-sm text-gray-700">${item.unit_price.toFixed(2)}</td>
-                        <td className="px-4 py-3 text-sm font-medium text-gray-900">${item.total_price.toFixed(2)}</td>
+                {orderItems.length > 0 ? (
+                  <table className="w-full">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Product</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Quantity</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Price</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Total</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {orderItems.map((item: any) => (
+                        <tr key={item.id}>
+                          <td className="px-4 py-3 text-sm text-gray-900">{item.product_name}</td>
+                          <td className="px-4 py-3 text-sm text-gray-700">{item.quantity}</td>
+                          <td className="px-4 py-3 text-sm text-gray-700">{formatCurrency(item.unit_price)}</td>
+                          <td className="px-4 py-3 text-sm font-medium text-gray-900">{formatCurrency(item.total_price)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div className="p-4 text-sm text-gray-500">No line items available.</div>
+                )}
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4 pt-4 border-t">
               <div>
                 <p className="text-sm text-gray-600 mb-2">Shipping Address</p>
-                <div className="bg-gray-50 p-3 rounded-lg text-sm">
-                  {selectedOrder.shipping_address && typeof selectedOrder.shipping_address === 'object' && (
-                    <>
-                      <p>{selectedOrder.shipping_address.street}</p>
-                      <p>{selectedOrder.shipping_address.city}, {selectedOrder.shipping_address.state} {selectedOrder.shipping_address.zip}</p>
-                    </>
+                <div className="bg-gray-50 p-3 rounded-lg text-sm space-y-1">
+                  {shippingAddressLines.length > 0 ? (
+                    shippingAddressLines.map((line, index) => (
+                      <p key={`${line}-${index}`} className="text-gray-900">
+                        {line}
+                      </p>
+                    ))
+                  ) : (
+                    <p className="text-gray-500">No shipping details available.</p>
                   )}
                 </div>
               </div>
@@ -236,20 +314,12 @@ export default function OrderManagement() {
                 <p className="text-sm text-gray-600 mb-2">Order Summary</p>
                 <div className="bg-gray-50 p-3 rounded-lg text-sm space-y-1">
                   <div className="flex justify-between">
-                    <span>Subtotal:</span>
-                    <span>${selectedOrder.subtotal.toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Tax:</span>
-                    <span>${selectedOrder.tax.toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Shipping:</span>
-                    <span>${selectedOrder.shipping_cost.toFixed(2)}</span>
+                    <span>Items Total:</span>
+                    <span>{formatCurrency(itemsSubtotal)}</span>
                   </div>
                   <div className="flex justify-between font-semibold pt-1 border-t">
                     <span>Total:</span>
-                    <span>${selectedOrder.total.toFixed(2)}</span>
+                    <span>{formatCurrency(grandTotal)}</span>
                   </div>
                 </div>
               </div>
@@ -263,8 +333,9 @@ export default function OrderManagement() {
                     <p className="text-sm font-medium text-gray-900">{history.status.toUpperCase()}</p>
                     <p className="text-xs text-gray-500">
                       {new Date(history.created_at).toLocaleString()}
-                      {history.admin_users && ` by ${history.admin_users.full_name}`}
+                      {history.changed_by && ` by ${history.changed_by}`}
                     </p>
+                    {history.notes && <p className="text-xs text-gray-600">{history.notes}</p>}
                   </div>
                 ))}
               </div>

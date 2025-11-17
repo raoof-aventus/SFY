@@ -3,7 +3,7 @@ import { Search, Ban, Check, Circle } from 'lucide-react';
 import Table from '../components/Table';
 import Badge from '../components/Badge';
 import Modal from '../components/Modal';
-import { userApi } from '../../lib/api';
+import { dataApi, userApi } from '../../lib/api';
 
 export default function UserManagement() {
   const [users, setUsers] = useState<any[]>([]);
@@ -23,10 +23,15 @@ export default function UserManagement() {
     return () => clearInterval(interval);
   }, []);
 
-  const loadUsers = async () => {
+  const loadUsers = async (filters?: { status?: string; search?: string }) => {
     setLoading(true);
     try {
-      const data = await userApi.getUsers({ status: statusFilter, search: searchTerm });
+      const nextStatus = filters?.status ?? statusFilter;
+      const nextSearch = filters?.search ?? searchTerm;
+      const data = await dataApi.listAdminUsers({
+        status: nextStatus || undefined,
+        search: nextSearch || undefined,
+      });
       setUsers(data);
     } catch (error) {
       console.error('Failed to load users:', error);
@@ -46,8 +51,13 @@ export default function UserManagement() {
 
   const handleViewUser = async (user: any) => {
     setSelectedUser(user);
-    const activity = await userApi.getUserActivity(user.id);
-    setUserActivity(activity);
+    try {
+      const activity = await dataApi.getUserActivity(String(user.id));
+      setUserActivity(activity);
+    } catch (error) {
+      console.error('Failed to load user activity:', error);
+      setUserActivity([]);
+    }
     setShowUserModal(true);
   };
 
@@ -187,7 +197,7 @@ export default function UserManagement() {
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value);
-              loadUsers();
+              loadUsers({ status: e.target.value });
             }}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
@@ -226,7 +236,7 @@ export default function UserManagement() {
               </div>
               <div>
                 <p className="text-sm text-gray-600">Phone</p>
-                <p className="font-medium text-gray-900">{selectedUser.phone || 'N/A'}</p>
+                <p className="font-medium text-gray-900">{selectedUser.mobile_no || 'N/A'}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Status</p>
@@ -236,6 +246,12 @@ export default function UserManagement() {
                 <p className="text-sm text-gray-600">Joined</p>
                 <p className="font-medium text-gray-900">
                   {new Date(selectedUser.created_at).toLocaleDateString()}
+                </p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-600">Last Seen</p>
+                <p className="font-medium text-gray-900">
+                  {selectedUser.last_seen_at ? new Date(selectedUser.last_seen_at).toLocaleString() : 'N/A'}
                 </p>
               </div>
               <div>
@@ -256,10 +272,17 @@ export default function UserManagement() {
                 {userActivity.length > 0 ? (
                   userActivity.map((activity) => (
                     <div key={activity.id} className="border-l-2 border-blue-500 pl-4 py-2">
-                      <p className="text-sm font-medium text-gray-900">{activity.activity_type}</p>
+                      <p className="text-sm font-medium text-gray-900">{activity.activity || activity.activity_type}</p>
                       <p className="text-xs text-gray-500">
-                        {new Date(activity.created_at).toLocaleString()}
+                        {new Date(activity.createdAt || activity.created_at).toLocaleString()}
                       </p>
+                      {activity.metadata && (
+                        <p className="text-xs text-gray-600 truncate">
+                          {typeof activity.metadata === 'string'
+                            ? activity.metadata
+                            : JSON.stringify(activity.metadata)}
+                        </p>
+                      )}
                     </div>
                   ))
                 ) : (

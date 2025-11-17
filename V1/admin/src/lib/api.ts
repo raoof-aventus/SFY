@@ -5,6 +5,20 @@ type Period = 'daily' | 'weekly' | 'monthly';
 const withFilters = (filters?: Record<string, string | number | boolean | undefined>) =>
   filters ? Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== undefined && value !== '')) : undefined;
 
+const defaultAdminScopes =
+  (import.meta.env.VITE_ADMIN_SCOPES || '')
+    .split(',')
+    .map((scope) => scope.trim())
+    .filter(Boolean);
+
+const scopeHeaders = (scopes: string[]) => {
+  const merged = [...defaultAdminScopes, ...scopes];
+  const unique = Array.from(new Set(merged));
+  return {
+    'x-admin-scopes': unique.join(','),
+  };
+};
+
 export const dashboardApi = {
   getOverview() {
     return request('/dashboard/overview');
@@ -14,6 +28,30 @@ export const dashboardApi = {
   },
   getTrafficSources() {
     return request('/dashboard/traffic-sources');
+  },
+};
+
+export const dataApi = {
+  listPublicUsers(filters?: { search?: string; city?: string; limit?: number }) {
+    return request('/data/users', { params: withFilters(filters) });
+  },
+  listAdminUsers(filters?: { status?: string; search?: string; limit?: number }) {
+    return request('/data/admin/users', {
+      params: withFilters(filters),
+      headers: scopeHeaders(['data:read']),
+    });
+  },
+  listOrders(filters?: { status?: string; search?: string; limit?: number }) {
+    return request('/data/admin/orders', {
+      params: withFilters(filters),
+      headers: scopeHeaders(['data:orders']),
+    });
+  },
+  getUserActivity(userId: string, options?: { limit?: number }) {
+    return request(`/data/admin/users/${userId}/activity`, {
+      params: withFilters({ limit: options?.limit }),
+      headers: scopeHeaders(['data:activity']),
+    });
   },
 };
 
@@ -158,10 +196,6 @@ export const cmsApi = {
     return request('/cms/blog-posts');
   },
 };
-
-const scopeHeaders = (scopes: string[]) => ({
-  'x-admin-scopes': scopes.join(','),
-});
 
 export const adminApi = {
   getAdminUsers() {

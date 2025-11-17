@@ -1,6 +1,6 @@
 import { ChangeEvent, useCallback, useMemo, useRef, useState } from 'react';
 import { Upload, X } from 'lucide-react';
-import { OrderData, UpdateOrderDataFn } from '../types';
+import { OrderData, UpdateOrderDataFn, UploadedPhoto } from '../types';
 import { uploadImageToCloudinary, isCloudinaryConfigured } from '../../../utils/cloudinary';
 import { generateMediaId, releaseObjectUrl } from '../../../utils/media';
 
@@ -84,13 +84,34 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
       return;
     }
 
+    const newPhotos: UploadedPhoto[] = files.map((file) => {
+      const previewUrl = URL.createObjectURL(file);
+      return {
+        id: generateMediaId(file),
+        file,
+        url: previewUrl,
+        remoteUrl: null,
+        originalFileName: file.name,
+        fileSize: file.size,
+        status: uploadsEnabled ? 'uploading' : 'uploaded',
+      };
+    });
+
     setError(null);
-    updateOrderData({ photos: [...existingPhotos, ...files] });
+    updateOrderData((previous) => ({
+      photos: [...previous.photos, ...newPhotos],
+    }));
+    newPhotos.forEach((photo) => uploadNewPhoto(photo.id, photo.file));
     event.target.value = '';
   };
 
   const removePhoto = (index: number) => {
-    const nextPhotos = existingPhotos.filter((_, photoIndex) => photoIndex !== index);
+    const nextPhotos = existingPhotos.filter((photo, photoIndex) => {
+      if (photoIndex === index) {
+        releaseObjectUrl(photo.url);
+      }
+      return photoIndex !== index;
+    });
     updateOrderData({ photos: nextPhotos });
     if (error) {
       setError(null);

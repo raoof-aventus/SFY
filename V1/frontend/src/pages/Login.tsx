@@ -102,7 +102,13 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
       setProfileLookupPending(true);
       setProfileFetchError(null);
       try {
-        const response = await fetch(`${userProfileBaseUrl}?mobile=${mobile}`);
+        const response = await fetch(`${userProfileBaseUrl}?mobile=${mobile}`, {
+          cache: 'no-store',
+          headers: {
+            Accept: 'application/json',
+            'Cache-Control': 'no-cache',
+          },
+        });
         if (response.status === 404) {
           setIsExistingUser(false);
           setProfileHint('No saved profile found. Complete the form after verifying your OTP.');
@@ -120,9 +126,13 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
         setProfileHint('We found your saved details. Confirm they are still correct.');
         return record;
       } catch (lookupError) {
-        setProfileFetchError(
-          lookupError instanceof Error ? lookupError.message : 'Unable to reach the server. Continue after OTP.'
-        );
+        const fallbackMessage =
+          lookupError instanceof TypeError
+            ? 'Unable to reach the server. Continue after verifying OTP.'
+            : lookupError instanceof Error
+            ? lookupError.message
+            : 'Unable to reach the server. Continue after verifying OTP.';
+        setProfileFetchError(fallbackMessage);
         setIsExistingUser(false);
         setProfileHint('');
         setUserData(normalizeUserRecord(null, mobile));

@@ -9,6 +9,19 @@ async function ensureTable(createSql) {
   }
 }
 
+async function ensureIndex(tableName, indexName, columns) {
+  const statement = `CREATE INDEX \`${indexName}\` ON \`${tableName}\` (${columns})`;
+  try {
+    await pool.query(statement);
+  } catch (error) {
+    if (error.code === "ER_DUP_KEYNAME") {
+      return;
+    }
+    console.error(`Failed to ensure index ${indexName} on ${tableName}`, error);
+    throw error;
+  }
+}
+
 async function safeQuery(sql, params = [], fallback = []) {
   try {
     const [rows] = await pool.query(sql, params);
@@ -27,6 +40,7 @@ async function safeSingle(sql, params = [], fallback = null) {
 module.exports = {
   pool,
   ensureTable,
+  ensureIndex,
   safeQuery,
   safeSingle,
 };

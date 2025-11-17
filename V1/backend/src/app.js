@@ -6,6 +6,7 @@ const apiRoutes = require("./routes");
 
 const app = express();
 app.disable("x-powered-by");
+app.set("etag", false);
 app.set("json spaces", process.env.NODE_ENV === "development" ? 2 : 0);
 
 const allowedOrigins = (process.env.CLIENT_ORIGIN || "")
