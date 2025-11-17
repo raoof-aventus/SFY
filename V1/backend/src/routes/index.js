@@ -18,6 +18,7 @@ const reviewsRoutes = require("./reviews.routes");
 const marketingRoutes = require("./marketing.routes");
 const cmsRoutes = require("./cms.routes");
 const adminRoutes = require("./admin.routes");
+const settingsRoutes = require("./settings.routes");
 
 const router = Router();
 
@@ -36,6 +37,7 @@ router.use("/reviews", reviewsRoutes);
 router.use("/marketing", marketingRoutes);
 router.use("/cms", cmsRoutes);
 router.use("/admin", adminRoutes);
+router.use("/settings", settingsRoutes);
 router.use("/user-profile", userProfileRoutes);
 router.use("/auth", authRoutes);
 router.use("/project-drafts", projectDraftRoutes);

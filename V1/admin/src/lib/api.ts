@@ -159,6 +159,10 @@ export const cmsApi = {
   },
 };
 
+const scopeHeaders = (scopes: string[]) => ({
+  'x-admin-scopes': scopes.join(','),
+});
+
 export const adminApi = {
   getAdminUsers() {
     return request('/admin/users');
@@ -172,5 +176,28 @@ export const adminApi = {
   async assignRole(adminUserId: string, roleId: string) {
     await request(`/admin/users/${adminUserId}/roles`, { method: 'POST', body: { roleId } });
     return true;
+  },
+};
+
+export const settingsApi = {
+  listModules() {
+    return request('/settings/modules', { headers: scopeHeaders(['settings:read']) });
+  },
+  getModule(moduleKey: string) {
+    return request(`/settings/${moduleKey}`, { headers: scopeHeaders(['settings:read']) });
+  },
+  updateModule(moduleKey: string, payload: Record<string, unknown>) {
+    return request(`/settings/${moduleKey}`, {
+      method: 'PUT',
+      body: { payload },
+      headers: scopeHeaders(['settings:write']),
+    });
+  },
+  triggerAction(moduleKey: string, actionId: string, payload?: Record<string, unknown>) {
+    return request(`/settings/${moduleKey}/actions`, {
+      method: 'POST',
+      body: { actionId, payload },
+      headers: scopeHeaders(['settings:test']),
+    });
   },
 };

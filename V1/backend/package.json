@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "test:backend": "node --test tests/contactValidators.test.js"
+    "test:backend": "node --test \"tests/**/*.test.js\""
   },
   "dependencies": {
     "axios": "^1.7.7",
