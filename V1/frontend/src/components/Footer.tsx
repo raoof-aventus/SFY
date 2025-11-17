@@ -192,8 +192,8 @@ const Footer = ({ onNavigate }: FooterProps) => {
                 <Mail size={18} />
               </span>
               <div>
-                <a href="mailto:info@storiesforyou.com" className="hover:text-white transition-colors">
-                  info@storiesforyou.com
+                <a href="mailto:info@storiesforu.com" className="hover:text-white transition-colors">
+                  info@storiesforu.com
                 </a>
               </div>
             </li>

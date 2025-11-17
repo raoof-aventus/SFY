@@ -26,7 +26,7 @@ const Header = ({ onNavigate, userSession, onLogout }: HeaderProps) => {
       <div className="max-w-7xl mx-auto flex flex-col gap-3 text-center text-xs sm:text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-0">
         <div className="flex items-center justify-center gap-2 sm:justify-start">
           <Mail size={16} />
-          <span>info@StoriesForYou.com</span>
+          <span>info@StoriesForu.com</span>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 lg:gap-8">
           {onNavigate ? (

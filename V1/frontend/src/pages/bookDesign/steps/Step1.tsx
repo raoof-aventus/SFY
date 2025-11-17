@@ -1,6 +1,8 @@
 import { ImageType, OrderData, RecipientType, UpdateOrderDataFn } from '../types';
+import { useEffect, useState } from 'react';
 import adultOriginal from '../../../assets/design-your-story/Adult.png';
 import childOriginal from '../../../assets/design-your-story/Child.png';
+import { DESIGN_FLOWS_FORCE_ADULT, DESIGN_FLOW_STORAGE_KEY } from '../../../constants/designFlow';
 
 const recipientOptions: Array<{ type: RecipientType; label: string; image: string }> = [
   {
@@ -27,6 +29,7 @@ const childAgeGroupOptions = [
 ];
 
 const adultAgeGroupOptions = [{ value: 13, label: '13+ (Adult)' }];
+const ADULT_AGE_GROUP_DEFAULT = adultAgeGroupOptions[0]?.value ?? 13;
 
 type Step1Props = {
   orderData: OrderData;
@@ -41,6 +44,34 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
     orderData.imageType !== '' &&
     orderData.ageGroup > 0 &&
     orderData.recipientName.trim().length > 0;
+
+  const [lockedRecipientType, setLockedRecipientType] = useState<RecipientType | null>(null);
+  const [hasAppliedRecipientLock, setHasAppliedRecipientLock] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const flow = window.localStorage.getItem(DESIGN_FLOW_STORAGE_KEY);
+    if (flow && DESIGN_FLOWS_FORCE_ADULT.includes(flow)) {
+      setLockedRecipientType('ADULT');
+      window.localStorage.removeItem(DESIGN_FLOW_STORAGE_KEY);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!lockedRecipientType || hasAppliedRecipientLock) {
+      return;
+    }
+    updateOrderData((previous) => ({
+      recipientType: lockedRecipientType,
+      ageGroup:
+        lockedRecipientType === 'ADULT'
+          ? previous.ageGroup || ADULT_AGE_GROUP_DEFAULT
+          : previous.ageGroup,
+    }));
+    setHasAppliedRecipientLock(true);
+  }, [lockedRecipientType, hasAppliedRecipientLock, updateOrderData]);
 
   const ageGroupOptions =
     orderData.recipientType === 'CHILD'
@@ -60,28 +91,32 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
           Recipient Type*
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {recipientOptions.map(({ type, image, label }) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() =>
-                updateOrderData((previous) => ({
-                  recipientType: type,
-                  ageGroup: previous.recipientType === type ? previous.ageGroup : 0,
-                }))
-              }
-              className={`border-2 rounded-xl p-4 sm:p-6 transition-all text-left ${
-                orderData.recipientType === type ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
-              }`}
-            >
-              <div className="w-full h-28 sm:h-32 bg-gray-100 rounded-lg mb-3 overflow-hidden">
-                <img src={image} alt={label} className="w-full h-full object-cover" />
-              </div>
-              <p className="text-center font-medium" style={{ fontFamily: 'cursive' }}>
-                {label}
-              </p>
-            </button>
-          ))}
+          {recipientOptions.map(({ type, image, label }) => {
+            const isTypeLocked = Boolean(lockedRecipientType && lockedRecipientType !== type);
+            return (
+              <button
+                key={type}
+                type="button"
+                onClick={() =>
+                  updateOrderData((previous) => ({
+                    recipientType: type,
+                    ageGroup: previous.recipientType === type ? previous.ageGroup : 0,
+                  }))
+                }
+                disabled={isTypeLocked}
+                className={`border-2 rounded-xl p-4 sm:p-6 transition-all text-left ${
+                  orderData.recipientType === type ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
+                } ${isTypeLocked ? 'cursor-not-allowed opacity-60' : ''}`}
+              >
+                <div className="w-full h-28 sm:h-32 bg-gray-100 rounded-lg mb-3 overflow-hidden">
+                  <img src={image} alt={label} className="w-full h-full object-cover" />
+                </div>
+                <p className="text-center font-medium" style={{ fontFamily: 'cursive' }}>
+                  {label}
+                </p>
+              </button>
+            );
+          })}
         </div>
       </div>
 

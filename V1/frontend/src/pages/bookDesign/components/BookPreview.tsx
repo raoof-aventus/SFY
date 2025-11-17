@@ -89,12 +89,12 @@ export function BookPreview({ orderData }: BookPreviewProps) {
             <p className="text-white text-lg tracking-wide drop-shadow-sm" style={{ fontFamily: 'cursive' }}>
               {displaySubtitle || 'Storiesforyou'}
             </p>
-            {imageStyleLabel && (
+            {/* {imageStyleLabel && (
               <span className="text-xs uppercase tracking-wide text-white/80">{imageStyleLabel}</span>
-            )}
-            {bookSizeLabel && (
+            )} */}
+            {/* {bookSizeLabel && (
               <span className="text-xs uppercase tracking-wide text-white/80">{bookSizeLabel}</span>
-            )}
+            )} */}
           </div>
         </div>
         <div className="text-center text-gray-600 text-sm max-w-md px-2">

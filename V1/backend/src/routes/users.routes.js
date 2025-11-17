@@ -177,6 +177,43 @@ router.get(
 );
 
 router.post(
+  "/:id/activity",
+  [
+    param("id").isInt({ min: 1 }).withMessage("id must be numeric"),
+    body("activity").trim().notEmpty().isLength({ max: 255 }).withMessage("activity must be provided"),
+    body("metadata").optional(),
+  ],
+  validateRequest,
+  async (req, res, next) => {
+    try {
+      const userId = Number(req.params.id);
+      const sanitizedActivity = req.body.activity;
+      const metadataValue =
+        req.body.metadata !== undefined && req.body.metadata !== null
+          ? JSON.stringify(req.body.metadata)
+          : null;
+
+      const [result] = await pool.query(
+        `
+        INSERT INTO user_activity_logs (user_id, activity, metadata)
+        VALUES (?, ?, ?)
+        `,
+        [userId, sanitizedActivity, metadataValue]
+      );
+
+      res.status(201).json({
+        id: result.insertId,
+        user_id: userId,
+        activity: sanitizedActivity,
+        metadata: req.body.metadata ?? null,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+router.post(
   "/:id/notes",
   [param("id").isInt({ min: 1 }), body("adminId").notEmpty(), body("note").isLength({ min: 2 })],
   validateRequest,
