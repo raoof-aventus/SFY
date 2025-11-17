@@ -1,0 +1,147 @@
+{
+  "info": {
+    "name": "SFY Admin API",
+    "_postman_id": "7e6dd21d-08f8-4a5d-9c9a-5bafdb9dfc01",
+    "description": "Smoke collection that covers the admin REST endpoints used by the dashboard UI.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Dashboard Overview",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/dashboard/overview",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "dashboard", "overview"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Users List",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/users?status=active",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "users"],
+          "query": [{ "key": "status", "value": "active" }]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Orders",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/orders",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "orders"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Payments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/payments",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "payments"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Products",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "products"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Support Tickets",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/support/tickets",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "support", "tickets"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reviews",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/reviews",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "reviews"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Marketing Campaigns",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/marketing/campaigns",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "marketing", "campaigns"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "CMS Banners",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cms/banners",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "cms", "banners"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Admin Users",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/users",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "admin", "users"]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    }
+  ]
+}

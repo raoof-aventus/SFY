@@ -1,0 +1,50 @@
+import { Bell, User, LogOut } from 'lucide-react';
+import { useState } from 'react';
+
+interface HeaderProps {
+  adminName: string;
+  onLogout: () => void;
+}
+
+export default function Header({ adminName, onLogout }: HeaderProps) {
+  const [showUserMenu, setShowUserMenu] = useState(false);
+
+  return (
+    <header className="h-16 bg-white border-b border-gray-200 fixed top-0 left-64 right-0 z-10">
+      <div className="h-full px-6 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <h2 className="text-lg font-semibold text-gray-900">Welcome back, {adminName}</h2>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <button className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+            <Bell size={20} />
+            <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+          </button>
+
+          <div className="relative">
+            <button
+              onClick={() => setShowUserMenu(!showUserMenu)}
+              className="flex items-center gap-2 p-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <User size={20} />
+              <span className="text-sm font-medium">{adminName}</span>
+            </button>
+
+            {showUserMenu && (
+              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1">
+                <button
+                  onClick={onLogout}
+                  className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                >
+                  <LogOut size={16} />
+                  Logout
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
