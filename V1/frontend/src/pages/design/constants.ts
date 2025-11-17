@@ -1,23 +1,17 @@
 import coverImage from '../../assets/1.jpg';
 
 export const coverColors = [
-  '#f4e4d7',
-  '#f6d9ff',
-  '#f5c6d7',
-  '#d6d0f5',
-  '#cde3b3',
-  '#8cc4d4',
-  '#0f7192',
-  '#b18cff',
-  '#f5c150',
-  '#a9682d',
-  '#017b87',
-  '#006844',
-  '#8b0e13',
-  '#0c3a9e',
-  '#0f3b2c',
+  
+  '#f2efeb',
+  '#fcc0c5',
+  '#edb8cf',
+  '#c8d9ee', 
+  '#b99cc8',
+  '#7564ab',
+  '#c8713c',
+  '#1848a0',
   '#ffffff',
-  //'#000000',
+  '#d5e597',
 ];
 
 export type FontOption = {

@@ -9,7 +9,12 @@ type LoginPageProps = {
   onLoginSuccess?: () => void;
 };
 
-type Stage = 'request' | 'verify' | 'profile' | 'account';
+type Stage = 'request' | 'verify' | 'email' | 'profile' | 'account';
+
+type EmailOtpStage = 'idle' | 'requested' | 'verified';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const isEmailValid = (value: string) => EMAIL_REGEX.test(value);
 
 type UserRecord = {
   id?: number | string;
@@ -51,6 +56,8 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
   const userProfileBaseUrl = resolveApiUrl('/api/user-profile', import.meta.env.VITE_USER_PROFILE_BASE_URL);
   const otpRequestUrl = resolveApiUrl('/api/auth/otp/request', import.meta.env.VITE_AUTH_OTP_REQUEST_URL);
   const otpVerifyUrl = resolveApiUrl('/api/auth/otp/verify', import.meta.env.VITE_AUTH_OTP_VERIFY_URL);
+  const emailRequestUrl = resolveApiUrl('/api/auth/email-otp/request', import.meta.env.VITE_AUTH_EMAIL_OTP_REQUEST_URL);
+  const emailVerifyUrl = resolveApiUrl('/api/auth/email-otp/verify', import.meta.env.VITE_AUTH_EMAIL_OTP_VERIFY_URL);
 
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
@@ -59,6 +66,10 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+
+  const [emailOtpStage, setEmailOtpStage] = useState<EmailOtpStage>('idle');
+  const [emailOtpCode, setEmailOtpCode] = useState('');
+  const [isEmailOtpSending, setIsEmailOtpSending] = useState(false);
 
   const [userData, setUserData] = useState<UserRecord>(emptyUserRecord);
   const [isExistingUser, setIsExistingUser] = useState(false);
@@ -170,6 +181,10 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
     (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const { value } = event.target;
       setUserData((previous) => ({ ...previous, [field]: value }));
+      if (field === 'email_id') {
+        setEmailOtpStage('idle');
+        setEmailOtpCode('');
+      }
     };
 
   const handleRequestOtp = async () => {
@@ -241,14 +256,93 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
       } else {
         setUserData((previous) => normalizeUserRecord(previous, normalizedPhone));
         setIsExistingUser(false);
-        setStage('profile');
-        setStatusMessage('OTP verified. Please confirm your details to continue.');
+        setStage('email');
+        setEmailOtpStage('idle');
+        setEmailOtpCode('');
+        setStatusMessage('OTP verified. Please confirm your email before continuing.');
+        setErrorMessage(null);
       }
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Verification failed.');
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleRequestEmailOtp = async () => {
+    const email = userData.email_id.trim().toLowerCase();
+    if (!email) {
+      setErrorMessage('Enter your email address.');
+      return;
+    }
+    if (!isEmailValid(email)) {
+      setErrorMessage('Enter a valid email address.');
+      return;
+    }
+    setIsEmailOtpSending(true);
+    setErrorMessage(null);
+    setStatusMessage(null);
+    try {
+      const response = await fetch(emailRequestUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data?.message || 'Unable to send the verification email. Please try again.');
+      }
+      setEmailOtpStage('requested');
+      setEmailOtpCode('');
+      setStatusMessage(`We sent a verification code to ${email} via SMTP. Enter it below to continue.`);
+    } catch (requestError) {
+      setErrorMessage(requestError instanceof Error ? requestError.message : 'Failed to send verification email.');
+    } finally {
+      setIsEmailOtpSending(false);
+    }
+  };
+
+  const handleVerifyEmailOtp = async () => {
+    const email = userData.email_id.trim().toLowerCase();
+    if (!email) {
+      setErrorMessage('Enter your email address.');
+      return;
+    }
+    if (!emailOtpCode.trim()) {
+      setErrorMessage('Enter the verification code you received.');
+      return;
+    }
+    setIsEmailOtpSending(true);
+    setErrorMessage(null);
+    setStatusMessage(null);
+    try {
+      const response = await fetch(emailVerifyUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, otp: emailOtpCode.trim() }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data?.message || 'Unable to verify the email code.');
+      }
+      setEmailOtpStage('verified');
+      setEmailOtpCode('');
+      setStatusMessage('Email verified. Click continue to complete your profile.');
+    } catch (verifyError) {
+      setErrorMessage(verifyError instanceof Error ? verifyError.message : 'Email verification failed.');
+    } finally {
+      setIsEmailOtpSending(false);
+    }
+  };
+
+  const handleEmailStageSubmit = () => {
+    if (emailOtpStage !== 'verified') {
+      setErrorMessage('Verify your email before continuing.');
+      return;
+    }
+    setStage('profile');
+    setStatusMessage('Email verified. Please confirm your details to continue.');
+    setErrorMessage(null);
   };
 
   const handleProfileSubmit = async () => {
@@ -303,6 +397,10 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
       await handleVerifyOtp();
       return;
     }
+    if (stage === 'email') {
+      handleEmailStageSubmit();
+      return;
+    }
     await handleProfileSubmit();
   };
 
@@ -336,10 +434,79 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
         </div>
       );
     }
+    if (stage === 'email') {
+      return (
+        <div className="rounded-2xl bg-[#f7f3eb] px-4 py-3 text-sm text-[#5f6f65]">
+          We need to verify your email via SMTP before showing your profile details.
+        </div>
+      );
+    }
     return (
       <div className="rounded-2xl bg-[#f7f3eb] px-4 py-3 text-sm text-[#5f6f65]">
         One-time passwords work for both first-time visitors and existing customers.
       </div>
+    );
+  };
+
+  const renderEmailVerificationForm = () => {
+    if (stage !== 'email') {
+      return null;
+    }
+    const trimmedEmail = userData.email_id.trim();
+    const sendDisabled = isEmailOtpSending || !trimmedEmail || !isEmailValid(trimmedEmail);
+    const verifyDisabled = isEmailOtpSending || emailOtpStage !== 'requested' || !emailOtpCode.trim();
+    const buttonLabel = emailOtpStage === 'requested' ? 'Resend verification code' : 'Send verification code';
+
+    return (
+      <section className="space-y-4 rounded-[24px] bg-[#f1eee6] px-5 py-6">
+        <div className="flex items-center gap-3 text-[#1a4d3a]">
+          <UserRound className="h-5 w-5" />
+          <p className="text-sm font-semibold">Email confirmation</p>
+        </div>
+        <label className="text-sm font-semibold text-[#1a4d3a]">
+          Email Address<span className="text-[#e07a5f]">*</span>
+          <input
+            type="email"
+            value={userData.email_id}
+            onChange={handleUserFieldChange('email_id')}
+            className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/30"
+            placeholder="name@example.com"
+          />
+        </label>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <button
+            type="button"
+            onClick={handleRequestEmailOtp}
+            disabled={sendDisabled}
+            className="w-full sm:w-auto rounded-full bg-[#1a4d3f] px-5 py-3 text-sm font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {buttonLabel}
+          </button>
+          <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              value={emailOtpCode}
+              onChange={(event) => setEmailOtpCode(event.target.value)}
+              disabled={emailOtpStage !== 'requested'}
+              placeholder="Enter verification code"
+              className="w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#1a4d3a] disabled:cursor-not-allowed disabled:bg-[#f7f3eb]"
+            />
+            <button
+              type="button"
+              onClick={handleVerifyEmailOtp}
+              disabled={verifyDisabled}
+              className="w-full sm:w-auto rounded-full bg-[#1a4d3f] px-5 py-3 text-sm font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Verify OTP
+            </button>
+          </div>
+        </div>
+        <p className="text-xs text-[#5f6f65]">
+          We will send the verification code via SMTP so we can confirm this email before showing your profile.
+        </p>
+      </section>
     );
   };
 
@@ -480,13 +647,15 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
               </label>
             )}
 
+            {renderEmailVerificationForm()}
+
             {renderHelperText()}
 
             {renderProfileForm()}
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || (stage === 'email' && emailOtpStage !== 'verified')}
               className="group mx-auto flex w-full max-w-md items-center justify-center gap-5 rounded-full bg-[#121b16] px-8 sm:px-12 py-4 text-white text-lg font-semibold shadow-[0_18px_36px_rgba(18,27,22,0.28)] transition-transform disabled:opacity-60 disabled:cursor-not-allowed hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a]"
             >
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1a4d3a] transition-colors group-hover:bg-[#245f47]">
@@ -494,6 +663,7 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
               </span>
               {stage === 'request' && 'Send OTP'}
               {stage === 'verify' && 'Verify OTP'}
+              {stage === 'email' && 'Continue to Profile'}
               {stage === 'profile' && 'Save & Continue'}
               {stage === 'account' && 'Update Profile'}
             </button>

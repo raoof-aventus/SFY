@@ -20,6 +20,14 @@ const imageTypeOptions: Array<{ type: ImageType; label: string }> = [
   { type: 'ANIME', label: 'Anime' },
 ];
 
+const childAgeGroupOptions = [
+  { value: 2, label: '2-5' },
+  { value: 6, label: '6-9' },
+  { value: 10, label: '10-12' },
+];
+
+const adultAgeGroupOptions = [{ value: 13, label: '13+ (Adult)' }];
+
 type Step1Props = {
   orderData: OrderData;
   updateOrderData: UpdateOrderDataFn;
@@ -33,6 +41,13 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
     orderData.imageType !== '' &&
     orderData.ageGroup > 0 &&
     orderData.recipientName.trim().length > 0;
+
+  const ageGroupOptions =
+    orderData.recipientType === 'CHILD'
+      ? childAgeGroupOptions
+      : orderData.recipientType === 'ADULT'
+      ? adultAgeGroupOptions
+      : [];
 
   return (
     <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
@@ -49,7 +64,12 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
             <button
               key={type}
               type="button"
-              onClick={() => updateOrderData({ recipientType: type })}
+              onClick={() =>
+                updateOrderData((previous) => ({
+                  recipientType: type,
+                  ageGroup: previous.recipientType === type ? previous.ageGroup : 0,
+                }))
+              }
               className={`border-2 rounded-xl p-4 sm:p-6 transition-all text-left ${
                 orderData.recipientType === type ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
               }`}
@@ -95,13 +115,16 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
           <select
             value={orderData.ageGroup || ''}
             onChange={(event) => updateOrderData({ ageGroup: Number(event.target.value) })}
-            className="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none"
+            disabled={!orderData.recipientType}
+            className="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
             style={{ fontFamily: 'cursive' }}
           >
-            <option value="">Select</option>
-            {Array.from({ length: 99 }, (_, index) => index + 1).map((age) => (
-              <option key={age} value={age}>
-                {age}
+            <option value="" disabled>
+              {orderData.recipientType ? 'Select age group' : 'Choose recipient type first'}
+            </option>
+            {ageGroupOptions.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
               </option>
             ))}
           </select>

@@ -8,23 +8,16 @@ type Step3Props = {
 };
 
 const colors = [
+  '#f2efeb',
+  '#fcc0c5',
+  '#edb8cf',
+  '#c8d9ee', 
+  '#b99cc8',
+  '#7564ab',
+  '#c8713c',
+  '#1848a0',
   '#ffffff',
-  '#f5e6d3',
-  '#ffc0cb',
-  '#ff9baa',
-  '#b19cd9',
-  '#a8d5a1',
-  '#d4a5a5',
-  '#1e7b8f',
-  '#d63384',
-  '#6c7897',
-  '#ffd700',
-  '#8b5a3c',
-  '#1e7b7b',
-  '#ff8c00',
-  '#1a4d3f',
-  '#8b0000',
-  '#1e3a8a',
+  '#d5e597',
 ];
 
 export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props) {
