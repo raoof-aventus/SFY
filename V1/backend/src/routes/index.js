@@ -20,6 +20,7 @@ const cmsRoutes = require("./cms.routes");
 const adminRoutes = require("./admin.routes");
 const settingsRoutes = require("./settings.routes");
 const dataRoutes = require("./data.routes");
+const questionnaireRoutes = require("./questionnaires.routes");
 
 const router = Router();
 
@@ -43,5 +44,6 @@ router.use("/user-profile", userProfileRoutes);
 router.use("/auth", authRoutes);
 router.use("/project-drafts", projectDraftRoutes);
 router.use("/data", dataRoutes);
+router.use("/questionnaires", questionnaireRoutes);
 
 module.exports = router;

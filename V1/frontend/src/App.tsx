@@ -16,6 +16,9 @@ import TermsConditionsPage from './pages/TermsConditions';
 import AnniversaryOccasionPage from './pages/occasions/Anniversary';
 import BirthdayOccasionPage from './pages/occasions/Birthday';
 import WeddingOccasionPage from './pages/occasions/Wedding';
+import AnniversaryQuestionnairePage from './pages/occasions/AnniversaryQuestionnairePage';
+import BirthdayQuestionnairePage from './pages/occasions/BirthdayQuestionnairePage';
+import WeddingQuestionnairePage from './pages/occasions/WeddingQuestionnairePage';
 import DesignAlbumPage from './pages/design/DesignAlbumPage';
 import DesignBookPage from './pages/bookDesign/DesignBookPage';
 import OrdersPage from './pages/Orders';
@@ -562,20 +565,34 @@ function AppContent() {
         />
         <Route
           path="/occasions/birthday"
+          element={<BirthdayOccasionPage />}
+        />
+        <Route
+          path="/occasions/birthday/questionnaire"
           element={
-            <BirthdayOccasionPage onDesignBook={() => handleNavigate('design-book')} />
+            <BirthdayQuestionnairePage onDesignBook={() => handleNavigate('design-book')} />
           }
         />
         <Route
           path="/occasions/anniversary"
           element={
-            <AnniversaryOccasionPage onDesignBook={() => handleNavigate('design-book')} />
+            <AnniversaryOccasionPage />
+          }
+        />
+        <Route
+          path="/occasions/anniversary/questionnaire"
+          element={
+            <AnniversaryQuestionnairePage onDesignBook={() => handleNavigate('design-book')} />
           }
         />
         <Route
           path="/occasions/wedding"
+          element={<WeddingOccasionPage />}
+        />
+        <Route
+          path="/occasions/wedding/questionnaire"
           element={
-            <WeddingOccasionPage onDesignBook={() => handleNavigate('design-book')} />
+            <WeddingQuestionnairePage onDesignBook={() => handleNavigate('design-book')} />
           }
         />
         <Route

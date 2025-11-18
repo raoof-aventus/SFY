@@ -1,5 +1,6 @@
 import { ShieldCheck, LogOut, Home, Smartphone } from 'lucide-react';
 import { StoredAdminSession } from '../utils/adminSession';
+import QuestionnaireAnalytics from './admin/QuestionnaireAnalytics';
 
 type AdminDashboardPageProps = {
   session: StoredAdminSession | null;
@@ -69,8 +70,8 @@ const AdminDashboardPage = ({ session, onNavigateHome, onLogout, onNavigateLogin
               Welcome back, {session.name || 'Admin'}. Manage orders, customer stories, and editorial content securely.
             </p>
           </div>
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
-            <div className="rounded-3xl border border-[#e2e7e4] bg-[#f7f3eb] px-6 py-5">
+            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div className="rounded-3xl border border-[#e2e7e4] bg-[#f7f3eb] px-6 py-5">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#5f6f65]">Signed in as</p>
               <p className="mt-2 text-lg font-semibold text-[#1a4d3a]">{session.name ?? 'Admin User'}</p>
               <div className="mt-5 flex items-center gap-2 text-sm text-[#5f6f65]">
@@ -93,6 +94,9 @@ const AdminDashboardPage = ({ session, onNavigateHome, onLogout, onNavigateLogin
             </div>
           </div>
         </section>
+        <div className="mx-auto mt-8 max-w-4xl">
+          <QuestionnaireAnalytics session={session} />
+        </div>
       </div>
     </div>
   );
