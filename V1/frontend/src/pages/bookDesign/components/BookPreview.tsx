@@ -35,9 +35,9 @@ const getPreviewImage = (recipientType: RecipientType, imageType: ImageType) => 
 };
 
 export function BookPreview({ orderData }: BookPreviewProps) {
-  const coverColor = orderData.coverColor || '#e8dcc4';
-  const displayTitle = orderData.customTitle || 'Title Here';
-  const displaySubtitle = orderData.customSubtitle || '';
+  const coverColor = orderData.coverColor || '#0d3b2e';
+  const displayTitle = orderData.customTitle || 'Stories For Your';
+  const displaySubtitle = orderData.customSubtitle || '2025';
   const recipientLabel =
     orderData.recipientType === 'CHILD'
       ? 'Child'
@@ -52,12 +52,13 @@ export function BookPreview({ orderData }: BookPreviewProps) {
     orderData.recipientType && orderData.imageType
       ? getPreviewImage(orderData.recipientType, orderData.imageType)
       : undefined;
-  const previewSizeStyles =
+  const previewWidthRem =
     orderData.bookSize === '10x10'
-      ? { width: '20rem', height: '26rem' }
+      ? 22
       : orderData.bookSize === '8x8'
-      ? { width: '18rem', height: '22rem' }
-      : { width: '18rem', height: '22rem' };
+      ? 20
+      : 20;
+  const previewHeightRem = (previewWidthRem * 9) / 16;
 
   return (
     <aside
@@ -69,35 +70,36 @@ export function BookPreview({ orderData }: BookPreviewProps) {
       </h2>
       <div className="flex flex-col items-center gap-6">
         <div
-          className="relative overflow-hidden rounded-2xl shadow-2xl transition-all duration-300"
-          style={{ backgroundColor: coverColor, ...previewSizeStyles }}
+          className="relative overflow-hidden rounded-1xl shadow-2xl border border-black/5 transition-all duration-300"
+          style={{ backgroundColor: coverColor, width: `${previewWidthRem}rem` }}
         >
-          {previewImage && (
-            <>
+          <div style={{ height: `${previewHeightRem}rem`, width: '60%', margin: 'auto' }}>
+            {previewImage ? (
               <img
                 src={previewImage}
                 alt={`${recipientLabel} ${imageStyleLabel} preview`}
-                className="absolute inset-0 h-full w-full object-cover opacity-80"
+                className="h-full w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/20 to-black/70" />
-            </>
-          )}
-          <div className="relative z-10 flex h-full flex-col items-center justify-center gap-3 p-8">
-            <h3
-              className="text-3xl text-white text-center mb-6 leading-snug drop-shadow-md"
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-[11px] text-white/80">
+                Cover preview
+              </div>
+            )}
+          </div>
+          <div className="px-6 py-6 text-center text-white" style={{ fontFamily: 'cursive' }}>
+            <p
+              className="text-2xl italic font-semibold drop-shadow-md"
               style={{ fontFamily: getFontFamily(orderData.font) }}
             >
               {displayTitle}
-            </h3>
-            <p className="text-white text-lg tracking-wide drop-shadow-sm" style={{ fontFamily: 'cursive' }}>
-              {displaySubtitle || 'Storiesforyou'}
             </p>
-            {/* {imageStyleLabel && (
-              <span className="text-xs uppercase tracking-wide text-white/80">{imageStyleLabel}</span>
-            )} */}
-            {/* {bookSizeLabel && (
-              <span className="text-xs uppercase tracking-wide text-white/80">{bookSizeLabel}</span>
-            )} */}
+            <p className="text-sm mt-1 drop-shadow-sm">{displaySubtitle}</p>
+            <p
+              className="text-xs mt-3 opacity-90"
+              style={{ fontFamily: '"Th Sarabun New", serif' }}
+            >
+              Storiesforyou
+            </p>
           </div>
         </div>
         <div className="text-center text-gray-600 text-sm max-w-md px-1">

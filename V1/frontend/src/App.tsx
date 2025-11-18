@@ -34,6 +34,20 @@ import 'swiper/css/pagination';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { clearUserSession, loadUserSession, StoredUserSession } from './utils/userSession';
 import { clearAdminSession, loadAdminSession, StoredAdminSession } from './utils/adminSession';
+import designBookPreviewImage01 from './assets/design-your-book/01.png';
+import designBookPreviewImage02 from './assets/design-your-book/02.png';
+import designBookPreviewImage03 from './assets/design-your-book/03.jpg';
+import designBookPreviewImage04 from './assets/design-your-book/04.png';
+import designBookPreviewImage05 from './assets/design-your-book/05.png';
+import designBookPreviewImage06 from './assets/design-your-book/06.png';
+import designBookPreviewImage07 from './assets/design-your-book/07.png';
+import designBookPreviewImage08 from './assets/design-your-book/08.png';
+import designBookPreviewImage09 from './assets/design-your-book/09.png';
+import designBookPreviewImage10 from './assets/design-your-book/10.png';
+import designBookPreviewImage11 from './assets/design-your-book/11.png';
+import designBookPreviewImage12 from './assets/design-your-book/12.png';
+import designBookPreviewImage13 from './assets/design-your-book/13.png';
+
 
 type AppPage =
   | 'home'
@@ -56,6 +70,8 @@ type AppPage =
   | 'occasion-birthday'
   | 'occasion-anniversary'
   | 'occasion-wedding';
+
+const heroPreviewImages = [designBookPreviewImage01, designBookPreviewImage02];
 
 const pageToPath: Record<AppPage, string> = {
   home: '/',
@@ -228,7 +244,7 @@ function AppContent() {
           element={
         <main id="home" className="relative">
         <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-12">
-          <div className="bg-[#1a4d3a] text-white rounded-3xl p-10 sm:p-12 lg:p-16 flex flex-col justify-center min-h-[420px]">
+          <div className="bg-[#1a4d3a] text-white rounded-1xl p-10 sm:p-12 lg:p-16 flex flex-col justify-center min-h-[420px]">
             <h2 className="text-lg sm:text-xl font-script mb-4 sm:mb-6 italic" style={{ fontFamily: 'cursive' }}>
               Welcome To Stories For You!
             </h2>
@@ -251,39 +267,27 @@ function AppContent() {
             </button>
           </div>
 
-          <div className="relative py-4 sm:py-8 lg:py-16">
-            <div className="grid grid-cols-2 gap-4 sm:gap-6">
-              <div className="transform lg:translate-y-12">
-                <img
-                  src="https://images.pexels.com/photos/8613089/pexels-photo-8613089.jpeg?auto=compress&cs=tinysrgb&w=600"
-                  alt="Photo book with flowers"
-                  className="w-full h-44 sm:h-56 object-cover rounded-3xl shadow-lg"
-                />
-              </div>
-
-              <div>
-                <img
-                  src="https://images.pexels.com/photos/3768131/pexels-photo-3768131.jpeg?auto=compress&cs=tinysrgb&w=600"
-                  alt="Family reading together"
-                  className="w-full h-48 sm:h-56 object-cover rounded-3xl shadow-lg"
-                />
-              </div>
-
-              <div>
-                <img
-                  src="https://images.pexels.com/photos/3184398/pexels-photo-3184398.jpeg?auto=compress&cs=tinysrgb&w=600"
-                  alt="Friends with books"
-                  className="w-full h-48 sm:h-56 object-cover rounded-3xl shadow-lg"
-                />
-              </div>
-
-              <div className="transform lg:translate-y-12">
-                <img
-                  src="https://images.pexels.com/photos/1148399/pexels-photo-1148399.jpeg?auto=compress&cs=tinysrgb&w=600"
-                  alt="Blue books"
-                  className="w-full h-44 sm:h-56 object-cover rounded-3xl shadow-lg"
-                />
-              </div>
+          <div className="relative py-6 sm:py-10 lg:py-16">
+            <div className="mx-auto max-w-4xl rounded-[32px] shadow-2xl overflow-hidden">
+              <Swiper
+                modules={[Autoplay, Pagination]}
+                slidesPerView={1}
+                spaceBetween={16}
+                loop
+                autoplay={{ delay: 3500, disableOnInteraction: false }}
+                pagination={{ clickable: true }}
+                className="h-64 sm:h-80 lg:h-96"
+              >
+                {heroPreviewImages.map((image, index) => (
+                  <SwiperSlide key={image + index}>
+                    <img
+                      src={image}
+                      alt={`Stories for you book preview ${index + 1}`}
+                      className="w-full h-64 sm:h-80 lg:h-96 object-contain bg-white"
+                    />
+                  </SwiperSlide>
+                ))}
+              </Swiper>
             </div>
           </div>
         </div>
@@ -292,9 +296,9 @@ function AppContent() {
           <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-2 lg:gap-12">
             <div className="flex justify-center order-1 lg:order-none">
               <img
-                src="https://images.pexels.com/photos/5632399/pexels-photo-5632399.jpeg?auto=compress&cs=tinysrgb&w=600"
+                src={designBookPreviewImage03}
                 alt="Books and coffee with memories"
-                className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-cover rounded-4xl shadow-xl"
+                className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-contain rounded-4xl shadow-xl"
               />
             </div>
 
@@ -363,7 +367,7 @@ function AppContent() {
                 </svg>
               </div>
               <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">Pricing</h3>
-              <p className="text-[#6b7f7a] text-sm">Starting from Rs. 11,999/-</p>
+              <p className="text-[#6b7f7a] text-sm">Starting from Rs. 1999/-</p>
             </div>
 
             <div className="text-center px-4 sm:border-l sm:border-r sm:border-gray-300">
@@ -413,13 +417,13 @@ function AppContent() {
               </button>
             </div>
 
-            <div className="flex justify-center">
-              <img
-                src="https://images.pexels.com/photos/3825517/pexels-photo-3825517.jpeg?auto=compress&cs=tinysrgb&w=600"
-                alt="Photo albums on desk"
-                className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-cover rounded-2xl shadow-xl"
-              />
-            </div>
+             <div className="flex justify-center">
+               <img
+                 src={designBookPreviewImage04}
+                 alt="Photo albums on desk"
+                className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-contain rounded-2xl shadow-xl bg-white"
+                />
+              </div>
           </div>
         </section>
 
@@ -439,9 +443,9 @@ function AppContent() {
                 <div className="flex justify-center mb-6">
                   <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-blue-300 via-purple-300 to-pink-300 flex items-center justify-center shadow-lg overflow-hidden">
                     <img
-                      src="https://images.pexels.com/photos/3807517/pexels-photo-3807517.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop"
+                      src={designBookPreviewImage05}
                       alt="Share Your Moments"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                     />
                   </div>
                 </div>
@@ -455,9 +459,9 @@ function AppContent() {
                 <div className="flex justify-center mb-6">
                   <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-teal-300 via-cyan-300 to-blue-300 flex items-center justify-center shadow-lg overflow-hidden">
                     <img
-                      src="https://images.pexels.com/photos/3807517/pexels-photo-3807517.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop"
+                      src={designBookPreviewImage06}
                       alt="We Design with Heart"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                     />
                   </div>
                 </div>
@@ -471,9 +475,9 @@ function AppContent() {
                 <div className="flex justify-center mb-6">
                   <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-pink-300 via-rose-300 to-orange-300 flex items-center justify-center shadow-lg overflow-hidden">
                     <img
-                      src="https://images.pexels.com/photos/3807517/pexels-photo-3807517.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop"
+                      src={designBookPreviewImage07}
                       alt="Receive Your Masterpiece"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                     />
                   </div>
                 </div>
@@ -495,39 +499,40 @@ function AppContent() {
 
           <Swiper
             modules={[Navigation, Pagination, Autoplay]}
-            spaceBetween={30}
-            slidesPerView={3}
+            spaceBetween={20}
+            slidesPerView={1}
+            loop
             navigation
             pagination={{ clickable: true }}
-            autoplay={{ delay: 1000, disableOnInteraction: false }}
+            autoplay={{ delay: 2500, disableOnInteraction: false }}
             breakpoints={{
               640: {
-                slidesPerView: 1,
-                spaceBetween: 20,
-              },
-              768: {
                 slidesPerView: 2,
-                spaceBetween: 40,
+                spaceBetween: 28,
               },
               1024: {
                 slidesPerView: 3,
-                spaceBetween: 50,
+                spaceBetween: 32,
+              },
+              1280: {
+                slidesPerView: 4,
+                spaceBetween: 36,
               },
             }}
           >
             {[
-              "https://images.pexels.com/photos/3807517/pexels-photo-3807517.jpeg?auto=compress&cs=tinysrgb&w=500&h=500&fit=crop",
-              "https://images.pexels.com/photos/3775517/pexels-photo-3775517.jpeg?auto=compress&cs=tinysrgb&w=500&h=500&fit=crop",
-              "https://images.pexels.com/photos/8613089/pexels-photo-8613089.jpeg?auto=compress&cs=tinysrgb&w=600",
-              "https://images.pexels.com/photos/3768131/pexels-photo-3768131.jpeg?auto=compress&cs=tinysrgb&w=600",
-              "https://images.pexels.com/photos/3184398/pexels-photo-3184398.jpeg?auto=compress&cs=tinysrgb&w=600",
-              "https://images.pexels.com/photos/1148399/pexels-photo-1148399.jpeg?auto=compress&cs=tinysrgb&w=600",
+              designBookPreviewImage08,
+              designBookPreviewImage09,
+              designBookPreviewImage10,
+              designBookPreviewImage11,
+              designBookPreviewImage12,
+              designBookPreviewImage13,
             ].map((url, index) => (
               <SwiperSlide key={index}>
                 <img
                   src={url}
                   alt={`Slider image ${index + 1}`}
-                  className="w-full h-64 object-cover rounded-2xl shadow-lg"
+                  className="w-full h-64 object-contain rounded-2xl shadow-lg bg-white"
                 />
               </SwiperSlide>
             ))}
