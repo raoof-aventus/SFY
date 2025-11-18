@@ -8,6 +8,7 @@ type Step3Props = {
 };
 
 const colors = [
+  '#ffffff',
   '#f2efeb',
   '#fcc0c5',
   '#edb8cf',
@@ -16,7 +17,6 @@ const colors = [
   '#7564ab',
   '#c8713c',
   '#1848a0',
-  '#ffffff',
   '#d5e597',
 ];
 

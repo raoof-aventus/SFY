@@ -1,8 +1,10 @@
-import { ChangeEvent, useCallback, useMemo, useRef, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, X } from 'lucide-react';
 import { OrderData, UpdateOrderDataFn, UploadedPhoto } from '../types';
 import { uploadImageToCloudinary, isCloudinaryConfigured } from '../../../utils/cloudinary';
 import { generateMediaId, releaseObjectUrl } from '../../../utils/media';
+import Cropper, { type Area } from 'react-easy-crop';
+import 'react-easy-crop/react-easy-crop.css';
 
 type Step6Props = {
   orderData: OrderData;
@@ -17,11 +19,67 @@ const IMAGE_REQUIREMENTS: Record<number, { min: number; max: number }> = {
   30: { min: 30, max: 40 },
 };
 
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 3;
+const ZOOM_STEP = 0.1;
+
+const createImage = (url: string): Promise<HTMLImageElement> =>
+  new Promise((resolve, reject) => {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.onload = () => resolve(image);
+    image.onerror = (error) => reject(error);
+    image.src = url;
+  });
+
+const getCroppedImage = async (imageSrc: string, pixelCrop: Area): Promise<Blob> => {
+  const image = await createImage(imageSrc);
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+
+  if (!ctx) {
+    throw new Error('Could not get canvas context for cropping');
+  }
+
+  canvas.width = pixelCrop.width;
+  canvas.height = pixelCrop.height;
+
+  ctx.drawImage(
+    image,
+    pixelCrop.x,
+    pixelCrop.y,
+    pixelCrop.width,
+    pixelCrop.height,
+    0,
+    0,
+    pixelCrop.width,
+    pixelCrop.height
+  );
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          reject(new Error('Failed to create cropped image'));
+          return;
+        }
+        resolve(blob);
+      },
+      'image/jpeg',
+      1
+    );
+  });
+};
+
 export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const uploadsEnabled = isCloudinaryConfigured();
   const photoUploadFolder = import.meta.env.VITE_CLOUDINARY_BOOK_FOLDER || 'book-projects';
+  const [photoBeingCroppedId, setPhotoBeingCroppedId] = useState<string | null>(null);
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
 
   const selectedPages = orderData.pages ?? 20;
   const imageRequirement = IMAGE_REQUIREMENTS[selectedPages] ?? {
@@ -30,10 +88,6 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
   };
 
   const existingPhotos = useMemo(() => orderData.photos ?? [], [orderData.photos]);
-  const successfulPhotos = useMemo(() => existingPhotos.filter((photo) => photo.status !== 'error'), [existingPhotos]);
-  const hasPendingUploads = existingPhotos.some((photo) => photo.status === 'uploading');
-  const totalPhotos = successfulPhotos.length;
-  const canProceed = !hasPendingUploads && totalPhotos >= imageRequirement.min && totalPhotos <= imageRequirement.max;
 
   const uploadNewPhoto = useCallback(
     (photoId: string, file?: File) => {
@@ -70,6 +124,80 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
     },
     [photoUploadFolder, updateOrderData, uploadsEnabled]
   );
+
+  const croppingPhoto = useMemo(
+    () => existingPhotos.find((photo) => photo.id === photoBeingCroppedId) ?? null,
+    [existingPhotos, photoBeingCroppedId]
+  );
+
+  useEffect(() => {
+    if (photoBeingCroppedId && !croppingPhoto) {
+      setPhotoBeingCroppedId(null);
+    }
+  }, [croppingPhoto, photoBeingCroppedId]);
+
+  const startCropping = useCallback((photoId: string) => {
+    setPhotoBeingCroppedId(photoId);
+    setCrop({ x: 0, y: 0 });
+    setZoom(1);
+    setCroppedAreaPixels(null);
+  }, []);
+
+  const handleCropComplete = useCallback((_: Area, croppedPixels: Area) => {
+    setCroppedAreaPixels(croppedPixels);
+  }, []);
+
+  const handleZoomChange = useCallback((value: number) => {
+    setZoom(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value)));
+  }, []);
+
+  const handleCropCancel = useCallback(() => {
+    setPhotoBeingCroppedId(null);
+  }, []);
+
+  const handleCropSave = useCallback(async () => {
+    if (!croppingPhoto || !croppedAreaPixels) {
+      return;
+    }
+
+    try {
+      const croppedBlob = await getCroppedImage(croppingPhoto.url, croppedAreaPixels);
+      const fileName = croppingPhoto.originalFileName ?? `${croppingPhoto.id}.jpg`;
+      const mimeType = croppingPhoto.file?.type || croppedBlob.type || 'image/jpeg';
+      const croppedFile = new File([croppedBlob], fileName, { type: mimeType });
+      const croppedUrl = URL.createObjectURL(croppedBlob);
+
+      releaseObjectUrl(croppingPhoto.url);
+
+      updateOrderData((previous) => ({
+        photos: previous.photos.map((photo) => {
+          if (photo.id !== croppingPhoto.id) {
+            return photo;
+          }
+          return {
+            ...photo,
+            url: croppedUrl,
+            file: croppedFile,
+            remoteUrl: null,
+            status: uploadsEnabled ? 'uploading' : 'uploaded',
+          };
+        }),
+      }));
+
+      setPhotoBeingCroppedId(null);
+
+      if (uploadsEnabled) {
+        uploadNewPhoto(croppingPhoto.id, croppedFile);
+      }
+    } catch (cropError) {
+      console.error('Failed to crop photo', cropError);
+      setError('Unable to crop the photo. Please try again.');
+    }
+  }, [croppingPhoto, croppedAreaPixels, updateOrderData, uploadsEnabled, uploadNewPhoto]);
+  const successfulPhotos = useMemo(() => existingPhotos.filter((photo) => photo.status !== 'error'), [existingPhotos]);
+  const hasPendingUploads = existingPhotos.some((photo) => photo.status === 'uploading');
+  const totalPhotos = successfulPhotos.length;
+  const canProceed = !hasPendingUploads && totalPhotos >= imageRequirement.min && totalPhotos <= imageRequirement.max;
 
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -164,6 +292,16 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
                   alt={photo.originalFileName || 'Uploaded photo'}
                   className="w-full h-24 object-cover rounded-lg"
                 />
+                <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/25 opacity-0 transition group-hover:opacity-100 pointer-events-none">
+                  <button
+                    type="button"
+                    onClick={() => startCropping(photo.id)}
+                    className="pointer-events-auto text-xs px-3 py-1 bg-white/90 text-[#1a4d3f] font-semibold rounded-full border border-[#1a4d3f] hover:bg-[#1a4d3f] hover:text-white transition"
+                    aria-label={`Crop and zoom ${photo.originalFileName ?? 'photo'}`}
+                  >
+                    Crop & Zoom
+                  </button>
+                </div>
                 {photo.status !== 'uploaded' && (
                   <div className="absolute inset-0 bg-black/50 text-white text-[11px] flex items-center justify-center rounded-lg">
                     {photo.status === 'uploading' ? 'Uploading…' : 'Upload failed'}
@@ -183,6 +321,80 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
           {hasPendingUploads && (
             <p className="mt-2 text-xs text-[#6b7f7a]">Please wait for pending uploads to finish.</p>
           )}
+        </div>
+      )}
+
+      {croppingPhoto && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-3xl rounded-2xl bg-white p-6 shadow-2xl">
+            <header className="mb-4 flex items-center justify-between">
+              <h3 className="text-xl font-semibold" style={{ fontFamily: 'cursive' }}>
+                Crop & Zoom
+              </h3>
+              <button
+                type="button"
+                onClick={handleCropCancel}
+                className="text-sm text-gray-500 hover:text-gray-900 transition"
+                aria-label="Close crop editor"
+              >
+                Cancel
+              </button>
+            </header>
+            <div className="relative h-80 w-full overflow-hidden rounded-xl bg-black">
+              <Cropper
+                image={croppingPhoto.url}
+                crop={crop}
+                zoom={zoom}
+                onCropChange={setCrop}
+                onCropComplete={handleCropComplete}
+                onZoomChange={setZoom}
+                showGrid={false}
+              />
+            </div>
+            <div className="mt-4 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleZoomChange(zoom - ZOOM_STEP)}
+                className="rounded-full border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:border-gray-500 transition"
+                aria-label="Zoom out"
+              >
+                -
+              </button>
+              <input
+                type="range"
+                min={MIN_ZOOM}
+                max={MAX_ZOOM}
+                step={ZOOM_STEP}
+                value={zoom}
+                onChange={(event) => handleZoomChange(Number(event.target.value))}
+                className="flex-1 accent-[#1a4d3f]"
+              />
+              <button
+                type="button"
+                onClick={() => handleZoomChange(zoom + ZOOM_STEP)}
+                className="rounded-full border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:border-gray-500 transition"
+                aria-label="Zoom in"
+              >
+                +
+              </button>
+            </div>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={handleCropCancel}
+                className="rounded-full border border-gray-300 px-5 py-2 text-sm font-semibold text-gray-700 hover:border-gray-500 transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleCropSave}
+                className="rounded-full bg-[#1a4d3f] px-5 py-2 text-sm font-semibold text-white hover:bg-[#2a5d4f] transition"
+              >
+                Apply Crop
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
