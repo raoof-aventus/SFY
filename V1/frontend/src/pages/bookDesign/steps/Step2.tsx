@@ -11,7 +11,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
   const canProceed = Boolean(orderData.bookSize) && typeof orderData.pages === 'number';
 
   return (
-    <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
+    <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
       <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive' }}>
         Step 2: Select Size &amp; Pages
       </h2>
@@ -20,7 +20,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
         <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
           Book Size*
         </label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"style={{ width: "20rem" }}>
           {[
             { size: '8x8' as const, label: '(8" x 8")', heightClass: 'h-32' },
             { size: '10x10' as const, label: '(10" x 10")', heightClass: 'h-36 sm:h-40' },
@@ -33,12 +33,12 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
                 orderData.bookSize === size ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
               }`}
             >
-              <div className={`w-full ${heightClass} bg-[#e8dcc4] rounded-lg mb-3`} />
-              <p className="text-center" style={{ fontFamily: 'cursive' }}>
-                {label}
-              </p>
-            </button>
-          ))}
+                <div className={`w-full ${heightClass} bg-[#e8dcc4] rounded-lg mb-3`} />
+                <p className="text-center" style={{ fontFamily: 'cursive' }}>
+                  {label}
+                </p>
+              </button>
+            ))}
         </div>
       </div>
 
@@ -46,7 +46,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
         <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
           Select number of pages*
         </label>
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-col sm:flex-row gap-4"style={{ width: "20rem" }}>
           {[20, 25, 30].map((count) => (
             <button
               key={count}
@@ -68,7 +68,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
         <button
           type="button"
           onClick={onBack}
-          className="px-6 sm:px-8 py-3 bg-gray-800 text-white rounded-full hover:bg-gray-900 transition-colors"
+          className="px-6 sm:px-8 py-3 bg-gray-400 text-white rounded-full hover:bg-gray-500 transition-colors"
           style={{ fontFamily: 'cursive' }}
         >
           Back

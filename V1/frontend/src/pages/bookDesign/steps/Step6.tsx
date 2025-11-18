@@ -121,7 +121,7 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
   const remainingRequired = Math.max(0, imageRequirement.min - totalPhotos);
 
   return (
-    <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
+    <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
       <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive' }}>
         Step 6: Upload Photos
       </h2>
@@ -207,7 +207,7 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
         <button
           type="button"
           onClick={onBack}
-          className="px-6 sm:px-8 py-3 bg-gray-800 text-white rounded-full hover:bg-gray-900 transition-colors"
+          className="px-6 sm:px-8 py-3 bg-gray-400 text-white rounded-full hover:bg-gray-500 transition-colors"
           style={{ fontFamily: 'cursive' }}
         >
           Back

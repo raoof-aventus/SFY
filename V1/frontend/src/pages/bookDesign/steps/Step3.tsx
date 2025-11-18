@@ -24,7 +24,7 @@ export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props
   const canProceed = Boolean(orderData.coverColor);
 
   return (
-    <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
+    <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
       <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive' }}>
         Step 3: Choose Colour
       </h2>
@@ -33,7 +33,7 @@ export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props
         <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
           Select Cover Colour*
         </label>
-        <div className="grid grid-cols-4 sm:grid-cols-8 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-10 gap-12"style={{ width: "20rem",gap:'4rem' }}>
           {colors.map((color) => (
             <button
               key={color}
@@ -41,7 +41,7 @@ export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props
               onClick={() => updateOrderData({ coverColor: color })}
               className={`w-12 h-12 rounded-full border-2 transition-all ${
                 orderData.coverColor === color
-                  ? 'border-[#1a4d3f] ring-4 ring-[#1a4d3f] ring-offset-2 scale-110'
+                  ? 'border-[#1a4d3f] ring-1 ring-[#1a4d3f] ring-offset-2 scale-110'
                   : 'border-[#d7e3db] hover:border-[#1a4d3f] hover:scale-105'
               }`}
               style={{ backgroundColor: color }}
@@ -49,18 +49,18 @@ export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props
             />
           ))}
         </div>
-        {orderData.coverColor && (
-          <p className="mt-4 text-sm text-gray-600" style={{ fontFamily: 'cursive' }}>
-            Selected colour: {orderData.coverColor}
-          </p>
-        )}
+        {/* {orderData.coverColor && (
+          // <p className="mt-4 text-sm text-gray-600" style={{ fontFamily: 'cursive' }}>
+          //   Selected colour: {orderData.coverColor}
+          // </p>
+        )} */}
       </div>
 
       <div className="flex flex-col sm:flex-row justify-between gap-4 mt-8">
         <button
           type="button"
           onClick={onBack}
-          className="px-6 sm:px-8 py-3 bg-gray-800 text-white rounded-full hover:bg-gray-900 transition-colors"
+          className="px-6 sm:px-8 py-3 bg-gray-400 text-white rounded-full hover:bg-gray-500 transition-colors"
           style={{ fontFamily: 'cursive' }}
         >
           Back

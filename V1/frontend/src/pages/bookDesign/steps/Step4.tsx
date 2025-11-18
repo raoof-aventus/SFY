@@ -15,7 +15,7 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
   const charCount = orderData.storyDescription.length;
 
   return (
-    <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
+    <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
       <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive' }}>
         Step 4: Customisation
       </h2>
@@ -24,7 +24,7 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
         <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
           Select a font*
         </label>
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col sm:flex-row gap-3"style={{ width: "20rem" }}>
           {fonts.map((font) => (
             <button
               key={font}
@@ -66,7 +66,7 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
         <label className="block text-lg text-gray-700" style={{ fontFamily: 'cursive' }}>
           Personalise the Cover
         </label>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2"style={{ width: "20rem" }}>
           <div>
             <p className="text-sm text-gray-500 mb-1" style={{ fontFamily: 'cursive' }}>
               Title
@@ -98,7 +98,7 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
         <button
           type="button"
           onClick={onBack}
-          className="px-6 sm:px-8 py-3 bg-gray-800 text-white rounded-full hover:bg-gray-900 transition-colors"
+          className="px-6 sm:px-8 py-3 bg-gray-400 text-white rounded-full hover:bg-gray-500 transition-colors"
           style={{ fontFamily: 'cursive' }}
         >
           Back
