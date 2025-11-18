@@ -8,7 +8,6 @@ const USERS_BASE_URL = resolveApiUrl('/api/users', import.meta.env.VITE_USERS_BA
 
 type BirthdayOccasionPageProps = {
   onDesignBook: () => void;
-  onDesignAlbum: () => void;
 };
 
 type QuestionnaireAnswers = {
@@ -186,7 +185,7 @@ const QuestionnaireModal = ({
   );
 };
 
-const BirthdayOccasionPage = ({ onDesignBook, onDesignAlbum }: BirthdayOccasionPageProps) => {
+const BirthdayOccasionPage = ({ onDesignBook }: BirthdayOccasionPageProps) => {
   const session = useMemo<StoredUserSession | null>(() => loadUserSession(), []);
   const [answers, setAnswers] = useState<QuestionnaireAnswers>({ ...INITIAL_ANSWERS });
   const [isQuestionnaireVisible, setQuestionnaireVisible] = useState(false);
@@ -258,8 +257,7 @@ const BirthdayOccasionPage = ({ onDesignBook, onDesignAlbum }: BirthdayOccasionP
       <OccasionLayout
         content={birthdayContent}
         onPrimaryCta={handleDesignBookClick}
-        onSecondaryCta={onDesignAlbum}
-      />
+    />
       <QuestionnaireModal
         visible={isQuestionnaireVisible}
         answers={answers}

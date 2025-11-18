@@ -563,28 +563,19 @@ function AppContent() {
         <Route
           path="/occasions/birthday"
           element={
-            <BirthdayOccasionPage
-              onDesignBook={() => handleNavigate('design-book')}
-              onDesignAlbum={() => handleNavigate('design')}
-            />
+            <BirthdayOccasionPage onDesignBook={() => handleNavigate('design-book')} />
           }
         />
         <Route
           path="/occasions/anniversary"
           element={
-            <AnniversaryOccasionPage
-              onDesignBook={() => handleNavigate('design-book')}
-              onDesignAlbum={() => handleNavigate('design')}
-            />
+            <AnniversaryOccasionPage onDesignBook={() => handleNavigate('design-book')} />
           }
         />
         <Route
           path="/occasions/wedding"
           element={
-            <WeddingOccasionPage
-              onDesignBook={() => handleNavigate('design-book')}
-              onDesignAlbum={() => handleNavigate('design')}
-            />
+            <WeddingOccasionPage onDesignBook={() => handleNavigate('design-book')} />
           }
         />
         <Route

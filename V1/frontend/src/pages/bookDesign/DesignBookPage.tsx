@@ -168,25 +168,25 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
     }
   }, [currentStep, goBack, goNext, orderData, updateOrderData]);
 
-  const headerSubtitle = useMemo(() => {
-    switch (currentStep) {
-      case 1:
-        return 'Tell us about the special person receiving this keepsake.';
-      case 2:
-        return 'Pick the perfect size and page count for the story.';
-      case 3:
-        return 'Choose a cover colour that matches the mood.';
-      case 4:
-        return 'Add words and fonts that bring the story to life.';
-      case 5:
-        return 'Review all of your selections before uploading photos.';
-      case 6:
-        return 'Upload the images that will appear throughout the book.';
-      case 7:
-      default:
-        return 'Share delivery details so we can finalise your order.';
-    }
-  }, [currentStep]);
+  // const headerSubtitle = useMemo(() => {
+  //   switch (currentStep) {
+  //     // case 1:
+  //     //   return 'Tell us about the special person receiving this keepsake.';
+  //     case 2:
+  //       return 'Pick the perfect size and page count for the story.';
+  //     case 3:
+  //       return 'Choose a cover colour that matches the mood.';
+  //     case 4:
+  //       return 'Add words and fonts that bring the story to life.';
+  //     case 5:
+  //       return 'Review all of your selections before uploading photos.';
+  //     case 6:
+  //       return 'Upload the images that will appear throughout the book.';
+  //     case 7:
+  //     default:
+  //       return 'Share delivery details so we can finalise your order.';
+  //   }
+  // }, [currentStep]);
 
   if (isLoadingDraft) {
     return (
@@ -235,8 +235,8 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
   }, [autosaveEnabled, currentStep, orderData, persistDraft]);
 
   return (
-    <main className="min-h-screen bg-[#f5f1e8] py-10 px-4 sm:px-6">
-      <div className="mx-auto max-w-7xl space-y-10">
+    <main className="min-h-screen bg-[#f5f1e8] py-2 px-4 sm:px-6">
+      <div className="mx-auto max-w-8xl space-y-3">
         {!autosaveEnabled && (
           <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-900">
             Login to your account to autosave progress and resume this book later.
@@ -258,24 +258,21 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
           </div>
         )}
         <header className="space-y-2 text-center">
-          <h1 className="text-3xl sm:text-4xl font-semibold text-[#1a4d3f]" style={{ fontFamily: 'cursive' }}>
-            Design Your Book
-          </h1>
-          <p className="text-sm sm:text-base text-[#53605e]" style={{ fontFamily: 'cursive' }}>
+          
+          {/* <p className="text-sm sm:text-base text-[#53605e]" style={{ fontFamily: 'cursive' }}>
             {headerSubtitle}
-          </p>
+          </p> */}
         </header>
 
-        <div className="flex flex-col lg:flex-row gap-8">
-          <div className="lg:w-72 xl:w-80 shrink-0">
+        <div className="flex flex-col gap-8 lg:flex-row">
+          <div className="w-full lg:basis-[20%] xl:basis-[20%] flex-shrink-0">
             <StepIndicator currentStep={currentStep} maxEnabledStep={furthestStep} onStepClick={handleStepClick} />
           </div>
 
-          <div className="flex-1 flex flex-col-reverse xl:flex-row gap-8">
-            <div className="flex-1 flex justify-center">{stepContent}</div>
-            <div className="xl:w-96 shrink-0">
-              <BookPreview orderData={orderData} />
-            </div>
+          <div className="w-full lg:basis-[60%] flex justify-center">{stepContent}</div>
+
+          <div className="w-full lg:basis-[20%] flex justify-center">
+            <BookPreview orderData={orderData} />
           </div>
         </div>
       </div>

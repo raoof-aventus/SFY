@@ -81,7 +81,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
       : [];
 
   return (
-    <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
+    <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
       <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive' }}>
         Step 1: Recipient Details
       </h2>
@@ -90,7 +90,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
         <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
           Recipient Type*
         </label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"style={{ width: "20rem" }}>
           {recipientOptions.map(({ type, image, label }) => {
             const isTypeLocked = Boolean(lockedRecipientType && lockedRecipientType !== type);
             return (
@@ -124,7 +124,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
         <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
           Image Type*
         </label>
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-col sm:flex-row gap-4"style={{ width: "20rem" }}>
           {imageTypeOptions.map(({ type, label }) => (
             <button
               key={type}
@@ -142,7 +142,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"style={{ width: "20rem" }}>
         <div>
           <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
             Age Group*
@@ -151,7 +151,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
             value={orderData.ageGroup || ''}
             onChange={(event) => updateOrderData({ ageGroup: Number(event.target.value) })}
             disabled={!orderData.recipientType}
-            className="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
+            className="w-full border-2 border-gray-300 rounded-xl px-0 py-2 focus:border-[#1a4d3f] focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
             style={{ fontFamily: 'cursive' }}
           >
             <option value="" disabled>

@@ -46,8 +46,8 @@ export function BookPreview({ orderData }: BookPreviewProps) {
       : '';
   const imageStyleLabel =
     orderData.imageType === 'ANIME' ? 'Anime' : orderData.imageType === 'ORIGINAL' ? 'Original' : '';
-  const bookSizeLabel =
-    orderData.bookSize === '10x10' ? '10" x 10"' : orderData.bookSize === '8x8' ? '8" x 8"' : '';
+  // const bookSizeLabel =
+  //   orderData.bookSize === '10x10' ? '10" x 10"' : orderData.bookSize === '8x8' ? '8" x 8"' : '';
   const previewImage =
     orderData.recipientType && orderData.imageType
       ? getPreviewImage(orderData.recipientType, orderData.imageType)
@@ -60,7 +60,10 @@ export function BookPreview({ orderData }: BookPreviewProps) {
       : { width: '18rem', height: '22rem' };
 
   return (
-    <aside className="w-full rounded-3xl bg-white/70 p-6 shadow-lg shadow-[#1a4d3f]/10 backdrop-blur">
+    <aside
+      className="w-full rounded-1xl bg-white/50 p-2 shadow-lg shadow-[#1a4d3f]/5 backdrop-blur"
+      style={{ height: '33rem' }}
+    >
       <h2 className="text-lg font-semibold text-[#1a4d3f] mb-4" style={{ fontFamily: 'cursive' }}>
         Live Preview
       </h2>
@@ -97,43 +100,13 @@ export function BookPreview({ orderData }: BookPreviewProps) {
             )} */}
           </div>
         </div>
-        <div className="text-center text-gray-600 text-sm max-w-md px-2">
+        <div className="text-center text-gray-600 text-sm max-w-md px-1">
           <p style={{ fontFamily: 'cursive' }}>
             Disclaimer: The image above is a conceptual preview. Your storybook will be fully customised according to
             the details you share once the order is confirmed.
           </p>
         </div>
-        <div className="w-full rounded-2xl border border-[#d7e3db] bg-white p-4 text-sm text-[#1a4d3f] space-y-2">
-          <p className="flex justify-between" style={{ fontFamily: 'cursive' }}>
-            <span>Recipient:</span>
-            <span className="font-semibold text-[#0f2a20]">
-              {orderData.recipientName || '—'}
-              {recipientLabel ? ` (${recipientLabel})` : ''}
-            </span>
-          </p>
-          <p className="flex justify-between" style={{ fontFamily: 'cursive' }}>
-            <span>Image Style:</span>
-            <span className="font-semibold text-[#0f2a20]">{imageStyleLabel || '—'}</span>
-          </p>
-          <p className="flex justify-between" style={{ fontFamily: 'cursive' }}>
-            <span>Subtitle:</span>
-            <span className="font-semibold text-[#0f2a20]">{displaySubtitle || '—'}</span>
-          </p>
-          <p className="flex justify-between" style={{ fontFamily: 'cursive' }}>
-            <span>Book Size:</span>
-            <span className="font-semibold text-[#0f2a20]">
-              {orderData.bookSize ? (orderData.bookSize === '8x8' ? '8" x 8"' : '10" x 10"') : '—'}
-            </span>
-          </p>
-          <p className="flex justify-between" style={{ fontFamily: 'cursive' }}>
-            <span>Pages:</span>
-            <span className="font-semibold text-[#0f2a20]">{orderData.pages ?? '—'}</span>
-          </p>
-          <p className="flex justify-between" style={{ fontFamily: 'cursive' }}>
-            <span>Font:</span>
-            <span className="font-semibold text-[#0f2a20]">{orderData.font || '—'}</span>
-          </p>
-        </div>
+        
       </div>
     </aside>
   );
