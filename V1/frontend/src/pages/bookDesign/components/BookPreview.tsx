@@ -63,17 +63,17 @@ export function BookPreview({ orderData }: BookPreviewProps) {
   return (
     <aside
       className="w-full rounded-1xl bg-white/50 p-2 shadow-lg shadow-[#1a4d3f]/5 backdrop-blur"
-      style={{ height: '33rem' }}
+      style={{ height: '40rem' }}
     >
       <h2 className="text-lg font-semibold text-[#1a4d3f] mb-4" style={{ fontFamily: 'cursive' }}>
         Live Preview
       </h2>
       <div className="flex flex-col items-center gap-6">
         <div
-          className="relative overflow-hidden rounded-1xl shadow-2xl border border-black/5 transition-all duration-300"
+          className="relative overflow-hidden rounded-1xl shadow-2xl border border-black/5 transition-all duration-300 "
           style={{ backgroundColor: coverColor, width: `${previewWidthRem}rem` }}
         >
-          <div style={{ height: `${previewHeightRem}rem`, width: '60%', margin: 'auto' }}>
+          <div style={{ height: `${previewHeightRem}rem`, width: '65%', margin: '2px auto' }}>
             {previewImage ? (
               <img
                 src={previewImage}

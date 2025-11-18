@@ -11,7 +11,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
   const canProceed = Boolean(orderData.bookSize) && typeof orderData.pages === 'number';
 
   return (
-    <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
+    <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full" >
       <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive' }}>
         Step 2: Select Size &amp; Pages
       </h2>
@@ -23,13 +23,13 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"style={{ width: "20rem", }}>
           {[
             { size: '8x8' as const, label: '(8" x 8")', heightClass: 'h-16', },
-            { size: '10x10' as const, label: '(10" x 10")', heightClass: 'h-32',  },
+            { size: '10x10' as const, label: '(10" x 10")', heightClass: 'h-32', },
           ].map(({ size, label, heightClass }) => (
             <button
               key={size}
               type="button"
               onClick={() => updateOrderData({ bookSize: size })}
-              className={`border-2 rounded-xl p-4 sm:p-6 transition-all ${
+              className={`border-2 rounded-xl p-4 sm:p-6 transition-all  ${
                 orderData.bookSize === size ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
               }`}
             >
