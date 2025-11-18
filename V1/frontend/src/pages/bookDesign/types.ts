@@ -28,6 +28,13 @@ export interface OrderData {
   state: string;
   pincode: string;
   address: string;
+  shippingFullName: string;
+  shippingPhone: string;
+  shippingEmail: string;
+  shippingCity: string;
+  shippingState: string;
+  shippingPincode: string;
+  shippingAddress: string;
   shippingSameAsBilling: boolean;
   paymentMethod: PaymentMethod | '';
 }
@@ -52,6 +59,13 @@ export const createInitialOrderData = (): OrderData => ({
   state: '',
   pincode: '',
   address: '',
+  shippingFullName: '',
+  shippingPhone: '',
+  shippingEmail: '',
+  shippingCity: '',
+  shippingState: '',
+  shippingPincode: '',
+  shippingAddress: '',
   shippingSameAsBilling: false,
   paymentMethod: '',
 });
