@@ -236,7 +236,7 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
 
   return (
     <main className="min-h-screen bg-[#f5f1e8] py-2 px-4 sm:px-6">
-      <div className="mx-auto max-w-8xl space-y-3">
+      <div className="mx-auto max-w-8xl space-y-3" style={{marginLeft: "80px", marginRight: "80px"}}>
         {!autosaveEnabled && (
           <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-900">
             Login to your account to autosave progress and resume this book later.
@@ -265,7 +265,7 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
         </header>
 
         <div className="flex flex-col gap-8 lg:flex-row">
-          <div className="w-full lg:basis-[20%] xl:basis-[20%] flex-shrink-0">
+          <div className="w-full lg:basis-[20%] xl:basis-[20%] flex-shrink-0" style={{marginLeft: "50px", marginRight: "-75px"}}>
             <StepIndicator currentStep={currentStep} maxEnabledStep={furthestStep} onStepClick={handleStepClick} />
           </div>
 
