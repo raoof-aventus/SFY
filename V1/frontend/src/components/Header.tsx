@@ -12,15 +12,33 @@ type HeaderProps = {
       | 'faqs'
       | 'login'
       | 'dashboard'
+      | 'dashboard-profile'
+      | 'dashboard-orders'
+      | 'dashboard-saved'
       | 'privacy'
       | 'terms'
       | 'returns'
   ) => void;
   userSession?: StoredUserSession | null;
-  onLogout?: () => void;
 };
 
-const Header = ({ onNavigate, userSession, onLogout }: HeaderProps) => {
+const Header = ({ onNavigate, userSession }: HeaderProps) => {
+  const accountInitial = (() => {
+    const name = userSession?.name?.trim();
+    if (name) {
+      return name.charAt(0).toUpperCase();
+    }
+    const mobile = userSession?.mobile_no?.trim();
+    if (mobile) {
+      return mobile.slice(-2).toUpperCase();
+    }
+    return 'U';
+  })();
+
+  const handleNavigateProfile = () => {
+    onNavigate?.('dashboard-profile');
+  };
+
   return (
     <div className="bg-[#1a4d3a] text-white py-5 px-4 sm:px-6" style={{paddingLeft: '6.5rem', paddingRight: '6.5rem' }}>
       <div className="max-9xl mx-auto flex flex-col gap-3 text-center text-xs sm:text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-0">
@@ -71,10 +89,11 @@ const Header = ({ onNavigate, userSession, onLogout }: HeaderProps) => {
           {userSession ? (
             <button
               type="button"
-              onClick={() => onLogout?.()}
-              className="hover:text-gray-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454] rounded-md px-1"
+              onClick={handleNavigateProfile}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-sm font-semibold text-[#1a4d3a] shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454]"
+              aria-label="Open your profile dashboard"
             >
-              LOGOUT
+              {accountInitial}
             </button>
           ) : onNavigate ? (
             <button

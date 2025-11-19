@@ -226,15 +226,13 @@ function AppContent() {
           </button>
         </div>
       )}
-      <Header onNavigate={handleNavigate} userSession={session} onLogout={handleLogout} />
+      <Header onNavigate={handleNavigate} userSession={session} />
 
       {isChromeVisible && (
         <Navbar
           activePage={activePage}
           onNavigate={handleNavigate}
           onRequireLogin={handleRequireLogin}
-          userSession={session}
-          onLogout={handleLogout}
         />
       )}
 
@@ -244,8 +242,7 @@ function AppContent() {
           element={
         <main id="home" className="relative">
         <div
-  className="max-w-9xl grid grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-12"
-  style={{ marginLeft: "-1rem", marginRight: "-1rem" }}>
+  className="max-w-9xl grid grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-12"style={{paddingLeft: '0rem', paddingRight: '0rem' }}>
           <div className="bg-[#1a4d3a] text-white rounded-1xl p-10 sm:p-12 lg:p-16 flex flex-col justify-center min-h-[420px]">
             <h2
   className="font-script italic mb-4 sm:mb-6"
@@ -278,13 +275,13 @@ function AppContent() {
           </div>
 
           <div className="relative py-6 sm:py-10 lg:py-16">
-            <div className="mx-auto max-w-4xl rounded-[32px] shadow-2xl overflow-hidden">
+            <div className="mx-auto max-w-4xl rounded-[32px]  overflow-hidden">
               <Swiper
                 modules={[Autoplay, Pagination]}
                 slidesPerView={1}
                 spaceBetween={16}
                 loop
-                autoplay={{ delay: 3500, disableOnInteraction: false }}
+                autoplay={{ delay: 5000, disableOnInteraction: true }}
                 pagination={{ clickable: true }}
                 className="h-64 sm:h-80 lg:h-96"
               >
@@ -293,7 +290,7 @@ function AppContent() {
                     <img
                       src={image}
                       alt={`Stories for you book preview ${index + 1}`}
-                      className="w-full h-64 sm:h-80 lg:h-96 object-contain bg-white"
+                      className="w-full h-64 sm:h-80 lg:h-96 "
                     />
                   </SwiperSlide>
                 ))}
