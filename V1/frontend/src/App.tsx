@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowRight, Gift, HeartHandshake, Palette } from 'lucide-react';
+import { AlertCircle, ArrowRight, Calendar, Gift, HeartHandshake, Palette, User } from 'lucide-react';
 import Header from './components/Header';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -47,6 +47,8 @@ import designBookPreviewImage10 from './assets/design-your-book/10.png';
 import designBookPreviewImage11 from './assets/design-your-book/11.png';
 import designBookPreviewImage12 from './assets/design-your-book/12.png';
 import designBookPreviewImage13 from './assets/design-your-book/13.png';
+
+import { featuredBlogPosts } from './constants/blogPosts';
 
 
 type AppPage =
@@ -96,26 +98,7 @@ const homeFaqs = [
   },
 ];
 
-const blogHighlights = [
-  {
-    title: '5 Prompts To Capture Everyday Magic',
-    excerpt:
-      'Turn quick notes from your camera roll into heartfelt paragraphs that read like a love letter.',
-    date: 'Jan 8, 2025',
-  },
-  {
-    title: 'Designing A Book For Parents',
-    excerpt:
-      'Blend childhood milestones with present-day memories to create a keepsake your parents will treasure.',
-    date: 'Dec 21, 2024',
-  },
-  {
-    title: 'From Proposal To Wedding Album',
-    excerpt:
-      'See how couples weave engagement stories, vows, and guest wishes into one cohesive narrative.',
-    date: 'Nov 30, 2024',
-  },
-];
+const blogHighlights = featuredBlogPosts;
 
 const brandPromises = [
   {
@@ -724,19 +707,36 @@ function AppContent() {
             </div>
 
             <div className="grid gap-8 md:grid-cols-3">
-              {blogHighlights.map((post) => (
-                <article key={post.title} className="rounded-3xl bg-white p-6 shadow-lg border border-[#ece7dd] flex flex-col">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#5b7f74]">{post.date}</p>
-                  <h4 className="mt-3 text-2xl font-semibold text-[#1a4d3a]">{post.title}</h4>
-                  <p className="mt-4 text-[#6b7f7a] text-sm sm:text-base leading-relaxed flex-1">{post.excerpt}</p>
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate('blogs')}
-                    className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#1a4d3a] hover:text-[#0f291e]"
-                  >
-                    Read the story
-                    <ArrowRight size={18} />
-                  </button>
+              {blogHighlights.map(({ title, excerpt, date, image, author }) => (
+                <article
+                  key={title}
+                  className="rounded-3xl bg-white shadow-lg shadow-[#1a4d3a]/10 overflow-hidden flex flex-col border border-[#ece7dd] transition-transform hover:-translate-y-1"
+                >
+                  <img src={image} alt={title} className="h-48 w-full object-cover" />
+
+                  <div className="flex items-center gap-4 px-6 py-4 text-xs sm:text-sm text-[#6b7f7a]">
+                    <span className="inline-flex items-center gap-2">
+                      <User size={16} className="text-[#1a4d3a]" />
+                      By {author}
+                    </span>
+                    <span className="inline-flex items-center gap-2">
+                      <Calendar size={16} className="text-[#1a4d3a]" />
+                      {date}
+                    </span>
+                  </div>
+
+                  <div className="px-6 pb-6 flex flex-col gap-4 flex-1">
+                    <h4 className="text-xl font-semibold text-[#1a4d3a] leading-snug">{title}</h4>
+                    <p className="text-sm sm:text-base text-[#6b7f7a] flex-1">{excerpt}</p>
+                    <button
+                      type="button"
+                      onClick={() => handleNavigate('blogs')}
+                      className="inline-flex items-center justify-center gap-2 self-start rounded-full bg-[#12432f] px-5 py-2 text-sm font-semibold text-white shadow hover:bg-[#0f3525] transition-colors"
+                    >
+                      Read More
+                      <ArrowRight size={18} className="text-white" />
+                    </button>
+                  </div>
                 </article>
               ))}
             </div>
