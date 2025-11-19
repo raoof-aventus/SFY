@@ -299,22 +299,37 @@ function AppContent() {
           </div>
         </div>
 
-        <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6 mt-16">
-          <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-2 lg:gap-12">
+        <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6 mt-16" style={{paddingTop: '1rem', paddingBottom: '1.5rem'}}>
+          <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-2 lg:gap-12"style={{maxWidth:"100rem"}}>
             <div className="flex justify-center order-1 lg:order-none">
               <img
                 src={designBookPreviewImage03}
                 alt="Books and coffee with memories"
-                className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-contain rounded-4xl shadow-xl"
+                className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-contain rounded-4xl "
               />
             </div>
 
             <div className="text-center lg:text-left">
-              <h3 className="text-[#5b7f74] font-cursive text-base sm:text-lg mb-3 sm:mb-4" style={{ fontFamily: 'cursive' }}>
+              <h3 className="text-[#5b7f74] font-cursive text-base sm:text-lg mb-3 sm:mb-4" style={{
+    textTransform: "capitalize",
+    letterSpacing: "2px",
+    fontSize: "22px",
+    color: "#23231e",
+    position: "relative",
+    fontFamily: "Pacifico, cursive",
+  }}>
                 About Us
               </h3>
 
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1a4d3a] leading-tight mb-4 sm:mb-6">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#1a4d3a] leading-tight mb-4 sm:mb-6"style={{
+    fontWeight: 500,
+    textTransform: "capitalize",
+    fontSize: "36px",
+    color: "#133a27",
+    marginTop: "3px",
+    marginBottom: "0",
+    letterSpacing: "1.5px",
+  }}>
                 Where Memories Find A Home
               </h2>
 
@@ -365,7 +380,7 @@ function AppContent() {
           </div>
         </section>
 
-        <section className="bg-white py-16 px-4 sm:px-6 border-b border-gray-200">
+        <section className="bg-white py-16 px-4 sm:px-6 border-b border-gray-200"style={{paddingTop:"1.5rem",paddingBottom:"1.5rem"}}>
           <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-6">
             <div className="text-center px-4">
               <div className="flex justify-center mb-6">
@@ -402,11 +417,26 @@ function AppContent() {
         <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6">
           <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-2 lg:gap-16">
             <div className="text-center lg:text-left">
-              <h3 className="text-[#5b7f74] font-cursive text-base sm:text-lg mb-4 sm:mb-6" style={{ fontFamily: 'cursive' }}>
+              <h3 className="text-[#5b7f74] font-cursive text-base sm:text-lg mb-4 sm:mb-6" style={{
+    textTransform: "capitalize",
+    letterSpacing: "2px",
+    fontSize: "22px",
+    color: "#23231e",
+    position: "relative",
+    fontFamily: "Pacifico, cursive",
+  }}>
                 Albums
               </h3>
 
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1a4d3a] leading-tight mb-6 sm:mb-8">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#1a4d3a] leading-tight mb-6 sm:mb-8"style={{
+    fontWeight: 500,
+    textTransform: "capitalize",
+    fontSize: "36px",
+    color: "#133a27",
+    marginTop: "3px",
+    marginBottom: "0",
+    letterSpacing: "1.5px",
+  }}>
                 Preserve More Than Just Pictures
               </h2>
 
@@ -428,15 +458,15 @@ function AppContent() {
                <img
                  src={designBookPreviewImage04}
                  alt="Photo albums on desk"
-                className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-contain rounded-2xl shadow-xl bg-white"
+                className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-contain rounded-2xl"
                 />
               </div>
           </div>
         </section>
 
-        <section className="bg-white py-20 px-4 sm:px-6">
+        <section className="bg-white py-20 px-4 sm:px-6" style={{paddingTop:"1.5rem",paddingBottom:"1.5rem"}}>
           <div className="max-w-7xl mx-auto">
-            <div className="text-center mb-12 sm:mb-16">
+            <div className="text-center mb-12 sm:mb-4">
               <h3 className="text-[#5b7f74] font-cursive text-lg sm:text-xl mb-3 sm:mb-4" style={{ fontFamily: 'cursive' }}>
                 Steps
               </h3>
@@ -497,8 +527,8 @@ function AppContent() {
           </div>
         </section>
 
-        <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6">
-          <div className="text-center mb-10 sm:mb-16">
+        <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6" style={{paddingTop:"1.5rem", paddingBottom:"1.5rem"}}>
+          <div className="text-center mb-10 sm:mb-4">
             <h3 className="text-[#5b7f74] font-cursive text-xl sm:text-2xl" style={{ fontFamily: 'cursive' }}>
               Perfect For Every Relationship
             </h3>
@@ -539,7 +569,7 @@ function AppContent() {
                 <img
                   src={url}
                   alt={`Slider image ${index + 1}`}
-                  className="w-full h-64 object-contain rounded-2xl shadow-lg bg-white"
+                  className="w-full h-64 object-contain rounded-2xl "
                 />
               </SwiperSlide>
             ))}
