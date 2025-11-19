@@ -168,6 +168,8 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
     }
   }, [currentStep, goBack, goNext, orderData, updateOrderData]);
 
+  const isFinalStep = currentStep === 7;
+
   // const headerSubtitle = useMemo(() => {
   //   switch (currentStep) {
   //     // case 1:
@@ -264,16 +266,20 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
           </p> */}
         </header>
 
-        <div className="flex flex-col gap-8 lg:flex-row">
-          <div className="w-full lg:basis-[20%] xl:basis-[20%] flex-shrink-0" style={{marginLeft: "50px", marginRight: "-75px"}}>
-            <StepIndicator currentStep={currentStep} maxEnabledStep={furthestStep} onStepClick={handleStepClick} />
-          </div>
+        <div className={`flex flex-col gap-8${isFinalStep ? '' : ' lg:flex-row'}`}>
+          {!isFinalStep && (
+            <div className="w-full lg:basis-[20%] xl:basis-[20%] flex-shrink-0" style={{marginLeft: "50px", marginRight: "-75px"}}>
+              <StepIndicator currentStep={currentStep} maxEnabledStep={furthestStep} onStepClick={handleStepClick} />
+            </div>
+          )}
 
-          <div className="w-full lg:basis-[60%] flex justify-center">{stepContent}</div>
+          <div className={`w-full${isFinalStep ? '' : ' lg:basis-[60%] flex justify-center'}`}>{stepContent}</div>
 
-          <div className="w-full lg:basis-[20%] flex justify-center">
-            <BookPreview orderData={orderData} />
-          </div>
+          {!isFinalStep && (
+            <div className="w-full lg:basis-[20%] flex justify-center">
+              <BookPreview orderData={orderData} />
+            </div>
+          )}
         </div>
       </div>
     </main>

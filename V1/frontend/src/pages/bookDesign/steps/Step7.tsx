@@ -488,20 +488,16 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
   const photosToShow = orderData.photos.slice(0, 12);
 
   return (
-    <section className="bg-white rounded-3xl shadow-xl p-6 sm:p-8 max-w-6xl w-full">
-      <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive' }}>
-        Step 7: Customer Details
-      </h2>
-
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.45fr,1fr]">
+    <section className="w-full">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.5fr,1fr]">
         <div className="rounded-3xl border border-[#d7e3db] shadow-sm overflow-hidden bg-white">
           <div className="bg-[#0f3a2b] px-6 py-3 text-white font-semibold text-lg">Customer Details</div>
-          <div className="px-6 py-7 space-y-5">
-            <p className="text-xl font-semibold" style={{ fontFamily: 'cursive' }}>
-              Billing Address:
-            </p>
-
+          <div className="px-6 py-7 space-y-6">
             <div className="space-y-4">
+              <p className="text-xl font-semibold" style={{ fontFamily: 'cursive' }}>
+                Billing Address:
+              </p>
+
               {[
                 {
                   label: 'Full Name*',
@@ -585,68 +581,99 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
                   style={{ fontFamily: 'cursive' }}
                 />
               </div>
+            </div>
 
-              <div className="flex items-center gap-3 text-sm text-[#1a4d3f]" style={{ fontFamily: 'cursive' }}>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={orderData.shippingSameAsBilling}
-                    onChange={(event) => updateOrderData({ shippingSameAsBilling: event.target.checked })}
-                    className="w-4 h-4 accent-[#1a4d3f]"
-                  />
-                  Shipping address same as billing
-                </label>
+            <div className="flex items-center gap-3 text-sm text-[#1a4d3f]" style={{ fontFamily: 'cursive' }}>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={orderData.shippingSameAsBilling}
+                  onChange={(event) => updateOrderData({ shippingSameAsBilling: event.target.checked })}
+                  className="w-4 h-4 accent-[#1a4d3f]"
+                />
+                Shipping address same as billing
+              </label>
+            </div>
+
+            <div>
+              <p className="block text-sm mb-3 uppercase tracking-wider text-[#233e37]" style={{ fontFamily: 'cursive' }}>
+                Payment Method*
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4">
+                {[
+                  { value: 'COD' as const, label: 'Cash on Delivery (COD)' },
+                  { value: 'ONLINE' as const, label: 'Online Payment' },
+                ].map(({ value, label }) => (
+                  <label
+                    key={value}
+                    className={`flex items-center gap-2 flex-1 rounded-2xl border px-4 py-3 text-sm cursor-pointer transition ${
+                      orderData.paymentMethod === value ? 'border-[#1a4d3f] bg-[#eaf5ef]' : 'border-gray-300 hover:border-gray-400'
+                    }`}
+                    style={{ fontFamily: 'cursive' }}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value={value}
+                      checked={orderData.paymentMethod === value}
+                      onChange={() => updateOrderData({ paymentMethod: value })}
+                      className="h-4 w-4 accent-[#1a4d3f]"
+                    />
+                    {label}
+                  </label>
+                ))}
               </div>
+            </div>
 
-              <div>
-                <p className="block text-sm mb-3 uppercase tracking-wider text-[#233e37]" style={{ fontFamily: 'cursive' }}>
-                  Payment Method*
+            {!orderData.shippingSameAsBilling && (
+              <div className="rounded-2xl border border-[#d7e3db] bg-[#fcfdfc] p-4 space-y-4">
+                <p className="text-xl font-semibold" style={{ fontFamily: 'cursive', color: '#233e37' }}>
+                  Shipping Address:
                 </p>
-                <div className="flex flex-col sm:flex-row gap-4">
+
+                <div className="space-y-4">
                   {[
-                    { value: 'COD' as const, label: 'Cash on Delivery (COD)' },
-                    { value: 'ONLINE' as const, label: 'Online Payment' },
-                  ].map(({ value, label }) => (
-                    <label
-                      key={value}
-                      className={`flex items-center gap-2 flex-1 rounded-2xl border px-4 py-3 text-sm cursor-pointer transition ${
-                        orderData.paymentMethod === value
-                          ? 'border-[#1a4d3f] bg-[#eaf5ef]'
-                          : 'border-gray-300 hover:border-gray-400'
-                      }`}
-                      style={{ fontFamily: 'cursive' }}
-                    >
+                    {
+                      label: 'Full Name*',
+                      value: orderData.shippingFullName,
+                      onChange: (value: string) => updateOrderData({ shippingFullName: value }),
+                    },
+                    {
+                      label: 'Phone Number*',
+                      value: orderData.shippingPhone,
+                      onChange: (value: string) => updateOrderData({ shippingPhone: value }),
+                    },
+                    {
+                      label: 'Email*',
+                      value: orderData.shippingEmail,
+                      onChange: (value: string) => updateOrderData({ shippingEmail: value }),
+                    },
+                  ].map(({ label, value, onChange }) => (
+                    <div key={label}>
+                      <label className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]" style={{ fontFamily: 'cursive' }}>
+                        {label}
+                      </label>
                       <input
-                        type="radio"
-                        name="paymentMethod"
+                        type="text"
                         value={value}
-                        checked={orderData.paymentMethod === value}
-                        onChange={() => updateOrderData({ paymentMethod: value })}
-                        className="h-4 w-4 accent-[#1a4d3f]"
+                        onChange={(event) => onChange(event.target.value)}
+                        className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:border-[#1a4d3f] focus:outline-none shadow-sm"
+                        style={{ fontFamily: 'cursive' }}
                       />
-                      {label}
-                    </label>
+                    </div>
                   ))}
-                </div>
-              </div>
 
-              {!orderData.shippingSameAsBilling && (
-                <div className="rounded-2xl border border-[#d7e3db] bg-[#fcfdfc] p-4 space-y-4">
-                  <p className="text-xl font-semibold" style={{ fontFamily: 'cursive', color: '#233e37' }}>
-                    Shipping Address:
-                  </p>
-
-                  <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {[
                       {
-                        label: 'Full Name*',
-                        value: orderData.shippingFullName,
-                        onChange: (value: string) => updateOrderData({ shippingFullName: value }),
+                        label: 'City*',
+                        value: orderData.shippingCity,
+                        onChange: (value: string) => updateOrderData({ shippingCity: value }),
                       },
                       {
-                        label: 'Phone Number*',
-                        value: orderData.shippingPhone,
-                        onChange: (value: string) => updateOrderData({ shippingPhone: value }),
+                        label: 'State*',
+                        value: orderData.shippingState,
+                        onChange: (value: string) => updateOrderData({ shippingState: value }),
                       },
                     ].map(({ label, value, onChange }) => (
                       <div key={label}>
@@ -662,85 +689,81 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
                         />
                       </div>
                     ))}
+                  </div>
 
-                    <div>
-                      <label className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]" style={{ fontFamily: 'cursive' }}>
-                        Email*
-                      </label>
-                      <input
-                        type="email"
-                        value={orderData.shippingEmail}
-                        onChange={(event) => updateOrderData({ shippingEmail: event.target.value })}
-                        className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:border-[#1a4d3f] focus:outline-none shadow-sm"
-                        style={{ fontFamily: 'cursive' }}
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]" style={{ fontFamily: 'cursive' }}>
+                      Pincode*
+                    </label>
+                    <input
+                      type="text"
+                      value={orderData.shippingPincode}
+                      onChange={(event) => updateOrderData({ shippingPincode: event.target.value })}
+                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:border-[#1a4d3f] focus:outline-none shadow-sm"
+                      style={{ fontFamily: 'cursive' }}
+                    />
+                  </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {[
-                        {
-                          label: 'City*',
-                          value: orderData.shippingCity,
-                          onChange: (value: string) => updateOrderData({ shippingCity: value }),
-                        },
-                        {
-                          label: 'State*',
-                          value: orderData.shippingState,
-                          onChange: (value: string) => updateOrderData({ shippingState: value }),
-                        },
-                      ].map(({ label, value, onChange }) => (
-                        <div key={label}>
-                          <label className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]" style={{ fontFamily: 'cursive' }}>
-                            {label}
-                          </label>
-                          <input
-                            type="text"
-                            value={value}
-                            onChange={(event) => onChange(event.target.value)}
-                            className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:border-[#1a4d3f] focus:outline-none shadow-sm"
-                            style={{ fontFamily: 'cursive' }}
-                          />
-                        </div>
-                      ))}
-                    </div>
-
-                    <div>
-                      <label className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]" style={{ fontFamily: 'cursive' }}>
-                        Pincode*
-                      </label>
-                      <input
-                        type="text"
-                        value={orderData.shippingPincode}
-                        onChange={(event) => updateOrderData({ shippingPincode: event.target.value })}
-                        className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:border-[#1a4d3f] focus:outline-none shadow-sm"
-                        style={{ fontFamily: 'cursive' }}
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]" style={{ fontFamily: 'cursive' }}>
-                        Address*
-                      </label>
-                      <textarea
-                        value={orderData.shippingAddress}
-                        onChange={(event) => updateOrderData({ shippingAddress: event.target.value })}
-                        className="w-full border border-gray-300 rounded-2xl px-4 py-2 focus:border-[#1a4d3f] focus:outline-none shadow-sm min-h-[90px]"
-                        style={{ fontFamily: 'cursive' }}
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]" style={{ fontFamily: 'cursive' }}>
+                      Address*
+                    </label>
+                    <textarea
+                      value={orderData.shippingAddress}
+                      onChange={(event) => updateOrderData({ shippingAddress: event.target.value })}
+                      className="w-full border border-gray-300 rounded-2xl px-4 py-2 focus:border-[#1a4d3f] focus:outline-none shadow-sm min-h-[90px]"
+                      style={{ fontFamily: 'cursive' }}
+                    />
                   </div>
                 </div>
-              )}
-
-              <div className="rounded-2xl border border-[#d7e3db] bg-[#f5f1e8] p-4 text-sm text-[#1a4d3f] space-y-1" style={{ fontFamily: 'cursive' }}>
-                <p>
-                  Price for {selectedPages} pages:{' '}
-                  <span className="font-semibold">{formatCurrency(estimatedAmount)}</span>
-                </p>
-                <p>
-                  Upload between {imageRequirement.min} and {imageRequirement.max} images.
-                </p>
               </div>
+            )}
+
+            <div className="rounded-2xl border border-[#d7e3db] bg-[#f5f1e8] p-4 text-sm text-[#1a4d3f] space-y-1" style={{ fontFamily: 'cursive' }}>
+              <p>
+                Price for {selectedPages} pages: <span className="font-semibold">{formatCurrency(estimatedAmount)}</span>
+              </p>
+              <p>
+                Upload between {imageRequirement.min} and {imageRequirement.max} images.
+              </p>
+            </div>
+
+            {orderData.paymentMethod === 'ONLINE' && (
+              <p className="text-sm text-[#1a4d3a]" style={{ fontFamily: 'cursive' }}>
+                Total payable via Razorpay: {formatCurrency(estimatedAmount)}.
+              </p>
+            )}
+
+            {errorMessage && (
+              <p className="text-sm text-red-500" style={{ fontFamily: 'cursive' }}>
+                {errorMessage}
+              </p>
+            )}
+
+            {paymentError && (
+              <p className="text-sm text-red-500" style={{ fontFamily: 'cursive' }}>
+                {paymentError}
+              </p>
+            )}
+
+            <div className="flex flex-col sm:flex-row justify-between gap-4 pt-2">
+              <button
+                type="button"
+                onClick={onBack}
+                className="px-6 sm:px-8 py-3 border border-gray-300 text-[#1a4d3f] rounded-full hover:bg-gray-50 transition-colors"
+                style={{ fontFamily: 'cursive' }}
+              >
+                Back
+              </button>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={!canProceed || isSubmitting}
+                className="px-6 sm:px-8 py-3 bg-[#1a4d3f] text-white rounded-full hover:bg-[#2a5d4f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{ fontFamily: 'cursive' }}
+              >
+                {submitLabel}
+              </button>
             </div>
           </div>
         </div>
@@ -748,13 +771,15 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
         <div className="space-y-6">
           <div className="rounded-3xl border border-[#d7e3db] shadow-sm overflow-hidden bg-white">
             <div className="bg-[#0f3a2b] px-6 py-3 text-white font-semibold text-lg">Customer Details</div>
-            <div className="px-6 py-6 space-y-3 text-sm text-[#1b4036]" style={{ fontFamily: 'cursive' }}>
-              {summaryFields.map(({ label, value }) => (
-                <div key={label} className="flex justify-between">
-                  <span className="font-semibold">{label}:</span>
-                  <span className="text-[#394a45]">{value}</span>
-                </div>
-              ))}
+            <div className="px-6 py-6 space-y-4 text-sm text-[#1b4036]" style={{ fontFamily: 'cursive' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+                {summaryFields.map(({ label, value }) => (
+                  <div key={label} className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
+                    <span className="font-semibold">{label}:</span>
+                    <span className="text-[#394a45]">{value}</span>
+                  </div>
+                ))}
+              </div>
               <hr className="border-dashed border-[#d3e1d5]" />
               <div>
                 <p className="text-base font-semibold mb-2">Description:</p>
@@ -773,7 +798,7 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
                   Upload photos earlier in the flow to see them here once they are ready.
                 </p>
               ) : (
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                   {photosToShow.map((photo) => (
                     <div
                       key={photo.id}
@@ -792,46 +817,9 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
           </div>
         </div>
       </div>
-
-      {orderData.paymentMethod === 'ONLINE' && (
-        <p className="mt-6 text-sm text-[#1a4d3a]" style={{ fontFamily: 'cursive' }}>
-          Total payable via Razorpay: {formatCurrency(estimatedAmount)}.
-        </p>
-      )}
-
-      {errorMessage && (
-        <p className="mt-6 text-sm text-red-500" style={{ fontFamily: 'cursive' }}>
-          {errorMessage}
-        </p>
-      )}
-
-      {paymentError && (
-        <p className="mt-2 text-sm text-red-500" style={{ fontFamily: 'cursive' }}>
-          {paymentError}
-        </p>
-      )}
-
-      <div className="flex flex-col sm:flex-row justify-between gap-4 mt-8">
-        <button
-          type="button"
-          onClick={onBack}
-          className="px-6 sm:px-8 py-3 bg-gray-800 text-white rounded-full hover:bg-gray-900 transition-colors"
-          style={{ fontFamily: 'cursive' }}
-        >
-          Back
-        </button>
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={!canProceed || isSubmitting}
-          className="px-6 sm:px-8 py-3 bg-[#1a4d3f] text-white rounded-full hover:bg-[#2a5d4f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          style={{ fontFamily: 'cursive' }}
-        >
-          {submitLabel}
-        </button>
-      </div>
     </section>
   );
+
 }
 
 export default Step7;
