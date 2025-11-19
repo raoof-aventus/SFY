@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowRight } from 'lucide-react';
+import { AlertCircle, ArrowRight, Gift, HeartHandshake, Palette } from 'lucide-react';
 import Header from './components/Header';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -26,11 +26,11 @@ import SavedProjectPage from './pages/SavedProject';
 import UserDashboardPage from './pages/UserDashboard';
 import UserProfilePage from './pages/UserProfile';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Navigation, Pagination, Autoplay } from 'swiper/modules';
+import { Navigation,  Autoplay } from 'swiper/modules';
 
 import 'swiper/css';
 import 'swiper/css/navigation';
-import 'swiper/css/pagination';
+
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { clearUserSession, loadUserSession, StoredUserSession } from './utils/userSession';
 import { clearAdminSession, loadAdminSession, StoredAdminSession } from './utils/adminSession';
@@ -72,6 +72,71 @@ type AppPage =
   | 'occasion-wedding';
 
 const heroPreviewImages = [designBookPreviewImage01, designBookPreviewImage02];
+
+const homeFaqs = [
+  {
+    question: 'How long does it take to design my book?',
+    answer:
+      'Once we receive your photos and captions, most layouts are ready for review within 48 hours.',
+  },
+  {
+    question: 'Can I request revisions after seeing the draft?',
+    answer:
+      'Absolutely. You get complimentary revisions so the final layout feels true to your story.',
+  },
+  {
+    question: 'Do you help me choose the right theme?',
+    answer:
+      'Yes, our designers recommend fonts, colors, and pacing that match the occasion and relationship.',
+  },
+  {
+    question: 'What file formats do you accept?',
+    answer:
+      'High-resolution phone photos, PNGs, and JPEGs work best; just drag and drop them when you start.',
+  },
+];
+
+const blogHighlights = [
+  {
+    title: '5 Prompts To Capture Everyday Magic',
+    excerpt:
+      'Turn quick notes from your camera roll into heartfelt paragraphs that read like a love letter.',
+    date: 'Jan 8, 2025',
+  },
+  {
+    title: 'Designing A Book For Parents',
+    excerpt:
+      'Blend childhood milestones with present-day memories to create a keepsake your parents will treasure.',
+    date: 'Dec 21, 2024',
+  },
+  {
+    title: 'From Proposal To Wedding Album',
+    excerpt:
+      'See how couples weave engagement stories, vows, and guest wishes into one cohesive narrative.',
+    date: 'Nov 30, 2024',
+  },
+];
+
+const brandPromises = [
+  {
+    title: 'Create your way',
+    description:
+      'Bring your memories to life - make something special in minutes or personalize every detail, just the way you like.',
+    icon: Palette,
+  },
+  {
+    title: '100% happiness guaranteed',
+    description:
+      'Your joy matters most to us - we will make sure every book feels perfect until you are truly happy.',
+    icon: HeartHandshake,
+  },
+  {
+    title: 'Quality you can see',
+    description:
+      'From thoughtful design to premium printing in India, our care shows in every page you hold.',
+    icon: Gift,
+  },
+];
 
 const pageToPath: Record<AppPage, string> = {
   home: '/',
@@ -256,7 +321,7 @@ function AppContent() {
   Welcome To Stories For You!
 </h2>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-4 sm:mb-6" style={{fontFamily: 'Playfair Display, serif'}}>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-italic leading-tight mb-4 sm:mb-6" style={{fontFamily: 'Playfair Display, serif'}}>
               Your Moments, Your Masterpiece
             </h1>
 
@@ -277,20 +342,21 @@ function AppContent() {
           <div className="relative py-6 sm:py-10 lg:py-16">
             <div className="mx-auto max-w-4xl rounded-[32px]  overflow-hidden">
               <Swiper
-                modules={[Autoplay, Pagination]}
+                modules={[Autoplay, ]}
                 slidesPerView={1}
                 spaceBetween={16}
                 loop
                 autoplay={{ delay: 5000, disableOnInteraction: true }}
-                pagination={{ clickable: true }}
+                
                 className="h-64 sm:h-80 lg:h-96"
+                
               >
                 {heroPreviewImages.map((image, index) => (
                   <SwiperSlide key={image + index}>
                     <img
                       src={image}
                       alt={`Stories for you book preview ${index + 1}`}
-                      className="w-full h-64 sm:h-80 lg:h-96 "
+                      className="w-full h-64 sm:h-80 lg:h-96"
                     />
                   </SwiperSlide>
                 ))}
@@ -310,7 +376,7 @@ function AppContent() {
             </div>
 
             <div className="text-center lg:text-left">
-              <h3 className="text-[#5b7f74] font-cursive text-base sm:text-lg mb-3 sm:mb-4" style={{
+              <h3 className="text-[#5b7f74] font-italic text-base sm:text-lg mb-3 sm:mb-4" style={{
     textTransform: "capitalize",
     letterSpacing: "2px",
     fontSize: "22px",
@@ -329,6 +395,7 @@ function AppContent() {
     marginTop: "3px",
     marginBottom: "0",
     letterSpacing: "1.5px",
+    fontFamily: "Playfair Display, serif",
   }}>
                 Where Memories Find A Home
               </h2>
@@ -417,7 +484,7 @@ function AppContent() {
         <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6">
           <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-2 lg:gap-16">
             <div className="text-center lg:text-left">
-              <h3 className="text-[#5b7f74] font-cursive text-base sm:text-lg mb-4 sm:mb-6" style={{
+              <h3 className="text-[#5b7f74] font-italic text-base sm:text-lg mb-4 sm:mb-6" style={{
     textTransform: "capitalize",
     letterSpacing: "2px",
     fontSize: "22px",
@@ -470,7 +537,7 @@ function AppContent() {
               <h3 className="text-[#5b7f74] font-cursive text-lg sm:text-xl mb-3 sm:mb-4" style={{ fontFamily: 'cursive' }}>
                 Steps
               </h3>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1a4d3a] leading-tight">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#1a4d3a] leading-tight">
                 Your Memories, Our Craft
               </h2>
             </div>
@@ -529,18 +596,18 @@ function AppContent() {
 
         <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6" style={{paddingTop:"1.5rem", paddingBottom:"1.5rem"}}>
           <div className="text-center mb-10 sm:mb-4">
-            <h3 className="text-[#5b7f74] font-cursive text-xl sm:text-2xl" style={{ fontFamily: 'cursive' }}>
+            <h3 className="text-[#5b7f74] font-italic text-xl sm:text-2xl" style={{ fontFamily: "Pacifico, cursive" }}>
               Perfect For Every Relationship
             </h3>
           </div>
 
           <Swiper
-            modules={[Navigation, Pagination, Autoplay]}
+            modules={[Navigation, Autoplay]}
             spaceBetween={20}
             slidesPerView={1}
             loop
             navigation
-            pagination={{ clickable: true }}
+            
             autoplay={{ delay: 2500, disableOnInteraction: false }}
             breakpoints={{
               640: {
@@ -574,6 +641,133 @@ function AppContent() {
               </SwiperSlide>
             ))}
           </Swiper>
+        </section>
+
+        <section className="bg-white py-16 px-4 sm:px-6" style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem" }}>
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <p className="text-[#5b7f74] font-italic text-lg" style={{
+  textTransform: "capitalize",
+  letterSpacing: "2px",
+  fontSize: "22px",
+  color: "#23231e",
+  position: "relative",
+  fontFamily: "Pacifico, cursive",
+}}
+>
+                FAQs
+              </p>
+              <h3 className="text-3xl sm:text-4xl font-italic text-[#1a4d3a] mt-2"style={{
+    fontWeight: 500,
+    textTransform: "capitalize",
+    fontSize: "36px",
+    color: "#133a27",
+    marginTop: "3px",
+    marginBottom: "0",
+    letterSpacing: "1.5px",
+  }}
+>
+                Questions? We’ve Got You Covered
+              </h3>
+              
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              {homeFaqs.map((faq) => (
+                <div key={faq.question} className="rounded-2xl border border-[#e5e4dc] bg-[#fdfbf6] p-6 shadow-sm">
+                  <h4 className="text-xl font-semibold text-[#1a4d3a]">{faq.question}</h4>
+                  <p className="text-[#6b7f7a] mt-3 text-sm sm:text-base leading-relaxed">{faq.answer}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="text-center mt-10">
+              <button
+                type="button"
+                onClick={() => handleNavigate('faqs')}
+                className="inline-flex items-center gap-2 rounded-full border border-[#1a4d3a] px-6 py-3 text-sm font-semibold text-[#1a4d3a] transition hover:bg-[#1a4d3a] hover:text-white"
+              >
+                Browse More FAQs
+                <ArrowRight size={18} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6" style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem" }}>
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <p className="text-[#5b7f74] font-italic text-lg" style={{
+  textTransform: "capitalize",
+  letterSpacing: "2px",
+  fontSize: "22px",
+  color: "#23231e",
+  position: "relative",
+  fontFamily: "Pacifico, cursive",
+}}
+>
+                Blogs
+              </p>
+              <h3 className="text-3xl sm:text-4xl font-italic text-[#1a4d3a] mt-2"style={{
+  fontWeight: 500,
+  textTransform: "capitalize",
+  fontSize: "36px",
+  color: "#133a27",
+  marginTop: "3px",
+  marginBottom: "0",
+  letterSpacing: "1.5px",
+}}
+>
+                Latest News & Blogs
+              </h3>
+              
+            </div>
+
+            <div className="grid gap-8 md:grid-cols-3">
+              {blogHighlights.map((post) => (
+                <article key={post.title} className="rounded-3xl bg-white p-6 shadow-lg border border-[#ece7dd] flex flex-col">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#5b7f74]">{post.date}</p>
+                  <h4 className="mt-3 text-2xl font-semibold text-[#1a4d3a]">{post.title}</h4>
+                  <p className="mt-4 text-[#6b7f7a] text-sm sm:text-base leading-relaxed flex-1">{post.excerpt}</p>
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate('blogs')}
+                    className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#1a4d3a] hover:text-[#0f291e]"
+                  >
+                    Read the story
+                    <ArrowRight size={18} />
+                  </button>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+        
+        <section className="bg-white py-16 px-4 sm:px-6" style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem" }}>
+          <div className="max-w-6xl mx-auto text-center">
+            <h3 className="text-3xl sm:text-4xl font-italic text-[#1a4d3a]"style={{
+  fontWeight: 500,
+  textTransform: "capitalize",
+  fontSize: "36px",
+  color: "#133a27",
+  marginTop: "3px",
+  marginBottom: "0",
+  letterSpacing: "1.5px",
+}}>
+              Because Your Story Deserves The Best
+            </h3>
+            <div className="mt-12 grid gap-8 rounded-[32px] border border-[#e4e0d4] bg-[#fdfbf6] p-6 sm:p-10 md:grid-cols-3 md:divide-x md:divide-[#e4e0d4]">
+              {brandPromises.map(({ title, description, icon: Icon }) => (
+                <div key={title} className="flex flex-col items-center px-4 text-center">
+                  <span className="mb-5 inline-flex h-20 w-20 items-center justify-center rounded-full border border-[#1a4d3a]/30 bg-white text-[#1a4d3a] shadow-sm">
+                    <Icon size={42} strokeWidth={1.4} />
+                  </span>
+                  <h4 className="text-xl font-semibold text-[#1a4d3a]">{title}</h4>
+                  <p className="mt-3 text-sm sm:text-base text-[#6b7f7a] leading-relaxed">{description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
         </main>
           }

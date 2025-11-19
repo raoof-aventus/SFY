@@ -34,7 +34,11 @@ const linkClass =
 const Footer = ({ onNavigate }: FooterProps) => {
   return (
     <footer className="bg-[#0f3b2c] text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12"style={{
+  paddingTop: "1.5rem",
+  paddingBottom: "1.5rem",
+}}
+>
         <div>
           <h2 className="text-3xl font-serif leading-tight">
             <span className="block">Stories For You</span>
