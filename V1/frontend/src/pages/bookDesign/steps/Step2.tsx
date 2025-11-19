@@ -23,7 +23,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"style={{ width: "20rem", }}>
           {[
             { size: '8x8' as const, label: '(8" x 8")', heightClass: 'h-16', },
-            { size: '10x10' as const, label: '(10" x 10")', heightClass: 'h-32', },
+            { size: '10x10' as const, label: '(10" x 10")', heightClass: 'h-32', height: '5rem', },
           ].map(({ size, label, heightClass }) => (
             <button
               key={size}

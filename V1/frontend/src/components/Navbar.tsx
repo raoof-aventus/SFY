@@ -114,7 +114,7 @@ const Navbar = ({ activePage, onNavigate, onRequireLogin, userSession, onLogout 
         isScrolled ? 'md:fixed md:top-0 md:left-0 md:right-0 md:bg-[#f5f1e8]/95 md:backdrop-blur-md md:shadow-lg' : 'relative bg-[#f5f1e8]'
       }`}
     >
-      <div className="py-4 px-4 sm:px-6 max-w-7xl mx-auto flex items-center justify-between gap-8">
+      <div className="py-4 px-4 sm:px-6 max-w-9xl mx-auto flex items-center justify-between gap-8">
         {/* Logo */}
         <div className="flex items-center gap-2">
           <button
@@ -123,7 +123,7 @@ const Navbar = ({ activePage, onNavigate, onRequireLogin, userSession, onLogout 
             className="text-left"
             aria-label="Stories For You Home"
           >
-            <img src={logo} alt="Stories For You" className="h-12 w-auto" />
+            <img src={logo} alt="Stories For You" className="h-16 w-auto" />
           </button>
         </div>
 
@@ -144,16 +144,14 @@ const Navbar = ({ activePage, onNavigate, onRequireLogin, userSession, onLogout 
         </button>
 
         {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-2 lg:gap-2">
+        <div className="hidden md:flex items-center gap-5 lg:gap-2, fontsize: '16px'">
           <button type="button" onClick={() => onNavigate('home')} className={`${linkBase} ${activePage === 'home' ? 'text-[#0f2a20]' : ''}`}>
             HOME
           </button>
           <button type="button" onClick={() => onNavigate('about')} className={`${linkBase} ${activePage === 'about' ? 'text-[#0f2a20]' : ''}`}>
-            ABOUT
+            ABOUT US
           </button>
-          <button type="button" onClick={() => onNavigate('blogs')} className={`${linkBase} ${activePage === 'blogs' ? 'text-[#0f2a20]' : ''}`}>
-            BLOGS
-          </button>
+          
 
           {/* Occasions Dropdown */}
           <div
@@ -226,14 +224,14 @@ const Navbar = ({ activePage, onNavigate, onRequireLogin, userSession, onLogout 
           </div>
 
           <button type="button" onClick={() => onNavigate('contact')} className={`${linkBase} ${activePage === 'contact' ? 'text-[#0f2a20]' : ''}`}>
-            CONTACT
+            CONTACT US
           </button>
 
           {/* CTAs */}
           <button
             type="button"
             onClick={() => onNavigate('design-book')}
-            className={`bg-[#2d3b35] text-white px-3 py-2 rounded-full font-semibold transition-colors flex items-center gap-1 ${
+            className={`bg-[#2d3b35] text-white px-4 py-3 rounded-full font-semibold transition-colors flex items-center gap-1 ${
               activePage === 'design-book' ? 'ring-2 ring-offset-2 ring-[#1a4d3a]' : 'hover:bg-[#1a4d3a]'
             }`}
           >
@@ -242,7 +240,7 @@ const Navbar = ({ activePage, onNavigate, onRequireLogin, userSession, onLogout 
           </button>
 
           <button
-            className="bg-[#1a4d3a] text-white px-3 py-2 rounded-full font-semibold hover:bg-[#2d6b4e] transition-colors flex items-center gap-1"
+            className="bg-[#2d3b35] text-white px-5 py-3 rounded-full font-semibold hover:bg-[#2d6b4e] transition-colors flex items-center gap-1"
             onClick={() => onNavigate('design')}
             type="button"
           >

@@ -73,6 +73,7 @@ const getCroppedImage = async (imageSrc: string, pixelCrop: Area): Promise<Blob>
 
 export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const livePreviewUrlRef = useRef<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const uploadsEnabled = isCloudinaryConfigured();
   const photoUploadFolder = import.meta.env.VITE_CLOUDINARY_BOOK_FOLDER || 'book-projects';
@@ -80,6 +81,7 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
+  const [livePreviewUrl, setLivePreviewUrl] = useState<string | null>(null);
 
   const selectedPages = orderData.pages ?? 20;
   const imageRequirement = IMAGE_REQUIREMENTS[selectedPages] ?? {
@@ -135,6 +137,51 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
       setPhotoBeingCroppedId(null);
     }
   }, [croppingPhoto, photoBeingCroppedId]);
+
+  const clearLivePreview = useCallback(() => {
+    if (livePreviewUrlRef.current) {
+      releaseObjectUrl(livePreviewUrlRef.current);
+      livePreviewUrlRef.current = null;
+    }
+    setLivePreviewUrl(null);
+  }, []);
+
+  useEffect(() => {
+    if (!croppingPhoto || !croppedAreaPixels) {
+      clearLivePreview();
+      return;
+    }
+
+    let isCancelled = false;
+
+    getCroppedImage(croppingPhoto.url, croppedAreaPixels)
+      .then((blob) => {
+        if (isCancelled) {
+          return;
+        }
+        const previewUrl = URL.createObjectURL(blob);
+        if (livePreviewUrlRef.current) {
+          releaseObjectUrl(livePreviewUrlRef.current);
+        }
+        livePreviewUrlRef.current = previewUrl;
+        setLivePreviewUrl(previewUrl);
+      })
+      .catch((previewError) => {
+        if (!isCancelled) {
+          console.error('Failed to render crop preview', previewError);
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [croppingPhoto, croppedAreaPixels, clearLivePreview]);
+
+  useEffect(() => {
+    return () => {
+      clearLivePreview();
+    };
+  }, [clearLivePreview]);
 
   const startCropping = useCallback((photoId: string) => {
     setPhotoBeingCroppedId(photoId);
@@ -340,43 +387,68 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
                 Cancel
               </button>
             </header>
-            <div className="relative h-80 w-full overflow-hidden rounded-xl bg-black">
-              <Cropper
-                image={croppingPhoto.url}
-                crop={crop}
-                zoom={zoom}
-                onCropChange={setCrop}
-                onCropComplete={handleCropComplete}
-                onZoomChange={setZoom}
-                showGrid={false}
-              />
-            </div>
-            <div className="mt-4 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => handleZoomChange(zoom - ZOOM_STEP)}
-                className="rounded-full border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:border-gray-500 transition"
-                aria-label="Zoom out"
-              >
-                -
-              </button>
-              <input
-                type="range"
-                min={MIN_ZOOM}
-                max={MAX_ZOOM}
-                step={ZOOM_STEP}
-                value={zoom}
-                onChange={(event) => handleZoomChange(Number(event.target.value))}
-                className="flex-1 accent-[#1a4d3f]"
-              />
-              <button
-                type="button"
-                onClick={() => handleZoomChange(zoom + ZOOM_STEP)}
-                className="rounded-full border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:border-gray-500 transition"
-                aria-label="Zoom in"
-              >
-                +
-              </button>
+            <div className="grid gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+              <div>
+                <div className="relative h-80 w-full overflow-hidden rounded-xl bg-black">
+                  <Cropper
+                    image={croppingPhoto.url}
+                    crop={crop}
+                    zoom={zoom}
+                    onCropChange={setCrop}
+                    onCropComplete={handleCropComplete}
+                    onZoomChange={setZoom}
+                    showGrid={false}
+                  />
+                </div>
+                <div className="mt-4 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleZoomChange(zoom - ZOOM_STEP)}
+                    className="rounded-full border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:border-gray-500 transition"
+                    aria-label="Zoom out"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="range"
+                    min={MIN_ZOOM}
+                    max={MAX_ZOOM}
+                    step={ZOOM_STEP}
+                    value={zoom}
+                    onChange={(event) => handleZoomChange(Number(event.target.value))}
+                    className="flex-1 accent-[#1a4d3f]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleZoomChange(zoom + ZOOM_STEP)}
+                    className="rounded-full border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:border-gray-500 transition"
+                    aria-label="Zoom in"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-col rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-semibold text-gray-700" style={{ fontFamily: 'cursive' }}>
+                    Live Preview
+                  </p>
+                  {croppedAreaPixels && (
+                    <span className="text-xs text-gray-500">
+                      {Math.round(croppedAreaPixels.width)} x {Math.round(croppedAreaPixels.height)} px
+                    </span>
+                  )}
+                </div>
+                <div className="mt-4 flex min-h-[12rem] items-center justify-center overflow-hidden rounded-xl bg-white shadow-inner">
+                  {livePreviewUrl ? (
+                    <img src={livePreviewUrl} alt="Cropped preview" className="max-h-60 max-w-full object-contain" />
+                  ) : (
+                    <p className="px-6 text-center text-xs text-gray-500">
+                      Adjust the crop to preview exactly what will appear in your book.
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
             <div className="mt-6 flex justify-end gap-3">
               <button

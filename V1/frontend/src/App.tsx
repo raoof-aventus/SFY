@@ -243,13 +243,23 @@ function AppContent() {
           path="/"
           element={
         <main id="home" className="relative">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-12">
+        <div
+  className="max-w-9xl grid grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-12"
+  style={{ marginLeft: "-1rem", marginRight: "-1rem" }}>
           <div className="bg-[#1a4d3a] text-white rounded-1xl p-10 sm:p-12 lg:p-16 flex flex-col justify-center min-h-[420px]">
-            <h2 className="text-lg sm:text-xl font-script mb-4 sm:mb-6 italic" style={{ fontFamily: 'cursive' }}>
-              Welcome To Stories For You!
-            </h2>
+            <h2
+  className="font-script italic mb-4 sm:mb-6"
+  style={{
+    fontFamily: "Pacifico, cursive",
+    fontSize: "1.57rem",
+    fontWeight: 600,
+    color: "#f4efdc",
+  }}
+>
+  Welcome To Stories For You!
+</h2>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-4 sm:mb-6">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-4 sm:mb-6" style={{fontFamily: 'Playfair Display, serif'}}>
               Your Moments, Your Masterpiece
             </h1>
 

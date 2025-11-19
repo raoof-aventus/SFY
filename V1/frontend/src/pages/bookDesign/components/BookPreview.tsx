@@ -78,7 +78,7 @@ export function BookPreview({ orderData }: BookPreviewProps) {
               <img
                 src={previewImage}
                 alt={`${recipientLabel} ${imageStyleLabel} preview`}
-                className="h-full w-full object-cover"
+                className="h-[116%] w-full object-cover"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-[11px] text-white/80">
