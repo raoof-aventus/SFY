@@ -47,6 +47,8 @@ import designBookPreviewImage10 from './assets/design-your-book/10.png';
 import designBookPreviewImage11 from './assets/design-your-book/11.png';
 import designBookPreviewImage12 from './assets/design-your-book/12.png';
 import designBookPreviewImage13 from './assets/design-your-book/13.png';
+import designBookPreviewImage14 from './assets/design-your-book/14.jpg';
+import designBookPreviewImage15 from './assets/design-your-book/15.jpg';
 import Icon1 from "./assets/1.png";
 import Icon2 from "./assets/2.png";
 import Icon3 from "./assets/3.png";
@@ -77,6 +79,17 @@ type AppPage =
   | 'occasion-wedding';
 
 const heroPreviewImages = [designBookPreviewImage01, designBookPreviewImage02];
+const relationshipSlides = [
+  { src: designBookPreviewImage08, label: 'For Mentor' },
+  { src: designBookPreviewImage09, label: 'For Father' },
+  { src: designBookPreviewImage10, label: 'For Friends' },
+  { src: designBookPreviewImage11, label: 'For GrandParents' },
+  { src: designBookPreviewImage12, label: 'For Her' },
+  { src: designBookPreviewImage13, label: 'For Him' },
+  {src: designBookPreviewImage14, label:  'For Mother'},
+  {src: designBookPreviewImage15, label:  'For Children'},
+ 
+];
 
 const homeFaqs = [
   {
@@ -356,19 +369,18 @@ function AppContent() {
           </div>
         </div>
 
-        <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6 mt-16" style={{paddingTop: '1rem', paddingBottom: '1.5rem'}}>
-          <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-2 lg:gap-12"style={{maxWidth:"100rem", marginLeft:"1rem", marginRight:"11rem"}}>
-            <div className="flex justify-center order-1 lg:order-none">
-              <div className="golden-frame">
+        <section className="bg-white py-12 px-4 sm:px-8 lg:px-16 xl:px-24 mt-16" style={{paddingTop: '5rem', paddingBottom: '1.5rem', marginTop: '0rem'}}>
+          <div className="max-w-[1200px] mx-auto grid grid-cols-1 items-center gap-12 lg:grid-cols-[30%_70%] "style={{maxWidth:"100rem", marginLeft:"1rem", marginRight:"11rem"}}>
+            <div className="flex justify-center order-1 lg:order-none style">
+  <div className="golden-frame">
     <img
       src={designBookPreviewImage03}
       alt="Books and coffee with memories"
       className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-contain rounded-4xl"
+      style={{borderRadius:'10px'}}
     />
-  
+  </div>
 </div>
-            </div>
-
             <div className="text-center lg:text-left">
               <h3 className="text-[#5b7f74] font-italic text-base sm:text-lg mb-3 sm:mb-4" style={{
     textTransform: "capitalize",
@@ -435,7 +447,11 @@ function AppContent() {
                 </div>
               </div>
 
-              <button className="bg-[#2d3b35] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold hover:bg-[#1a4d3a] transition-colors inline-flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => handleNavigate('about')}
+                className="bg-[#2d3b35] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold hover:bg-[#1a4d3a] transition-colors inline-flex items-center gap-3"
+              >
                 Discover More
                 <ArrowRight size={20} />
               </button>
@@ -443,7 +459,7 @@ function AppContent() {
           </div>
         </section>
 
-        <section className="bg-white py-16 px-4 sm:px-6 border-b border-gray-200"style={{paddingTop:"1.5rem",paddingBottom:"1.5rem"}}>
+        <section className="bg-[#fafafa] py-16 px-4 sm:px-6 border-b border-gray-200"style={{paddingTop:"1.5rem",paddingBottom:"1.5rem"}}>
           <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-6">
             <div className="text-center px-4">
               <div className="flex justify-center mb-6">
@@ -481,7 +497,7 @@ function AppContent() {
         
         
         <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6">
-          <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-2 lg:gap-16">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-[60%_40%] lg:gap-16">
             <div className="text-center lg:text-left">
               <h3 className="text-[#5b7f74] font-italic text-base sm:text-lg mb-4 sm:mb-6" style={{
     textTransform: "capitalize",
@@ -508,7 +524,7 @@ function AppContent() {
                 Preserve More Than Just Pictures
               </h2>
 
-              <p className="text-[#6b7f7a] text-base sm:text-lg leading-relaxed mb-6 sm:mb-8"style={{ paddingTop: "1rem", }}>
+              <p className="text-[#6b7f7a] text-base sm:text-lg leading-relaxed mb-6 sm:mb-8 "style={{ paddingTop: "1rem", }}>
                 Our handcrafted albums bring your photos and memories to life in a way that feels personal and lasting. Whether it's your wedding day, a milestone birthday, a family holiday, or the little in-between moments that mean the most, we design albums that are as beautiful as the memories they hold.
               </p>
 
@@ -522,15 +538,15 @@ function AppContent() {
               </button>
             </div>
 
-             <div className="flex justify-center">
-              <div className="golden-frame">
-               <img
-                 src={designBookPreviewImage04}
-                 alt="Photo albums on desk"
-                className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-contain rounded-2xl"
-                />
-              </div>
-              </div>
+             <div className="flex justify-center order-1 lg:order-none">
+  <div className="golden-frame">
+    <img
+      src={designBookPreviewImage04}
+      alt="Books and coffee with memories"
+      className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-contain rounded-4xl"
+    />
+  </div>
+</div>
           </div>
         </section>
 
@@ -601,7 +617,7 @@ function AppContent() {
 
         <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6" style={{paddingTop:"1.5rem", paddingBottom:"1.5rem"}}>
           <div className="text-center mb-10 sm:mb-4">
-            <h3 className="text-[#5b7f74] font-italic text-xl sm:text-2xl" style={{ fontFamily: "Pacifico, cursive" }}>
+            <h3 className="text-[#2c2b27] font-italic text-xl sm:text-2xl" style={{ fontFamily: "Pacifico, cursive" }}>
               Perfect For Every Relationship
             </h3>
           </div>
@@ -629,20 +645,18 @@ function AppContent() {
               },
             }}
           >
-            {[
-              designBookPreviewImage08,
-              designBookPreviewImage09,
-              designBookPreviewImage10,
-              designBookPreviewImage11,
-              designBookPreviewImage12,
-              designBookPreviewImage13,
-            ].map((url, index) => (
-              <SwiperSlide key={index}>
-                <img
-                  src={url}
-                  alt={`Slider image ${index + 1}`}
-                  className="w-full h-64 object-contain rounded-2xl "
-                />
+            {relationshipSlides.map(({ src, label }, index) => (
+              <SwiperSlide key={`${label}-${index}`}>
+                <div className="relative group">
+                  <img
+                    src={src}
+                    alt={label}
+                    className="w-full h-64 object-contain rounded-2xl transition-transform duration-200 group-hover:scale-105"
+                  />
+                  <p className="pointer-events-none absolute left-1/2 bottom-4 -translate-x-1/2 rounded-full bg-white/70 px-3 py-1 text-[11px] uppercase tracking-[0.3em] text-[#1a4d3a] opacity-0 transition duration-200 group-hover:opacity-100">
+                    {label}
+                  </p>
+                </div>
               </SwiperSlide>
             ))}
           </Swiper>
@@ -807,7 +821,7 @@ function AppContent() {
         
         <section
   className="bg-white py-16 px-4 sm:px-6 border-b border-gray-200"
-  style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem" }}
+  style={{ paddingTop: "1.5rem", paddingBottom: "3.5rem" }}
 >
   <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-6">
 

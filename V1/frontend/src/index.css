@@ -1,22 +1,30 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
 .golden-frame {
   position: relative;
   display: inline-block;
+  z-index: 10; /* keeps the image above everything */
+}
+
+.golden-frame img {
+  position: relative;
+  z-index: 20; /* ensure image stays above border */
 }
 
 .golden-frame::before {
   content: "";
   position: absolute;
-  top: 20px;
-  left: -20px;
-  right: -20px;
-  bottom: 20px;
-  border: 3px solid #d4a74f; /* Golden color */
-  border-radius: 12px;
-  z-index: 1;
+  top: 30px;      /* move frame downward */
+  left: -30px;    /* move frame leftward */
+  right: -30px;   /* frame width */
+  bottom: 30px;   /* move frame upward */
+  border: 3px solid #d4a74f; /* golden color */
+  border-radius: 16px;
+  z-index: 5; /* behind the image */
 }
+
 .shadow-title {
   top: 50%;
   left: 50%;
