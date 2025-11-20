@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowRight, Calendar, ChevronDown, Gift, HeartHandshake, Palette, User } from 'lucide-react';
+import { AlertCircle, ArrowRight, Calendar, ChevronDown, User } from 'lucide-react';
 import Header from './components/Header';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -115,27 +115,6 @@ const homeFaqs = [
 ];
 
 const blogHighlights = featuredBlogPosts;
-
-const brandPromises = [
-  {
-    title: 'Create your way',
-    description:
-      'Bring your memories to life - make something special in minutes or personalize every detail, just the way you like.',
-    icon: Palette,
-  },
-  {
-    title: '100% happiness guaranteed',
-    description:
-      'Your joy matters most to us - we will make sure every book feels perfect until you are truly happy.',
-    icon: HeartHandshake,
-  },
-  {
-    title: 'Quality you can see',
-    description:
-      'From thoughtful design to premium printing in India, our care shows in every page you hold.',
-    icon: Gift,
-  },
-];
 
 const pageToPath: Record<AppPage, string> = {
   home: '/',
@@ -354,6 +333,7 @@ function AppContent() {
                 
                 className="h-64 sm:h-80 lg:h-96"
                 
+                
               >
                 {heroPreviewImages.map((image, index) => (
                   <SwiperSlide key={image + index}>
@@ -377,7 +357,7 @@ function AppContent() {
       src={designBookPreviewImage03}
       alt="Books and coffee with memories"
       className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-contain rounded-4xl"
-      style={{borderRadius:'10px'}}
+      style={{borderRadius:'10px', width:'100%', maxWidth:'400px', height:'auto'}}
     />
   </div>
 </div>
@@ -459,7 +439,7 @@ function AppContent() {
           </div>
         </section>
 
-        <section className="bg-[#fafafa] py-16 px-4 sm:px-6 border-b border-gray-200"style={{paddingTop:"1.5rem",paddingBottom:"1.5rem"}}>
+        <section className="bg-[#fafafa] py-16 px-4 sm:px-6 border-b border-gray-200"style={{paddingTop:"2.5rem",paddingBottom:"2.5rem"}}>
           <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-6">
             <div className="text-center px-4">
               <div className="flex justify-center mb-6">
@@ -544,13 +524,14 @@ function AppContent() {
       src={designBookPreviewImage04}
       alt="Books and coffee with memories"
       className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-contain rounded-4xl"
+      style={{borderRadius:'10px', width:'100%', maxWidth:'400px', height:'auto'}}
     />
   </div>
 </div>
           </div>
         </section>
 
-        <section className="bg-white py-20 px-4 sm:px-6" style={{paddingTop:"1.5rem",paddingBottom:"1.5rem"}}>
+        <section className="bg-white py-20 px-4 sm:px-6" style={{paddingTop:"2.5rem",paddingBottom:"2.5rem"}}>
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-12 sm:mb-4">
               <h3 className="text-[#5b7f74] font-cursive text-lg sm:text-xl mb-3 sm:mb-4" style={{ fontFamily: 'cursive' }}>
@@ -615,7 +596,7 @@ function AppContent() {
           </div>
         </section>
 
-        <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6" style={{paddingTop:"1.5rem", paddingBottom:"1.5rem"}}>
+        <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6" style={{paddingTop:"2.5rem", paddingBottom:"2.5rem"}}>
           <div className="text-center mb-10 sm:mb-4">
             <h3 className="text-[#2c2b27] font-italic text-xl sm:text-2xl" style={{ fontFamily: "Pacifico, cursive" }}>
               Perfect For Every Relationship
@@ -637,11 +618,11 @@ function AppContent() {
               },
               1024: {
                 slidesPerView: 3,
-                spaceBetween: 32,
+                spaceBetween: 20,
               },
               1280: {
                 slidesPerView: 4,
-                spaceBetween: 36,
+                spaceBetween: 30,
               },
             }}
           >
@@ -651,7 +632,8 @@ function AppContent() {
                   <img
                     src={src}
                     alt={label}
-                    className="w-full h-64 object-contain rounded-2xl transition-transform duration-200 group-hover:scale-105"
+                    className="w-full object-cover rounded-2xl transition-transform duration-200 group-hover:scale-100"
+                    style={{width:"100%"}}
                   />
                   <p className="pointer-events-none absolute left-1/2 bottom-4 -translate-x-1/2 rounded-full bg-white/70 px-3 py-1 text-[11px] uppercase tracking-[0.3em] text-[#1a4d3a] opacity-0 transition duration-200 group-hover:opacity-100">
                     {label}
@@ -662,7 +644,7 @@ function AppContent() {
           </Swiper>
         </section>
 
-        <section className="bg-white py-16 px-4 sm:px-6" style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem"  }}>
+        <section className="bg-white py-16 px-4 sm:px-6" style={{ paddingTop: "2.5rem", paddingBottom: "2.5rem"  }}>
           <div className="max-w-6xl mx-auto"style={{maxWidth:"80rem"}}>
             <div className="text-center mb-12">
               <p className="text-[#5b7f74] font-italic text-lg" style={{
@@ -770,7 +752,7 @@ function AppContent() {
               <h3 className="text-3xl sm:text-4xl font-italic text-[#1a4d3a] mt-2"style={{
   fontWeight: 500,
   textTransform: "capitalize",
-  fontSize: "36px",
+  fontSize: "32px",
   color: "#133a27",
   marginTop: "3px",
   marginBottom: "0",
@@ -821,7 +803,7 @@ function AppContent() {
         
         <section
   className="bg-white py-16 px-4 sm:px-6 border-b border-gray-200"
-  style={{ paddingTop: "1.5rem", paddingBottom: "3.5rem" }}
+  style={{ paddingTop: "2.5rem", paddingBottom: "3.5rem" }}
 >
   <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-6">
 
