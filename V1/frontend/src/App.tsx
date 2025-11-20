@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowRight, Calendar, Gift, HeartHandshake, Palette, User } from 'lucide-react';
+import { AlertCircle, ArrowRight, Calendar, ChevronDown, Gift, HeartHandshake, Palette, User } from 'lucide-react';
 import Header from './components/Header';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -47,7 +47,10 @@ import designBookPreviewImage10 from './assets/design-your-book/10.png';
 import designBookPreviewImage11 from './assets/design-your-book/11.png';
 import designBookPreviewImage12 from './assets/design-your-book/12.png';
 import designBookPreviewImage13 from './assets/design-your-book/13.png';
-
+import Icon1 from "./assets/1.png";
+import Icon2 from "./assets/2.png";
+import Icon3 from "./assets/3.png";
+ 
 import { featuredBlogPosts } from './constants/blogPosts';
 
 
@@ -179,6 +182,11 @@ function AppContent() {
   const [session, setSession] = useState<StoredUserSession | null>(() => loadUserSession());
   const [adminSession, setAdminSession] = useState<StoredAdminSession | null>(() => loadAdminSession());
   const [inlineNotice, setInlineNotice] = useState<string | null>(null);
+  const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(0);
+
+  const handleToggleFaq = (index: number) => {
+    setActiveFaqIndex((prev) => (prev === index ? null : index));
+  };
 
   const handleNavigate = useCallback((page: AppPage) => {
     if (page === 'login' && session) {
@@ -349,13 +357,16 @@ function AppContent() {
         </div>
 
         <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6 mt-16" style={{paddingTop: '1rem', paddingBottom: '1.5rem'}}>
-          <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-2 lg:gap-12"style={{maxWidth:"100rem"}}>
+          <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-2 lg:gap-12"style={{maxWidth:"100rem", marginLeft:"1rem", marginRight:"11rem"}}>
             <div className="flex justify-center order-1 lg:order-none">
-              <img
-                src={designBookPreviewImage03}
-                alt="Books and coffee with memories"
-                className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-contain rounded-4xl "
-              />
+              <div className="golden-frame">
+    <img
+      src={designBookPreviewImage03}
+      alt="Books and coffee with memories"
+      className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-contain rounded-4xl"
+    />
+  
+</div>
             </div>
 
             <div className="text-center lg:text-left">
@@ -369,7 +380,9 @@ function AppContent() {
   }}>
                 About Us
               </h3>
-
+<div className="relative">
+  <span className="shadow-title">about</span>
+</div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#1a4d3a] leading-tight mb-4 sm:mb-6"style={{
     fontWeight: 500,
     textTransform: "capitalize",
@@ -383,7 +396,7 @@ function AppContent() {
                 Where Memories Find A Home
               </h2>
 
-              <p className="text-[#6b7f7a] text-base sm:text-lg leading-relaxed mb-6 sm:mb-8">
+              <p className="text-[#6b7f7a] text-base sm:text-lg leading-relaxed mb-6 sm:mb-8" style={{ paddingTop: "1rem", }}>
                 Photographs and stories aren't just keepsakes, they're living moments, revealing who we are and what we hold dear. From a parent's proud smile to a child's infectious laugh, every layout is designed to turn fleeting moments into timeless keepsakes you can touch, share, and cherish.
               </p>
 
@@ -444,9 +457,12 @@ function AppContent() {
 
             <div className="text-center px-4 sm:border-l sm:border-r sm:border-gray-300">
               <div className="flex justify-center mb-6">
-                <svg className="w-12 h-12 text-[#1a4d3a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C6.5 6.253 2 10.998 2 17s4.5 10.747 10 10.747c5.5 0 10-4.998 10-10.747 0-6.002-4.5-10.747-10-10.747z" />
-                </svg>
+               <i
+  className="fa fa-book text-[#1a4d3a]"
+  aria-hidden="true"
+  style={{ fontSize: "48px" }}
+></i>
+
               </div>
               <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">Book Sizes</h3>
               <p className="text-[#6b7f7a] text-sm">Multiple standard options and custom sizes 8x8 & 10x10 inches</p>
@@ -454,16 +470,16 @@ function AppContent() {
 
             <div className="text-center px-4">
               <div className="flex justify-center mb-6">
-                <svg className="w-12 h-12 text-[#1a4d3a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C6.5 6.253 2 10.998 2 17s4.5 10.747 10 10.747c5.5 0 10-4.998 10-10.747 0-6.002-4.5-10.747-10-10.747z" />
-                </svg>
+                <i className="fa-solid fa-file-lines text-[#1a4d3a] text-5xl"></i>
+
               </div>
               <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">No. of Pages</h3>
               <p className="text-[#6b7f7a] text-sm">20 to 30 pages suitable to your needs.</p>
             </div>
           </div>
         </section>
-
+        
+        
         <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6">
           <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-2 lg:gap-16">
             <div className="text-center lg:text-left">
@@ -477,7 +493,9 @@ function AppContent() {
   }}>
                 Albums
               </h3>
-
+<div className="relative">
+  <span className="shadow-title">album</span>
+</div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#1a4d3a] leading-tight mb-6 sm:mb-8"style={{
     fontWeight: 500,
     textTransform: "capitalize",
@@ -490,7 +508,7 @@ function AppContent() {
                 Preserve More Than Just Pictures
               </h2>
 
-              <p className="text-[#6b7f7a] text-base sm:text-lg leading-relaxed mb-6 sm:mb-8">
+              <p className="text-[#6b7f7a] text-base sm:text-lg leading-relaxed mb-6 sm:mb-8"style={{ paddingTop: "1rem", }}>
                 Our handcrafted albums bring your photos and memories to life in a way that feels personal and lasting. Whether it's your wedding day, a milestone birthday, a family holiday, or the little in-between moments that mean the most, we design albums that are as beautiful as the memories they hold.
               </p>
 
@@ -505,11 +523,13 @@ function AppContent() {
             </div>
 
              <div className="flex justify-center">
+              <div className="golden-frame">
                <img
                  src={designBookPreviewImage04}
                  alt="Photo albums on desk"
                 className="w-full max-w-xs sm:max-w-md h-64 sm:h-96 object-contain rounded-2xl"
                 />
+              </div>
               </div>
           </div>
         </section>
@@ -520,11 +540,13 @@ function AppContent() {
               <h3 className="text-[#5b7f74] font-cursive text-lg sm:text-xl mb-3 sm:mb-4" style={{ fontFamily: 'cursive' }}>
                 Steps
               </h3>
+              <div className="relative">
+  <span className="shadow-title">step</span>
+</div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#1a4d3a] leading-tight">
                 Your Memories, Our Craft
               </h2>
             </div>
-
             <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
               <div className="text-center px-4">
                 <div className="flex justify-center mb-6">
@@ -626,8 +648,8 @@ function AppContent() {
           </Swiper>
         </section>
 
-        <section className="bg-white py-16 px-4 sm:px-6" style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem" }}>
-          <div className="max-w-6xl mx-auto">
+        <section className="bg-white py-16 px-4 sm:px-6" style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem"  }}>
+          <div className="max-w-6xl mx-auto"style={{maxWidth:"80rem"}}>
             <div className="text-center mb-12">
               <p className="text-[#5b7f74] font-italic text-lg" style={{
   textTransform: "capitalize",
@@ -640,6 +662,9 @@ function AppContent() {
 >
                 FAQs
               </p>
+              <div className="relative">
+  <span className="shadow-title">Faq</span>
+</div>
               <h3 className="text-3xl sm:text-4xl font-italic text-[#1a4d3a] mt-2"style={{
     fontWeight: 500,
     textTransform: "capitalize",
@@ -655,13 +680,47 @@ function AppContent() {
               
             </div>
 
-            <div className="grid gap-6 md:grid-cols-2">
-              {homeFaqs.map((faq) => (
-                <div key={faq.question} className="rounded-2xl border border-[#e5e4dc] bg-[#fdfbf6] p-6 shadow-sm">
-                  <h4 className="text-xl font-semibold text-[#1a4d3a]">{faq.question}</h4>
-                  <p className="text-[#6b7f7a] mt-3 text-sm sm:text-base leading-relaxed">{faq.answer}</p>
-                </div>
-              ))}
+            <div className="space-y-4">
+              {homeFaqs.map((faq, index) => {
+                const isActive = index === activeFaqIndex;
+                const answerId = `home-faq-panel-${index}`;
+                const triggerId = `home-faq-trigger-${index}`;
+
+                return (
+                  <div
+                    key={faq.question}
+                    className={`rounded-[36px] border border-[#efe9dd] bg-[#fdfbf6] shadow-[0_10px_30px_rgba(17,51,35,0.08)] transition-shadow duration-300 ${isActive ? 'shadow-[0_14px_38px_rgba(17,51,35,0.15)]' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      id={triggerId}
+                      aria-expanded={isActive}
+                      aria-controls={answerId}
+                      onClick={() => handleToggleFaq(index)}
+                      className="flex w-full items-center gap-4 rounded-[36px] px-6 py-5 text-left sm:px-10"
+                    >
+                      <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#f0e7cf] text-lg font-semibold text-[#1a4d3a]">
+                        ?
+                      </span>
+                      <span className="flex-1 text-left text-lg font-semibold text-[#1a4d3a]">
+                        {faq.question}
+                      </span>
+                      <ChevronDown
+                        className={`h-5 w-5 flex-shrink-0 text-[#1a4d3a] transition-transform duration-300 ${isActive ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                    <div
+                      id={answerId}
+                      role="region"
+                      aria-labelledby={triggerId}
+                      aria-hidden={!isActive}
+                      className={`px-6 pb-6 text-sm leading-relaxed text-[#6b7f7a] sm:px-10 ${isActive ? 'block' : 'hidden'}`}
+                    >
+                      {faq.answer}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
             <div className="text-center mt-10">
@@ -691,6 +750,9 @@ function AppContent() {
 >
                 Blogs
               </p>
+              <div className="relative">
+  <span className="shadow-title">Blog</span>
+</div>
               <h3 className="text-3xl sm:text-4xl font-italic text-[#1a4d3a] mt-2"style={{
   fontWeight: 500,
   textTransform: "capitalize",
@@ -743,32 +805,51 @@ function AppContent() {
           </div>
         </section>
         
-        <section className="bg-white py-16 px-4 sm:px-6" style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem" }}>
-          <div className="max-w-6xl mx-auto text-center">
-            <h3 className="text-3xl sm:text-4xl font-italic text-[#1a4d3a]"style={{
-  fontWeight: 500,
-  textTransform: "capitalize",
-  fontSize: "36px",
-  color: "#133a27",
-  marginTop: "3px",
-  marginBottom: "0",
-  letterSpacing: "1.5px",
-}}>
-              Because Your Story Deserves The Best
-            </h3>
-            <div className="mt-12 grid gap-8 rounded-[32px] border border-[#e4e0d4] bg-[#fdfbf6] p-6 sm:p-10 md:grid-cols-3 md:divide-x md:divide-[#e4e0d4]">
-              {brandPromises.map(({ title, description, icon: Icon }) => (
-                <div key={title} className="flex flex-col items-center px-4 text-center">
-                  <span className="mb-5 inline-flex h-20 w-20 items-center justify-center rounded-full border border-[#1a4d3a]/30 bg-white text-[#1a4d3a] shadow-sm">
-                    <Icon size={42} strokeWidth={1.4} />
-                  </span>
-                  <h4 className="text-xl font-semibold text-[#1a4d3a]">{title}</h4>
-                  <p className="mt-3 text-sm sm:text-base text-[#6b7f7a] leading-relaxed">{description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <section
+  className="bg-white py-16 px-4 sm:px-6 border-b border-gray-200"
+  style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem" }}
+>
+  <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-6">
+
+    {/* Block 1 */}
+    <div className="text-center px-4">
+      <div className="flex justify-center mb-6">
+        <img src={Icon1} alt="Create Icon" className="w-16 h-16 object-contain" />
+      </div>
+      <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">Create your way</h3>
+      <p className="text-[#6b7f7a] text-sm">
+        Bring your memories to life—make something special in minutes or personalize
+        every detail, just the way you like.
+      </p>
+    </div>
+
+    {/* Block 2 */}
+    <div className="text-center px-4 sm:border-l sm:border-r sm:border-gray-300">
+      <div className="flex justify-center mb-6">
+        <img src={Icon2} alt="Happiness Icon" className="w-16 h-16 object-contain" />
+      </div>
+      <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">100% happiness guaranteed</h3>
+      <p className="text-[#6b7f7a] text-sm">
+        Your joy matters most to us—we’ll make sure every book feels perfect until
+        you’re truly happy.
+      </p>
+    </div>
+
+    {/* Block 3 */}
+    <div className="text-center px-4">
+      <div className="flex justify-center mb-6">
+        <img src={Icon3} alt="Quality Icon" className="w-16 h-16 object-contain" />
+      </div>
+      <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">Quality you can see</h3>
+      <p className="text-[#6b7f7a] text-sm">
+        From thoughtful design to premium printing in India, our care shows in every
+        page you hold.
+      </p>
+    </div>
+
+  </div>
+</section>
+
         </main>
           }
         />

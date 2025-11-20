@@ -1,3 +1,7 @@
+import blogsPreviewImage01 from '../assets/blog/blogsPreviewImage01.png';
+import blogsPreviewImage02 from '../assets/blog/blogsPreviewImage02.png';
+import blogsPreviewImage03 from '../assets/blog/blogsPreviewImage03.png';
+
 export type BlogPost = {
   title: string;
   image: string;
@@ -9,7 +13,7 @@ export type BlogPost = {
 export const blogPosts: BlogPost[] = [
   {
     title: 'A Birthday Gift That Lasts Forever: Personalized Albums & Storybooks',
-    image: "../assets/blog/blogsPreviewImage01.png",
+    image: blogsPreviewImage01,
     date: 'September 8, 2025',
     excerpt:
       'Celebrate milestones with keepsakes that capture smiles, stories, and the magic of every birthday moment.',
@@ -17,7 +21,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     title: 'Why A Personalized Storybook Is The Most Meaningful Anniversary Gift',
-    image: '../assets/blog/blogsPreviewImage02.png',
+    image: blogsPreviewImage02,
     date: 'September 8, 2025',
     excerpt:
       'Transform treasured memories into a heartfelt narrative that celebrates the journey you share as a couple.',
@@ -25,7 +29,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     title: 'From Digital To Timeless - Why Printed Albums Are Still Special',
-    image: '../assets/blog/blogsPreviewImage03.png',
+    image: blogsPreviewImage03,
     date: 'September 4, 2025',
     excerpt:
       'Hold on to memories with beautifully crafted albums that bring stories to life beyond the screen.',
