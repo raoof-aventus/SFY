@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import logo from '../assets/logo.png';
+import { fetchOccasions } from '../api/occasions';
 
 type DashboardEntry = 'dashboard' | 'dashboard-orders' | 'dashboard-profile' | 'dashboard-saved';
 
@@ -19,24 +20,32 @@ type NavbarPage =
   | 'privacy'
   | 'terms'
   | 'returns'
-  | 'occasion-birthday'
-  | 'occasion-anniversary'
-  | 'occasion-wedding';
+  | 'occasion';
+
+type StaticNavbarPage = Exclude<NavbarPage, 'occasion'>;
 
 type NavbarProps = {
   activePage: NavbarPage;
-  onNavigate: (page: NavbarPage) => void;
+  onNavigate: (page: StaticNavbarPage) => void;
+  onNavigatePath: (path: string) => void;
   onRequireLogin?: (destination: 'design-book') => void;
 };
 
 const linkBase =
   'text-[#1a4d3a] font-semibold hover:text-[#2d6b4e] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] rounded-md px-1';
 
-const Navbar = ({ activePage, onNavigate, onRequireLogin }: NavbarProps) => {
+const defaultOccasionLinks = [
+  { title: 'Birthday', slug: 'birthday' },
+  { title: 'Anniversary', slug: 'anniversary' },
+  { title: 'Wedding', slug: 'wedding' },
+];
+
+const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: NavbarProps) => {
   const [openMenu, setOpenMenu] = useState<'occasions' | 'recipients' | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const isOccasionActive = ['occasion-birthday', 'occasion-anniversary', 'occasion-wedding'].includes(activePage);
+  const [occasionLinks, setOccasionLinks] = useState(defaultOccasionLinks);
+  const isOccasionActive = activePage === 'occasion';
 
   // ✅ Detect scroll (desktop)
   useEffect(() => {
@@ -45,6 +54,34 @@ const Navbar = ({ activePage, onNavigate, onRequireLogin }: NavbarProps) => {
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    let isActive = true;
+    fetchOccasions()
+      .then((records) => {
+        if (!isActive || !records?.length) {
+          return;
+        }
+        const unique = Array.from(
+          new Map(
+            records
+              .filter((record) => record.slug && record.title)
+              .map((record) => [record.slug, { title: record.title, slug: record.slug }])
+          ).values()
+        );
+        if (unique.length) {
+          setOccasionLinks(unique);
+        }
+      })
+      .catch(() => {
+        if (isActive) {
+          setOccasionLinks(defaultOccasionLinks);
+        }
+      });
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   return (
@@ -109,21 +146,18 @@ const Navbar = ({ activePage, onNavigate, onRequireLogin }: NavbarProps) => {
             </button>
             {openMenu === 'occasions' && (
               <div className="absolute left-0 mt-0 w-36 rounded-xl bg-white shadow-xl border border-[#d7e3db] py-3 z-50">
-                {[
-                  { label: 'Birthday', page: 'occasion-birthday' as const },
-                  { label: 'Anniversary', page: 'occasion-anniversary' as const },
-                  { label: 'Wedding', page: 'occasion-wedding' as const },
-                ].map(({ label, page }) => (
+                {occasionLinks.map(({ title, slug }) => (
                   <button
-                    key={page}
+                    key={slug}
                     type="button"
                     onClick={() => {
-                      onNavigate(page);
+                      onNavigatePath(`/occasions/${slug}`);
                       setOpenMenu(null);
+                      setMobileOpen(false);
                     }}
                     className="block w-full px-4 py-2 text-left text-sm text-[#1a4d3a] hover:bg-[#f5f1e8]"
                   >
-                    {label}
+                    {title}
                   </button>
                 ))}
               </div>
@@ -246,6 +280,24 @@ const Navbar = ({ activePage, onNavigate, onRequireLogin }: NavbarProps) => {
           >
             Contact
           </button>
+
+          <div className="border-t border-[#d7e3db] pt-3">
+            <p className="px-4 text-xs font-semibold uppercase tracking-wide text-[#6b7f7a]">Occasions</p>
+            {occasionLinks.map(({ title, slug }) => (
+              <button
+                key={slug}
+                type="button"
+                onClick={() => {
+                  onNavigatePath(`/occasions/${slug}`);
+                  setMobileOpen(false);
+                  setOpenMenu(null);
+                }}
+                className="block w-full px-4 py-2 text-left text-[#1a4d3a] hover:text-[#0f2a20]"
+              >
+                {title}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </nav>

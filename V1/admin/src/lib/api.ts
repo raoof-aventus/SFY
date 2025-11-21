@@ -195,6 +195,35 @@ export const cmsApi = {
   getBlogPosts() {
     return request('/cms/blog-posts');
   },
+  createBlogPost(post: any) {
+    return request('/cms/blog-posts', { method: 'POST', body: post });
+  },
+  updateBlogPost(postId: number | string, post: any) {
+    return request(`/cms/blog-posts/${postId}`, { method: 'PUT', body: post });
+  },
+  async deleteBlogPost(postId: number | string) {
+    await request(`/cms/blog-posts/${postId}`, { method: 'DELETE' });
+    return true;
+  },
+  getOccasions() {
+    return request('/cms/occasions');
+  },
+  getOccasionBySlug(slug: string) {
+    return request(`/cms/occasions/${slug}`);
+  },
+  createOccasion(payload: any) {
+    return request('/cms/occasions', { method: 'POST', body: payload });
+  },
+  updateOccasion(occasionId: number | string, payload: any) {
+    return request(`/cms/occasions/${occasionId}`, { method: 'PUT', body: payload });
+  },
+  async deleteOccasion(occasionId: number | string) {
+    await request(`/cms/occasions/${occasionId}`, { method: 'DELETE' });
+    return true;
+  },
+  uploadOccasionAsset(payload: { fileName: string; data: string }) {
+    return request('/cms/occasions/uploads', { method: 'POST', body: payload });
+  },
 };
 
 export const adminApi = {

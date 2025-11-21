@@ -13,9 +13,7 @@ import AdminDashboardPage from './pages/AdminDashboard';
 import PrivacyPolicyPage from './pages/PrivacyPolicy';
 import ReturnPolicyPage from './pages/ReturnPolicy';
 import TermsConditionsPage from './pages/TermsConditions';
-import AnniversaryOccasionPage from './pages/occasions/Anniversary';
-import BirthdayOccasionPage from './pages/occasions/Birthday';
-import WeddingOccasionPage from './pages/occasions/Wedding';
+import DynamicOccasionPage from './pages/occasions/DynamicOccasionPage';
 import AnniversaryQuestionnairePage from './pages/occasions/AnniversaryQuestionnairePage';
 import BirthdayQuestionnairePage from './pages/occasions/BirthdayQuestionnairePage';
 import WeddingQuestionnairePage from './pages/occasions/WeddingQuestionnairePage';
@@ -56,7 +54,7 @@ import Icon3 from "./assets/3.png";
 import { featuredBlogPosts } from './constants/blogPosts';
 
 
-type AppPage =
+type StaticAppPage =
   | 'home'
   | 'about'
   | 'contact'
@@ -73,10 +71,9 @@ type AppPage =
   | 'dashboard-saved'
   | 'privacy'
   | 'terms'
-  | 'returns'
-  | 'occasion-birthday'
-  | 'occasion-anniversary'
-  | 'occasion-wedding';
+  | 'returns';
+
+type AppPage = StaticAppPage | 'occasion';
 
 const heroPreviewImages = [designBookPreviewImage01, designBookPreviewImage02];
 const relationshipSlides = [
@@ -116,7 +113,7 @@ const homeFaqs = [
 
 const blogHighlights = featuredBlogPosts;
 
-const pageToPath: Record<AppPage, string> = {
+const pageToPath: Record<StaticAppPage, string> = {
   home: '/',
   about: '/about',
   contact: '/contact',
@@ -134,9 +131,6 @@ const pageToPath: Record<AppPage, string> = {
   privacy: '/privacy',
   terms: '/terms',
   returns: '/returns',
-  'occasion-birthday': '/occasions/birthday',
-  'occasion-anniversary': '/occasions/anniversary',
-  'occasion-wedding': '/occasions/wedding',
 };
 
 const normalizePathname = (pathname: string) => {
@@ -151,7 +145,10 @@ const normalizePathname = (pathname: string) => {
 
 const getPageFromPath = (pathname: string): AppPage => {
   const normalized = normalizePathname(pathname);
-  const match = (Object.entries(pageToPath) as Array<[AppPage, string]>).find(([, path]) => path === normalized);
+  if (normalized.startsWith('/occasions')) {
+    return 'occasion';
+  }
+  const match = (Object.entries(pageToPath) as Array<[StaticAppPage, string]>).find(([, path]) => path === normalized);
   return match ? match[0] : 'home';
 };
 
@@ -180,7 +177,7 @@ function AppContent() {
     setActiveFaqIndex((prev) => (prev === index ? null : index));
   };
 
-  const handleNavigate = useCallback((page: AppPage) => {
+  const handleNavigate = useCallback((page: StaticAppPage) => {
     if (page === 'login' && session) {
       setInlineNotice('You are already Logged in');
       return;
@@ -191,6 +188,11 @@ function AppContent() {
       setPostLoginDestination(null);
     }
   }, [navigate, session]);
+
+  const handleNavigatePath = useCallback((path: string) => {
+    navigate(path);
+    setPostLoginDestination(null);
+  }, [navigate]);
 
   const handleRequireLogin = useCallback((destination: 'design-book') => {
     setPostLoginDestination(destination);
@@ -280,6 +282,7 @@ function AppContent() {
         <Navbar
           activePage={activePage}
           onNavigate={handleNavigate}
+          onNavigatePath={handleNavigatePath}
           onRequireLogin={handleRequireLogin}
         />
       )}
@@ -877,8 +880,8 @@ function AppContent() {
           element={<DesignBookPage onNavigateHome={() => handleNavigate('home')} />}
         />
         <Route
-          path="/occasions/birthday"
-          element={<BirthdayOccasionPage />}
+          path="/occasions/:slug"
+          element={<DynamicOccasionPage />}
         />
         <Route
           path="/occasions/birthday/questionnaire"
@@ -887,20 +890,10 @@ function AppContent() {
           }
         />
         <Route
-          path="/occasions/anniversary"
-          element={
-            <AnniversaryOccasionPage />
-          }
-        />
-        <Route
           path="/occasions/anniversary/questionnaire"
           element={
             <AnniversaryQuestionnairePage onDesignBook={() => handleNavigate('design-book')} />
           }
-        />
-        <Route
-          path="/occasions/wedding"
-          element={<WeddingOccasionPage />}
         />
         <Route
           path="/occasions/wedding/questionnaire"
