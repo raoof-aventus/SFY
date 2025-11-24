@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
-import Cropper, { type Point } from 'react-easy-crop';
+import Cropper, { type Area } from 'react-easy-crop';
 import 'react-easy-crop/react-easy-crop.css';
 import {
   ArrowLeftRight,
@@ -52,6 +52,8 @@ type MainCanvasProps = {
   frontCoverPreview: FrontCoverPreview;
 };
 
+type CropPosition = Pick<Area, 'x' | 'y'>;
+
 const clampZoom = (value: number) => Math.min(2, Math.max(0.5, Number(value.toFixed(2))));
 const PAGE_PREVIEW_SIZE = SQUARE_IMAGE_SIZE;
 
@@ -102,7 +104,7 @@ export default function MainCanvas({
   const [draggedSlot, setDraggedSlot] = useState<string | null>(null);
   const [swapSource, setSwapSource] = useState<{ pageId: string; slotId: string } | null>(null);
   const [activeCropSlotId, setActiveCropSlotId] = useState<string | null>(null);
-  const [cropperPosition, setCropperPosition] = useState<Point>({ x: 0, y: 0 });
+  const [cropperPosition, setCropperPosition] = useState<CropPosition>({ x: 0, y: 0 });
   const [cropperAspect, setCropperAspect] = useState(1);
   const totalPages = pages.length;
   const { primaryIndex, secondaryIndex } = getDisplaySpreadIndices(currentPageIndex, totalPages);
@@ -273,7 +275,7 @@ export default function MainCanvas({
       });
     };
 
-    const handleCropChange = (position: Point) => {
+    const handleCropChange = (position: CropPosition) => {
       if (!isCropOpen) {
         return;
       }

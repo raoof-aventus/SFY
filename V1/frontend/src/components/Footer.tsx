@@ -9,6 +9,7 @@ import {
   Twitter,
   Youtube,
 } from 'lucide-react';
+import logo from '../assets/logo-light.png';
 
 type FooterProps = {
   onNavigate?: (
@@ -36,14 +37,12 @@ const Footer = ({ onNavigate }: FooterProps) => {
     <footer className="bg-[#0f3b2c] text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12"style={{
   paddingTop: "1.5rem",
-  paddingBottom: "1.5rem",
+  paddingBottom: "1.5rem"
+,
 }}
 >
         <div>
-          <h2 className="text-3xl font-serif leading-tight">
-            <span className="block">Stories For You</span>
-            <span className="block"></span>
-          </h2>
+          <img src={logo} alt="Stories For You logo" className="h-16 w-auto" />
           <p className="mt-6 text-sm leading-relaxed text-[#d9e7d9]">
             At Stories for You, we believe that photographs and words aren&apos;t just keepsakes - they are living memories that tell the tale of who you are, where you&apos;ve been, and what you hold dear.
           </p>
