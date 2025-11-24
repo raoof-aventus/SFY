@@ -24,7 +24,7 @@ export default function AdminPanel({ adminName, onLogout }: AdminPanelProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 text-gray-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       <Sidebar activeTab={activeTab} onTabChange={handleTabChange} />
       <Header adminName={adminName} onLogout={onLogout} />
       <main className="ml-64 pt-16">

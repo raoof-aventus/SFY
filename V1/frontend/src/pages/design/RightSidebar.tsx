@@ -1,5 +1,5 @@
 import { CSSProperties } from 'react';
-import { LayoutGrid, Palette, Type, ZoomIn, ZoomOut } from 'lucide-react';
+import { LayoutGrid, Palette, Smile, Type, ZoomIn, ZoomOut } from 'lucide-react';
 import { AlbumPage, LayoutTemplateId, layoutTemplates } from './layouts';
 import { coverColors } from './constants';
 
@@ -18,6 +18,8 @@ type RightSidebarProps = {
     message: string;
   } | null;
 };
+
+const EMOJI_PALETTE = ['😊', '❤️', '🎉', '✨', '📷', '🌟', '🥳', '💖', '😍', '🤍'];
 
 export default function RightSidebar({
   page,
@@ -63,19 +65,39 @@ export default function RightSidebar({
       className={`bg-white flex flex-col h-full min-h-0 overflow-y-auto ${className ?? 'w-80 border-l border-gray-200'}`}
       style={{ borderLeftWidth: 2,borderRightWidth:19, ...style }}
     >
-      <div className="p-1 border-b border-gray-200">
-        <h3 className="text-sm font-semibold mb-3 flex items-center gap-1">
-          <Type className="w-4 h-4" />
-          Caption
-        </h3>
+      <div className="p-1 border-b border-gray-200 space-y-3">
+        <div className="flex items-center gap-2">
+          <h3 className="text-sm font-semibold flex items-center gap-1">
+            <Type className="w-4 h-4" />
+            Caption
+          </h3>
+        </div>
         <textarea
           value={page.text}
           onChange={(event) => onTextChange(event.target.value)}
           placeholder="Add caption text..."
-          rows={2}
-          className="w-full px-1 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+          rows={3}
+          className="w-full px-2 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
         />
-
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide flex items-center gap-1">
+            <Smile className="w-3 h-3" />
+            Quick emoji
+          </span>
+          <div className="flex flex-wrap gap-1">
+            {EMOJI_PALETTE.map((emoji) => (
+              <button
+                key={emoji}
+                type="button"
+                onClick={() => onTextChange(`${page.text}${emoji}`)}
+                className="px-2 py-1 rounded-full border border-gray-200 text-sm hover:border-blue-400 hover:text-blue-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                title={`Insert ${emoji}`}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
         <div className="p-1 border-b border-gray-200">
         <h3 className="text-sm font-semibold mb-3 flex items-center gap-1">

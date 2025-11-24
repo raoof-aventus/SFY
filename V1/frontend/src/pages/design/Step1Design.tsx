@@ -21,7 +21,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
   const isCoverPhotoCustom = Boolean(coverInfo.coverPhoto) && coverInfo.coverPhoto !== defaultCover;
   const hasCoverColor = Boolean(coverInfo.coverColor);
   const hasFontSelection = Boolean(coverInfo.selectedFont?.label);
-  const isFormValid = isCoverPhotoCustom && trimmedTitle.length > 0 && trimmedSubtitle.length > 0 && hasCoverColor && hasFontSelection;
+  const isFormValid = isCoverPhotoCustom && trimmedTitle.length > 0 && hasCoverColor && hasFontSelection;
   const openFilePicker = () => {
     fileInputRef.current?.click();
   };
@@ -117,7 +117,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
               </label>
 
               <label className="flex flex-col gap-2 text-sm font-semibold text-[#1a4d3a]">
-                <span className="canyon-font">Album Sub Title*</span>
+                <span className="canyon-font">Album Sub Title </span>
                 <input
                   type="text"
                   value={coverInfo.albumSubtitle}
@@ -125,7 +125,9 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   placeholder="2025 - Family Edition"
                   className="rounded-lg border border-[#d7e3db] px-4 py-2 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/40"
                 />
-                {!trimmedSubtitle && <p className="text-xs font-semibold text-red-600">Album subtitle is required.</p>}
+                {!trimmedSubtitle && (
+                  <p className="text-xs font-normal text-[#6b7f7a]">Optional</p>
+                )}
               </label>
             </fieldset>
 
@@ -236,7 +238,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
             </button>
             {!isFormValid && (
               <p className="text-xs font-semibold text-red-600">
-                Complete the cover photo, Album title, Album subtitle, color, and font selections to continue.
+                Complete the cover photo, album title, color, and font selections to continue.
               </p>
             )}
           </form>

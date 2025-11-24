@@ -8,6 +8,12 @@ Node.js + Express API that talks to the MySQL database used by the Album fronten
 2. Install dependencies with `npm install`.
 3. Start the API with `npm run dev` (auto restarts) or `npm start`.
 
+### CMS uploads directory
+
+CMS routes that accept image uploads used to write into the frontend repo, which triggered permission errors on many hosts. Uploads now default to `backend/uploads/occasions` (the folder is created automatically). You can override the target directory by setting the optional `../frontend/src/assets/occasions-uploads/..` variable in `.env` to any path that the backend process can write to; Express will serve `/cms/occasions/assets/*` out of that directory.
+
+If your database is hosted remotely or your network introduces occasional latency, the bootstrapping logic can now retry the connection several times before giving up. Adjust the optional `DB_CONNECT_TIMEOUT_MS`, `DB_CONNECT_RETRIES`, `DB_CONNECT_RETRY_DELAY_MS`, and `DB_KEEP_ALIVE_INITIAL_DELAY_MS` variables if the defaults (10 s timeout, three attempts, 2 s spacing) are not enough for your environment.
+
 The server listens on `PORT` (default 5000) and exposes routes under `/api`.
 
 ## Available routes

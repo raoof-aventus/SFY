@@ -13,7 +13,7 @@ interface TableProps<T> {
   emptyMessage?: string;
 }
 
-export default function Table<T extends { id?: string }>({
+export default function Table<T extends { id?: string | number }>({
   columns,
   data,
   onRowClick,

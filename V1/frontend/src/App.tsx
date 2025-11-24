@@ -111,6 +111,7 @@ const homeFaqs = [
   },
 ];
 
+const BLOG_FEATURE_ENABLED = false;
 const blogHighlights = featuredBlogPosts;
 
 const pageToPath: Record<StaticAppPage, string> = {
@@ -261,7 +262,7 @@ function AppContent() {
   }, [handleNavigate]);
 
   return (
-    <div className="min-h-screen bg-[#f5f1e8]">
+    <div className="min-h-screen bg-[var(--color-page-bg)] text-[var(--color-text)] transition-colors">
       {inlineNotice && (
         <div className="fixed top-4 right-4 z-50 flex items-center gap-3 rounded-2xl border border-[#d7e3db] bg-white px-4 py-3 text-sm font-semibold text-[#1a4d3a] shadow-lg">
           <AlertCircle size={18} className="text-[#e8a427]" />
@@ -735,10 +736,11 @@ function AppContent() {
           </div>
         </section>
 
-        <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6" style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem" }}>
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-12">
-              <p className="text-[#5b7f74] font-italic text-lg" style={{
+        {BLOG_FEATURE_ENABLED && (
+          <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6" style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem" }}>
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-12">
+                <p className="text-[#5b7f74] font-italic text-lg" style={{
   textTransform: "capitalize",
   letterSpacing: "2px",
   fontSize: "22px",
@@ -747,12 +749,12 @@ function AppContent() {
   fontFamily: "Pacifico, cursive",
 }}
 >
-                Blogs
-              </p>
-              <div className="relative">
+                  Blogs
+                </p>
+                <div className="relative">
   <span className="shadow-title">Blog</span>
 </div>
-              <h3 className="text-3xl sm:text-4xl font-italic text-[#1a4d3a] mt-2"style={{
+                <h3 className="text-3xl sm:text-4xl font-italic text-[#1a4d3a] mt-2"style={{
   fontWeight: 500,
   textTransform: "capitalize",
   fontSize: "32px",
@@ -762,47 +764,48 @@ function AppContent() {
   letterSpacing: "1.5px",
 }}
 >
-                Latest News & Blogs
-              </h3>
-              
+                  Latest News & Blogs
+                </h3>
+                
+              </div>
+
+              <div className="grid gap-8 md:grid-cols-3">
+                {blogHighlights.map(({ title, excerpt, date, image, author }) => (
+                  <article
+                    key={title}
+                    className="rounded-3xl bg-white shadow-lg shadow-[#1a4d3a]/10 overflow-hidden flex flex-col border border-[#ece7dd] transition-transform hover:-translate-y-1"
+                  >
+                    <img src={image} alt={title} className="h-48 w-full object-cover" />
+
+                    <div className="flex items-center gap-4 px-6 py-4 text-xs sm:text-sm text-[#6b7f7a]">
+                      <span className="inline-flex items-center gap-2">
+                        <User size={16} className="text-[#1a4d3a]" />
+                        By {author}
+                      </span>
+                      <span className="inline-flex items-center gap-2">
+                        <Calendar size={16} className="text-[#1a4d3a]" />
+                        {date}
+                      </span>
+                    </div>
+
+                    <div className="px-6 pb-6 flex flex-col gap-4 flex-1">
+                      <h4 className="text-xl font-semibold text-[#1a4d3a] leading-snug">{title}</h4>
+                      <p className="text-sm sm:text-base text-[#6b7f7a] flex-1">{excerpt}</p>
+                      <button
+                        type="button"
+                        onClick={() => handleNavigate('blogs')}
+                        className="inline-flex items-center justify-center gap-2 self-start rounded-full bg-[#12432f] px-5 py-2 text-sm font-semibold text-white shadow hover:bg-[#0f3525] transition-colors"
+                      >
+                        Read More
+                        <ArrowRight size={18} className="text-white" />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
-
-            <div className="grid gap-8 md:grid-cols-3">
-              {blogHighlights.map(({ title, excerpt, date, image, author }) => (
-                <article
-                  key={title}
-                  className="rounded-3xl bg-white shadow-lg shadow-[#1a4d3a]/10 overflow-hidden flex flex-col border border-[#ece7dd] transition-transform hover:-translate-y-1"
-                >
-                  <img src={image} alt={title} className="h-48 w-full object-cover" />
-
-                  <div className="flex items-center gap-4 px-6 py-4 text-xs sm:text-sm text-[#6b7f7a]">
-                    <span className="inline-flex items-center gap-2">
-                      <User size={16} className="text-[#1a4d3a]" />
-                      By {author}
-                    </span>
-                    <span className="inline-flex items-center gap-2">
-                      <Calendar size={16} className="text-[#1a4d3a]" />
-                      {date}
-                    </span>
-                  </div>
-
-                  <div className="px-6 pb-6 flex flex-col gap-4 flex-1">
-                    <h4 className="text-xl font-semibold text-[#1a4d3a] leading-snug">{title}</h4>
-                    <p className="text-sm sm:text-base text-[#6b7f7a] flex-1">{excerpt}</p>
-                    <button
-                      type="button"
-                      onClick={() => handleNavigate('blogs')}
-                      className="inline-flex items-center justify-center gap-2 self-start rounded-full bg-[#12432f] px-5 py-2 text-sm font-semibold text-white shadow hover:bg-[#0f3525] transition-colors"
-                    >
-                      Read More
-                      <ArrowRight size={18} className="text-white" />
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
         
         <section
   className="bg-white py-16 px-4 sm:px-6 border-b border-gray-200"
