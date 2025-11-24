@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { defaultCover, fontOptions, FontOption } from '../pages/design/constants';
+import { defaultCover, fontOptions, FontOption } from '../pages/AlbumDesign/constants';
 import { isCloudinaryConfigured, uploadImageToCloudinary } from '../utils/cloudinary';
 import { generateMediaId, releaseObjectUrl } from '../utils/media';
 import type { UploadAsset, SerializableAsset } from '../types/media';

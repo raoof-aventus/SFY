@@ -65,6 +65,8 @@ type BackendOrderMetadata = {
   snapshot: OrderDataReceiptSnapshot;
 };
 
+type PromoMessageTone = 'info' | 'success' | 'error';
+
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
 
@@ -107,10 +109,17 @@ const loadRazorpayCheckout = () => {
 };
 
 const PAGE_PRICE_MAP: Record<number, number> = {
-  20: 1599,
-  25: 1999,
-  30: 2599,
+  20: 2499,
+  25: 2699,
+  30: 2999,
 };
+
+const AVAILABLE_PAGE_OPTIONS = Object.keys(PAGE_PRICE_MAP)
+  .map(Number)
+  .sort((a, b) => a - b);
+const ADDITIONAL_PAGE_PRICE = 50;
+const FIRST_ORDER_PROMO_CODE = 'FIRSTUSER10';
+const FIRST_ORDER_DISCOUNT_RATE = 0.1;
 
 const IMAGE_RANGE_MAP: Record<number, { min: number; max: number }> = {
   20: { min: 20, max: 30 },
@@ -118,8 +127,18 @@ const IMAGE_RANGE_MAP: Record<number, { min: number; max: number }> = {
   30: { min: 30, max: 40 },
 };
 
-const estimateOrderAmount = (pages: number) => {
-  return PAGE_PRICE_MAP[pages] ?? PAGE_PRICE_MAP[20];
+const calculateBookPrice = (pages: number) => {
+  const minimumPages = AVAILABLE_PAGE_OPTIONS[0] ?? 20;
+  const normalizedPages = Math.max(pages, minimumPages);
+  const basePages = AVAILABLE_PAGE_OPTIONS.reduce((matched, current) => {
+    if (current <= normalizedPages) {
+      return current;
+    }
+    return matched;
+  }, minimumPages);
+  const basePrice = PAGE_PRICE_MAP[basePages] ?? PAGE_PRICE_MAP[minimumPages];
+  const extraPages = Math.max(0, normalizedPages - basePages);
+  return basePrice + extraPages * ADDITIONAL_PAGE_PRICE;
 };
 
 const isSupabaseConfigured = (client: SupabaseClient | null): client is SupabaseClient => Boolean(client);
@@ -139,6 +158,10 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
   const [shouldNavigateHome, setShouldNavigateHome] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [promoCode, setPromoCode] = useState('');
+  const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(null);
+  const [promoMessage, setPromoMessage] = useState<string | null>(null);
+  const [promoMessageTone, setPromoMessageTone] = useState<PromoMessageTone>('info');
   const hasInitializedShippingRef = useRef(false);
 
   const hasShippingInfo =
@@ -173,11 +196,38 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
   }, [orderData.shippingSameAsBilling, updateOrderData]);
 
   const selectedPages = orderData.pages ?? 20;
-  const estimatedAmount = useMemo(() => estimateOrderAmount(selectedPages), [selectedPages]);
+  const subtotalAmount = useMemo(() => calculateBookPrice(selectedPages), [selectedPages]);
+  const discountAmount = useMemo(() => {
+    if (appliedPromoCode === FIRST_ORDER_PROMO_CODE) {
+      return Math.round(subtotalAmount * FIRST_ORDER_DISCOUNT_RATE);
+    }
+    return 0;
+  }, [appliedPromoCode, subtotalAmount]);
+  const payableAmount = Math.max(0, subtotalAmount - discountAmount);
   const imageRequirement = IMAGE_RANGE_MAP[selectedPages] ?? {
     min: Math.max(1, selectedPages),
     max: selectedPages + 10,
   };
+
+  const handleApplyPromo = useCallback(() => {
+    const normalized = promoCode.trim().toUpperCase();
+    if (!normalized) {
+      setAppliedPromoCode(null);
+      setPromoMessage('Enter promo code FIRSTUSER10 to unlock 10% off your first storybook order.');
+      setPromoMessageTone('info');
+      return;
+    }
+    if (normalized !== FIRST_ORDER_PROMO_CODE) {
+      setAppliedPromoCode(null);
+      setPromoMessage('Promo code not valid. Use FIRSTUSER10 for 10% off your first order.');
+      setPromoMessageTone('error');
+      return;
+    }
+    setAppliedPromoCode(FIRST_ORDER_PROMO_CODE);
+    const savings = Math.round(subtotalAmount * FIRST_ORDER_DISCOUNT_RATE);
+    setPromoMessage(`Promo applied! You save ${formatCurrency(savings)} on this order.`);
+    setPromoMessageTone('success');
+  }, [promoCode, subtotalAmount]);
 
   const persistOrderToBackend = useCallback(
     async (metadata: BackendOrderMetadata) => {
@@ -280,7 +330,7 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
       const shippingAddress = buildShippingAddress(orderData);
       const receipt = {
         orderId: createdRecord?.id ?? createdRecord?.order_id ?? `local-${Date.now()}`,
-        amount: estimatedAmount,
+        amount: payableAmount,
         paymentMethod: orderData.paymentMethod,
         transactionId: paymentDetails?.transactionId,
         paymentOrderId: paymentDetails?.paymentOrderId,
@@ -306,7 +356,7 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
         setShouldNavigateHome(true);
       }
     },
-    [orderData, estimatedAmount, onNavigateHome]
+    [orderData, onNavigateHome, payableAmount]
   );
 
   useEffect(() => {
@@ -322,7 +372,7 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
       return;
     }
 
-    const amountPaise = Math.max(1, Math.round(estimatedAmount * 100));
+    const amountPaise = Math.max(1, Math.round(payableAmount * 100));
     const shippingAddress = buildShippingAddress(orderData);
 
     const notes: Record<string, string> = {
@@ -719,18 +769,60 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
               </div>
             )}
 
-            <div className="rounded-2xl border border-[#d7e3db] bg-[#f5f1e8] p-4 text-sm text-[#1a4d3f] space-y-1" style={{ fontFamily: 'cursive' }}>
+            <div className="rounded-2xl border border-[#d7e3db] bg-[#f5f1e8] p-4 text-sm text-[#1a4d3f] space-y-2" style={{ fontFamily: 'cursive' }}>
               <p>
-                Price for {selectedPages} pages: <span className="font-semibold">{formatCurrency(estimatedAmount)}</span>
+                Subtotal for {selectedPages} pages: <span className="font-semibold">{formatCurrency(subtotalAmount)}</span>
               </p>
+              {discountAmount > 0 ? (
+                <p>
+                  FIRSTUSER10 applied: <span className="font-semibold text-green-600">-{formatCurrency(discountAmount)}</span>
+                </p>
+              ) : (
+                <p>Use promo code FIRSTUSER10 for 10% off your first storybook order.</p>
+              )}
               <p>
+                Payable today: <span className="font-semibold">{formatCurrency(payableAmount)}</span>
+              </p>
+              <p className="text-xs text-[#416b5f]">
+                Need more pages? Each additional page is {formatCurrency(ADDITIONAL_PAGE_PRICE)} beyond your selected package.
+              </p>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="text"
+                  value={promoCode}
+                  onChange={(event) => setPromoCode(event.target.value)}
+                  placeholder="FIRSTUSER10"
+                  className="flex-1 rounded-full border border-[#d7e3db] px-4 py-2 text-sm outline-none focus:border-[#1a4d3f]"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyPromo}
+                  className="rounded-full bg-[#1a4d3f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2a5d4f] transition"
+                >
+                  Apply
+                </button>
+              </div>
+              {promoMessage && (
+                <p
+                  className={`text-xs ${
+                    promoMessageTone === 'error'
+                      ? 'text-red-600'
+                      : promoMessageTone === 'success'
+                      ? 'text-green-600'
+                      : 'text-[#1a4d3f]'
+                  }`}
+                >
+                  {promoMessage}
+                </p>
+              )}
+              <p className="text-xs text-[#416b5f]">
                 Upload between {imageRequirement.min} and {imageRequirement.max} images.
               </p>
             </div>
 
             {orderData.paymentMethod === 'ONLINE' && (
               <p className="text-sm text-[#1a4d3a]" style={{ fontFamily: 'cursive' }}>
-                Total payable via Razorpay: {formatCurrency(estimatedAmount)}.
+                Total payable via Razorpay: {formatCurrency(payableAmount)}.
               </p>
             )}
 

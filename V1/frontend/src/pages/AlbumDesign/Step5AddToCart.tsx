@@ -3,7 +3,7 @@ import { ArrowLeft, BadgePercent, Edit3, Minus, Plus, ShoppingCart, Trash2 } fro
 import { BuilderState } from './layouts';
 import { useDesignAlbum } from '../../context/DesignAlbumContext';
 import { CartItem } from './types';
-import { calculateAlbumPrice } from './pricing';
+import { ALBUM_ADDITIONAL_PAGE_PRICE, calculateAlbumPrice } from './pricing';
 
 type Step5AddToCartProps = {
   builderState: BuilderState;
@@ -18,6 +18,8 @@ const formatCurrency = (value: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
 
 const paymentBadges = ['AMEX', 'Discover', 'Maestro', 'RuPay', 'VISA'];
+const FIRST_ORDER_PROMO_CODE = 'FIRSTUSER10';
+const FIRST_ORDER_DISCOUNT_RATE = 0.1;
 
 export default function Step5AddToCart({
   builderState,
@@ -124,31 +126,25 @@ export default function Step5AddToCart({
   const handleApplyDiscount = () => {
     const code = discountCode.trim().toUpperCase();
     if (!code) {
-      setDiscountMessage('Enter a valid code to apply savings');
+      setDiscountMessage('Enter promo code FIRSTUSER10 to unlock 10% off your first album order.');
       setDiscountValue(0);
       return;
     }
-    if (code !== 'FIRSTUSER' && code !== 'THANKYOU') {
-      setDiscountMessage('This promo is not recognized. Try FIRSTUSER or THANKYOU.');
+    if (code !== FIRST_ORDER_PROMO_CODE) {
+      setDiscountMessage('Promo not valid. Use FIRSTUSER10 for 10% off your first order.');
       setDiscountValue(0);
       return;
     }
 
-    const pages = builderState.pages.length;
-    let value = 0;
-    if (pages >= 50) value = 250;
-    else if (pages >= 40) value = 200;
-    else if (pages >= 30) value = 150;
-    else if (pages >= 20) value = 100;
-
-    if (value === 0) {
-      setDiscountMessage('Add at least 20 pages to unlock this discount.');
+    const value = Math.round(subtotal * FIRST_ORDER_DISCOUNT_RATE);
+    if (value <= 0) {
+      setDiscountMessage('Add an item to your cart to apply this promo.');
       setDiscountValue(0);
       return;
     }
 
     setDiscountValue(value);
-    setDiscountMessage(`Promo code "${code}" applied: ₹${value} off for ${pages} pages.`);
+    setDiscountMessage(`Promo code "${code}" applied: ${formatCurrency(value)} savings on this order.`);
   };
 
   const handleProceed = () => {
@@ -193,6 +189,9 @@ export default function Step5AddToCart({
               <h2 className="text-lg font-semibold">Our products are made to order</h2>
               <p className="mt-2 text-sm text-[#4f6b61]">
                 We print on demand which means we don&apos;t carry stock &mdash; less waste and designs that are one of a kind.
+              </p>
+              <p className="mt-2 text-sm text-[#4f6b61]">
+                Need extra pages? Each additional page beyond your package is {formatCurrency(ALBUM_ADDITIONAL_PAGE_PRICE)}.
               </p>
             </div>
 
@@ -302,7 +301,9 @@ export default function Step5AddToCart({
               </div>
 
               <div className="rounded-2xl border border-dashed border-[#d7e3db] bg-[#f8f5ed] p-3 space-y-2">
-                <label className="text-xs font-semibold uppercase text-[#6b7f7a]">Discount code or gift card</label>
+                <label className="text-xs font-semibold uppercase text-[#6b7f7a]">
+                  Discount code (FIRSTUSER10 = 10% off first order)
+                </label>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -313,7 +314,7 @@ export default function Step5AddToCart({
                       setDiscountMessage(null);
                     }}
                     className="flex-1 rounded-full border border-[#d7e3db] px-4 py-2 text-sm outline-none focus:border-[#1a4d3a]"
-                    placeholder="THANKYOU / FIRSTUSER"
+                    placeholder="FIRSTUSER10"
                   />
                   <button
                     type="button"

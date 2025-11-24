@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
-import logo from '../assets/logo.png';
+import lightModeLogo from '../assets/logo.png';
+import darkModeLogo from '../assets/logo-light.png';
 import { fetchOccasions } from '../api/occasions';
+import { useTheme } from '../context/ThemeContext';
 
 type DashboardEntry = 'dashboard' | 'dashboard-orders' | 'dashboard-profile' | 'dashboard-saved';
 
@@ -46,6 +48,8 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
   const [isScrolled, setIsScrolled] = useState(false);
   const [occasionLinks, setOccasionLinks] = useState(defaultOccasionLinks);
   const isOccasionActive = activePage === 'occasion';
+  const { isDarkMode } = useTheme();
+  const logoSrc = isDarkMode ? darkModeLogo : lightModeLogo;
 
   // ✅ Detect scroll (desktop)
   useEffect(() => {
@@ -101,7 +105,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
             className="text-left"
             aria-label="Stories For You Home"
           >
-            <img src={logo} alt="Stories For You" className="h-16 w-auto" />
+            <img src={logoSrc} alt="Stories For You" className="h-16 w-auto" />
           </button>
         </div>
 

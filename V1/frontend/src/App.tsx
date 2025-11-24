@@ -17,7 +17,7 @@ import DynamicOccasionPage from './pages/occasions/DynamicOccasionPage';
 import AnniversaryQuestionnairePage from './pages/occasions/AnniversaryQuestionnairePage';
 import BirthdayQuestionnairePage from './pages/occasions/BirthdayQuestionnairePage';
 import WeddingQuestionnairePage from './pages/occasions/WeddingQuestionnairePage';
-import DesignAlbumPage from './pages/design/DesignAlbumPage';
+import DesignAlbumPage from './pages/AlbumDesign/DesignAlbumPage';
 import DesignBookPage from './pages/bookDesign/DesignBookPage';
 import OrdersPage from './pages/Orders';
 import SavedProjectPage from './pages/SavedProject';
