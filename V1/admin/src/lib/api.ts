@@ -1,6 +1,71 @@
 import { request } from './apiClient';
 
-type Period = 'daily' | 'weekly' | 'monthly';
+export type Period = 'daily' | 'weekly' | 'monthly';
+
+export interface AdminFeatureAccess {
+  id: string;
+  label: string;
+  path: string;
+  description?: string;
+  icon?: string;
+  order?: number;
+}
+
+export interface AdminPermission {
+  id: number;
+  name: string;
+  resource: string;
+  action: string;
+  description?: string;
+  metadata?: Record<string, unknown> | null;
+}
+
+export interface AdminRoleSummary {
+  id: number;
+  name: string;
+  description?: string;
+  is_system_role?: number;
+  created_at?: string;
+  permissions?: AdminPermission[];
+}
+
+export interface AdminUserSummary {
+  id: number;
+  full_name: string;
+  email: string;
+  is_active: number;
+  last_login?: string | null;
+  created_at?: string;
+  roles?: { id: number; name: string; description?: string }[];
+  admin_user_roles?: { admin_roles?: { id: number; name: string; description?: string } }[];
+}
+
+export interface AdminSessionPayload {
+  token: string;
+  expiresAt: string;
+  admin: {
+    id: number;
+    name: string;
+    email: string;
+    isActive: boolean;
+    lastLogin?: string | null;
+  };
+  roles: AdminRoleSummary[];
+  permissions: AdminPermission[];
+  features: AdminFeatureAccess[];
+}
+
+export const adminAuthApi = {
+  login(payload: { email: string; password: string }) {
+    return request<AdminSessionPayload>('/admin/auth/login', { method: 'POST', body: payload });
+  },
+  logout() {
+    return request('/admin/auth/logout', { method: 'POST' });
+  },
+  getSession() {
+    return request<AdminSessionPayload>('/admin/auth/session');
+  },
+};
 
 const withFilters = (filters?: Record<string, string | number | boolean | undefined>) =>
   filters ? Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== undefined && value !== '')) : undefined;
@@ -228,13 +293,13 @@ export const cmsApi = {
 
 export const adminApi = {
   getAdminUsers() {
-    return request('/admin/users');
+    return request<AdminUserSummary[]>('/admin/users');
   },
   getRoles() {
-    return request('/admin/roles');
+    return request<AdminRoleSummary[]>('/admin/roles');
   },
   getPermissions() {
-    return request('/admin/permissions');
+    return request<AdminPermission[]>('/admin/permissions');
   },
   async assignRole(adminUserId: string, roleId: string) {
     await request(`/admin/users/${adminUserId}/roles`, { method: 'POST', body: { roleId } });

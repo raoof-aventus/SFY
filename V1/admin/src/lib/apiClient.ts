@@ -1,4 +1,5 @@
 const DEFAULT_BASE_URL = 'http://localhost:5000/api';
+let authToken: string | null = null;
 
 export class ApiError extends Error {
   status: number;
@@ -36,6 +37,10 @@ const buildUrl = (path: string, params?: RequestOptions['params']) => {
   return url.toString();
 };
 
+export const setAuthToken = (token: string | null) => {
+  authToken = token;
+};
+
 export async function request<T = any>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', params, body, headers, signal } = options;
   const url = buildUrl(path, params);
@@ -43,6 +48,7 @@ export async function request<T = any>(path: string, options: RequestOptions = {
     method,
     headers: {
       'Content-Type': 'application/json',
+      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
       ...headers,
     },
     signal,

@@ -2,13 +2,10 @@ import { useMemo } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
+import { useAuth } from '../lib/auth';
 
-interface AdminPanelProps {
-  adminName: string;
-  onLogout: () => void;
-}
-
-export default function AdminPanel({ adminName, onLogout }: AdminPanelProps) {
+export default function AdminPanel() {
+  const { admin, logout, features } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -25,8 +22,8 @@ export default function AdminPanel({ adminName, onLogout }: AdminPanelProps) {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-      <Sidebar activeTab={activeTab} onTabChange={handleTabChange} />
-      <Header adminName={adminName} onLogout={onLogout} />
+      <Sidebar activeTab={activeTab} onTabChange={handleTabChange} allowedFeatures={features} />
+      <Header adminName={admin?.name || 'Admin'} onLogout={logout} />
       <main className="ml-64 pt-16">
         <div className="p-8">
           <Outlet />

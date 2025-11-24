@@ -1,0 +1,39 @@
+@font-face {
+  font-family: "Scandal";
+  src: url("./assets/fonts/Candal-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Ember";
+  src: url("./assets/fonts/Ember.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Luna";
+  src: url("./assets/fonts/Luna.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Moon";
+  src: url("./assets/fonts/Moon-Light.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Buffulo";
+  src: url("./assets/fonts/Buffalo.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Canyon";
+  src: url("./assets/fonts/Canyon.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Rumba";
+  src: url("./assets/fonts/Rumba.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Rova";
+  src: url("./assets/fonts/RovaRegular-5yV0a.ttf") format("truetype");
+}

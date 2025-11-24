@@ -13,27 +13,124 @@ import CMS from './admin/pages/CMS';
 import Finance from './admin/pages/Finance';
 import AdminRoles from './admin/pages/AdminRoles';
 import Settings from './admin/pages/Settings';
+import AdminLogin from './admin/pages/AdminLogin';
+import ProtectedRoute from './admin/components/ProtectedRoute';
+import FeatureGate from './admin/components/FeatureGate';
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<AdminPanel adminName="Admin User" onLogout={() => {}} />}>
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="users" element={<UserManagement />} />
-          <Route path="orders" element={<OrderManagement />} />
-          <Route path="payments" element={<PaymentManagement />} />
-          <Route path="products" element={<ProductManagement />} />
-          <Route path="support" element={<SupportTickets />} />
-          <Route path="activity" element={<UserActivity />} />
-          <Route path="marketing" element={<Marketing />} />
-          <Route path="reviews" element={<Reviews />} />
-          <Route path="cms" element={<CMS />} />
-          <Route path="finance" element={<Finance />} />
-          <Route path="roles" element={<AdminRoles />} />
-          <Route path="settings" element={<Settings />} />
-          <Route path="*" element={<Navigate to="dashboard" replace />} />
+        <Route path="/login" element={<AdminLogin />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<AdminPanel />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route
+              path="dashboard"
+              element={
+                <FeatureGate feature="dashboard">
+                  <Dashboard />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="users"
+              element={
+                <FeatureGate feature="users">
+                  <UserManagement />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="orders"
+              element={
+                <FeatureGate feature="orders">
+                  <OrderManagement />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="payments"
+              element={
+                <FeatureGate feature="payments">
+                  <PaymentManagement />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="products"
+              element={
+                <FeatureGate feature="products">
+                  <ProductManagement />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="support"
+              element={
+                <FeatureGate feature="support">
+                  <SupportTickets />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="activity"
+              element={
+                <FeatureGate feature="activity">
+                  <UserActivity />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="marketing"
+              element={
+                <FeatureGate feature="marketing">
+                  <Marketing />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="reviews"
+              element={
+                <FeatureGate feature="reviews">
+                  <Reviews />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="cms"
+              element={
+                <FeatureGate feature="cms">
+                  <CMS />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="finance"
+              element={
+                <FeatureGate feature="finance">
+                  <Finance />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="roles"
+              element={
+                <FeatureGate feature="roles">
+                  <AdminRoles />
+                </FeatureGate>
+              }
+            />
+            <Route
+              path="settings"
+              element={
+                <FeatureGate feature="settings">
+                  <Settings />
+                </FeatureGate>
+              }
+            />
+            <Route path="*" element={<Navigate to="dashboard" replace />} />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>

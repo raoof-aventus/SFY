@@ -63,7 +63,7 @@ export function BookPreview({ orderData }: BookPreviewProps) {
   return (
     <aside
       className="w-full rounded-1xl bg-white/50 p-2 shadow-lg shadow-[#1a4d3f]/5 backdrop-blur"
-      style={{ height: '40rem' }}
+      style={{ height: '30rem' }}
     >
       <h2 className="text-lg font-semibold text-[#1a4d3f] mb-4" style={{ fontFamily: 'cursive' }}>
         Live Preview

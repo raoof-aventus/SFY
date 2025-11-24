@@ -8,8 +8,6 @@ import ContactPage from './pages/Contact';
 import BlogsPage from './pages/Blogs';
 import FaqsPage from './pages/Faqs';
 import LoginPage from './pages/Login';
-import AdminLoginPage from './pages/AdminLogin';
-import AdminDashboardPage from './pages/AdminDashboard';
 import PrivacyPolicyPage from './pages/PrivacyPolicy';
 import ReturnPolicyPage from './pages/ReturnPolicy';
 import TermsConditionsPage from './pages/TermsConditions';
@@ -31,7 +29,6 @@ import 'swiper/css/navigation';
 
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { clearUserSession, loadUserSession, StoredUserSession } from './utils/userSession';
-import { clearAdminSession, loadAdminSession, StoredAdminSession } from './utils/adminSession';
 import designBookPreviewImage01 from './assets/design-your-book/01.png';
 import designBookPreviewImage02 from './assets/design-your-book/02.png';
 import designBookPreviewImage03 from './assets/design-your-book/03.jpg';
@@ -63,8 +60,6 @@ type StaticAppPage =
   | 'blogs'
   | 'faqs'
   | 'login'
-  | 'admin-login'
-  | 'admin-dashboard'
   | 'dashboard'
   | 'dashboard-orders'
   | 'dashboard-profile'
@@ -123,8 +118,6 @@ const pageToPath: Record<StaticAppPage, string> = {
   blogs: '/blogs',
   faqs: '/faqs',
   login: '/login',
-  'admin-login': '/admin/login',
-  'admin-dashboard': '/admin/dashboard',
   dashboard: '/dashboard',
   'dashboard-orders': '/dashboard/orders',
   'dashboard-profile': '/dashboard/profile',
@@ -170,7 +163,6 @@ function AppContent() {
   const [isChromeVisible, setChromeVisible] = useState(true);
   const [postLoginDestination, setPostLoginDestination] = useState<'design-book' | null>(null);
   const [session, setSession] = useState<StoredUserSession | null>(() => loadUserSession());
-  const [adminSession, setAdminSession] = useState<StoredAdminSession | null>(() => loadAdminSession());
   const [inlineNotice, setInlineNotice] = useState<string | null>(null);
   const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(0);
 
@@ -217,7 +209,6 @@ function AppContent() {
     }
     const handleStorage = () => {
       setSession(loadUserSession());
-      setAdminSession(loadAdminSession());
     };
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
@@ -240,25 +231,11 @@ function AppContent() {
     }
   }, [handleNavigate, postLoginDestination]);
 
-  const handleAdminLoginSuccess = useCallback(
-    (newSession: StoredAdminSession) => {
-      setAdminSession(newSession ?? loadAdminSession());
-      handleNavigate('admin-dashboard');
-    },
-    [handleNavigate]
-  );
-
   const handleLogout = useCallback(() => {
     clearUserSession();
     setSession(null);
     setPostLoginDestination(null);
     handleNavigate('home');
-  }, [handleNavigate]);
-
-  const handleAdminLogout = useCallback(() => {
-    clearAdminSession();
-    setAdminSession(null);
-    handleNavigate('admin-login');
   }, [handleNavigate]);
 
   return (
@@ -918,26 +895,6 @@ function AppContent() {
             <LoginPage
               onNavigateHome={() => handleNavigate('home')}
               onLoginSuccess={handleLoginSuccess}
-            />
-          }
-        />
-        <Route
-          path="/admin/login"
-          element={
-            <AdminLoginPage
-              onNavigateHome={() => handleNavigate('home')}
-              onLoginSuccess={handleAdminLoginSuccess}
-            />
-          }
-        />
-        <Route
-          path="/admin/dashboard"
-          element={
-            <AdminDashboardPage
-              session={adminSession}
-              onNavigateHome={() => handleNavigate('home')}
-              onLogout={handleAdminLogout}
-              onNavigateLogin={() => handleNavigate('admin-login')}
             />
           }
         />

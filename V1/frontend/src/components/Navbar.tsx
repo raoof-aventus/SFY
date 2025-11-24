@@ -16,8 +16,6 @@ type NavbarPage =
   | 'blogs'
   | 'faqs'
   | 'login'
-  | 'admin-login'
-  | 'admin-dashboard'
   | DashboardEntry
   | 'privacy'
   | 'terms'

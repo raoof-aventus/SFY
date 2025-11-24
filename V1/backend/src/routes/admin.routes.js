@@ -2,82 +2,71 @@ const { Router } = require("express");
 const { body, param } = require("express-validator");
 
 const validateRequest = require("../middleware/validateRequest");
+const requireAdminAuth = require("../middleware/requireAdminAuth");
 const { pool } = require("../../config/db");
-const { ensureTable } = require("../utils/dbHelpers");
+const {
+  ensureAdminAccessReady,
+  AdminAuthError,
+  loginAdmin,
+  logoutSessionByToken,
+  listAdminUsers,
+  listAdminRoles,
+  listAdminPermissions,
+  fetchAdminAccess,
+} = require("../services/adminAccess");
 
 const router = Router();
 
-async function ensureAdminTables() {
-  await ensureTable(`
-    CREATE TABLE IF NOT EXISTS admin_users (
-      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-      full_name VARCHAR(255) NOT NULL,
-      email VARCHAR(255) NOT NULL UNIQUE,
-      is_active TINYINT(1) NOT NULL DEFAULT 1,
-      last_login TIMESTAMP NULL,
-      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-    )
-  `);
+ensureAdminAccessReady().catch((error) => console.error("Admin tables ensure failed", error));
 
-  await ensureTable(`
-    CREATE TABLE IF NOT EXISTS admin_roles (
-      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-      name VARCHAR(128) NOT NULL UNIQUE,
-      description VARCHAR(255) NULL,
-      is_system_role TINYINT(1) NOT NULL DEFAULT 0,
-      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-    )
-  `);
+router.post(
+  "/auth/login",
+  [body("email").trim().isEmail(), body("password").isLength({ min: 6 })],
+  validateRequest,
+  async (req, res, next) => {
+    try {
+      const session = await loginAdmin(req.body.email, req.body.password, {
+        ipAddress: req.ip,
+        userAgent: req.headers["user-agent"] || "unknown",
+      });
+      res.json(session);
+    } catch (error) {
+      if (error instanceof AdminAuthError) {
+        return res.status(error.status).json({ message: error.message });
+      }
+      next(error);
+    }
+  }
+);
 
-  await ensureTable(`
-    CREATE TABLE IF NOT EXISTS admin_permissions (
-      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-      name VARCHAR(128) NOT NULL,
-      resource VARCHAR(128) NOT NULL,
-      action VARCHAR(32) NOT NULL,
-      description VARCHAR(255) NULL,
-      UNIQUE KEY admin_permissions_resource_action_unique (resource, action)
-    )
-  `);
+router.post("/auth/logout", requireAdminAuth, async (req, res, next) => {
+  try {
+    await logoutSessionByToken(req.adminSession.token);
+    res.json({ success: true });
+  } catch (error) {
+    next(error);
+  }
+});
 
-  await ensureTable(`
-    CREATE TABLE IF NOT EXISTS admin_user_roles (
-      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-      admin_user_id BIGINT UNSIGNED NOT NULL,
-      role_id BIGINT UNSIGNED NOT NULL,
-      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      CONSTRAINT admin_user_roles_user_fk FOREIGN KEY (admin_user_id) REFERENCES admin_users(id) ON DELETE CASCADE,
-      CONSTRAINT admin_user_roles_role_fk FOREIGN KEY (role_id) REFERENCES admin_roles(id) ON DELETE CASCADE,
-      UNIQUE KEY admin_user_role_unique (admin_user_id, role_id)
-    )
-  `);
-}
+router.get("/auth/session", requireAdminAuth, (req, res) => {
+  res.json(req.adminSession);
+});
 
-ensureAdminTables().catch((error) => console.error("Admin tables ensure failed", error));
+router.get("/auth/access", requireAdminAuth, async (req, res, next) => {
+  try {
+    const access = await fetchAdminAccess(req.adminSession.admin.id);
+    res.json(access);
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.use(requireAdminAuth);
 
 router.get("/users", async (_req, res, next) => {
   try {
-    const [rows] = await pool.query("SELECT * FROM admin_users ORDER BY created_at DESC");
-    const [roleRows] = await pool.query(
-      `
-      SELECT aur.admin_user_id, ar.id AS role_id, ar.name
-      FROM admin_user_roles aur
-      INNER JOIN admin_roles ar ON ar.id = aur.role_id
-      `
-    );
-
-    const roleMap = roleRows.reduce((acc, row) => {
-      acc[row.admin_user_id] = acc[row.admin_user_id] || [];
-      acc[row.admin_user_id].push({ admin_roles: { id: row.role_id, name: row.name } });
-      return acc;
-    }, {});
-
-    res.json(
-      rows.map((user) => ({
-        ...user,
-        admin_user_roles: roleMap[user.id] || [],
-      }))
-    );
+    const users = await listAdminUsers();
+    res.json(users);
   } catch (error) {
     next(error);
   }
@@ -85,8 +74,8 @@ router.get("/users", async (_req, res, next) => {
 
 router.get("/roles", async (_req, res, next) => {
   try {
-    const [rows] = await pool.query("SELECT * FROM admin_roles ORDER BY created_at DESC");
-    res.json(rows);
+    const roles = await listAdminRoles();
+    res.json(roles);
   } catch (error) {
     next(error);
   }
@@ -94,8 +83,8 @@ router.get("/roles", async (_req, res, next) => {
 
 router.get("/permissions", async (_req, res, next) => {
   try {
-    const [rows] = await pool.query("SELECT * FROM admin_permissions ORDER BY resource ASC");
-    res.json(rows);
+    const permissions = await listAdminPermissions();
+    res.json(permissions);
   } catch (error) {
     next(error);
   }

@@ -28,7 +28,7 @@ export default function StatCard({
           <p className="text-3xl font-bold text-gray-900 mt-2">{value}</p>
           {trend && (
             <p className={`text-sm mt-2 ${trend.isPositive ? 'text-green-600' : 'text-red-600'}`}>
-              {trend.isPositive ? '↑' : '↓'} {trend.value}
+              {trend.isPositive ? '+' : '-'} {trend.value}
             </p>
           )}
         </div>

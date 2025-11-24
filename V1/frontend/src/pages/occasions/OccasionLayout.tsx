@@ -190,7 +190,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
   letterSpacing: "1.5px",
 }}>{feature.title}</h2>
               <p className="text-sm text-[#6b7f7a]"style={{ fontSize: "1rem", lineHeight: "1.5rem"}}>{feature.description}</p>
-              <div className="flex flex-wrap gap-4 pt-2"style={{paddingBottom:"14rem"}}>
+              <div className="flex flex-wrap gap-4 pt-2"style={{paddingBottom:"3rem"}}>
                 <button
                   type="button"
                   onClick={onPrimaryCta}

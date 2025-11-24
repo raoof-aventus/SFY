@@ -2,6 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
+@import "./fonts.css";
+
 @layer base {
   :root {
     --color-page-bg: #f5f1e8;
