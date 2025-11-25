@@ -82,12 +82,23 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
 
   return (
     <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
-      <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive' }}>
+      <h2 className="text-3xl sm:text-4xl mb-8" style={{
+  fontFamily: "'Caveat', cursive",
+  fontWeight: 700,
+  fontSize: "26px",
+}}>
         Step 1: Recipient Details
       </h2>
 
       <div className="mb-6">
-        <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
+        <label className="block text-lg mb-3 text-gray-700" style={{
+  fontFamily: "'Caveat', cursive",
+  fontWeight: 700,
+  marginBottom: "0.5rem",
+  marginTop: "10px",
+  fontSize: "22px",
+}}>
+
           Recipient Type*
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"style={{ width: "20rem" }}>
@@ -121,7 +132,13 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
       </div>
 
       <div className="mb-6">
-        <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
+        <label className="block text-lg mb-3 text-gray-700" style={{
+  fontFamily: "'Caveat', cursive",
+  fontWeight: 700,
+  marginBottom: "0.5rem",
+  marginTop: "10px",
+  fontSize: "22px",
+}}>
           Image Type*
         </label>
         <div className="flex flex-col sm:flex-row gap-4"style={{ width: "20rem" }}>
@@ -144,7 +161,13 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"style={{ width: "20rem" }}>
         <div>
-          <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
+          <label className="block text-lg mb-3 text-gray-700" style={{
+  fontFamily: "'Caveat', cursive",
+  fontWeight: 700,
+  marginBottom: "0.5rem",
+  marginTop: "10px",
+  fontSize: "22px",
+}}>
             Age Group*
           </label>
           <select
@@ -152,8 +175,13 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
             onChange={(event) => updateOrderData({ ageGroup: Number(event.target.value) })}
             disabled={!orderData.recipientType}
             className="w-full border-2 border-gray-300 rounded-xl px-0 py-2 focus:border-[#1a4d3f] focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
-            style={{ fontFamily: 'cursive' }}
-          >
+            style={{
+  fontFamily: "'Caveat', cursive",
+  fontWeight: 700,
+  marginBottom: "0.5rem",
+  marginTop: "10px",
+  fontSize: "22px",
+}}>
             <option value="" disabled>
               {orderData.recipientType ? 'Select age group' : 'Choose recipient type first'}
             </option>
@@ -165,7 +193,13 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
           </select>
         </div>
         <div>
-          <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
+          <label className="block text-lg mb-3 text-gray-700" style={{
+  fontFamily: "'Caveat', cursive",
+  fontWeight: 700,
+  marginBottom: "0.5rem",
+  marginTop: "10px",
+  fontSize: "22px",
+}}>
             Recipient Name*
           </label>
           <input
@@ -173,8 +207,13 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
             value={orderData.recipientName}
             onChange={(event) => updateOrderData({ recipientName: event.target.value })}
             className="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none"
-            style={{ fontFamily: 'cursive' }}
-          />
+            style={{
+  fontFamily: "'Caveat', cursive",
+  fontWeight: 700,
+  marginBottom: "0.5rem",
+  marginTop: "10px",
+  fontSize: "22px",
+}}/>
         </div>
       </div>
 

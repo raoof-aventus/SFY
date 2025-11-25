@@ -12,12 +12,13 @@ const colors = [
   '#f2efeb',
   '#fcc0c5',
   '#edb8cf',
+  '#d5e597',
   '#c8d9ee', 
   '#b99cc8',
   '#7564ab',
   '#c8713c',
   '#1848a0',
-  '#d5e597',
+  
 ];
 
 export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props) {
@@ -33,7 +34,7 @@ export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props
         <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
           Select Cover Colour*
         </label>
-        <div className="grid grid-cols-1 sm:grid-cols-10 gap-12"style={{ width: "20rem",gap:'4rem' }}>
+        <div className="grid grid-cols-1 sm:grid-cols-10 gap-12"style={{ width: "20rem",gap:'3.5rem' }}>
           {colors.map((color) => (
             <button
               key={color}
