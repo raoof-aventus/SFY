@@ -515,7 +515,14 @@ function AppContent() {
         <section className="bg-white py-20 px-4 sm:px-6" style={{paddingTop:"2.5rem",paddingBottom:"2.5rem"}}>
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-12 sm:mb-4">
-              <h3 className="text-[#5b7f74] font-cursive text-lg sm:text-xl mb-3 sm:mb-4" style={{ fontFamily: 'cursive' }}>
+              <h3 className="text-[#5b7f74] font-cursive text-lg sm:text-xl mb-3 sm:mb-4" style={{
+    textTransform: "capitalize",
+    letterSpacing: "2px",
+    fontSize: "22px",
+    color: "#23231e",
+    position: "relative",
+    fontFamily: "Pacifico, cursive",
+  }}>
                 Steps
               </h3>
               <div className="relative">
