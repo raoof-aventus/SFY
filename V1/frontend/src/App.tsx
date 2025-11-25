@@ -621,7 +621,7 @@ function AppContent() {
                     src={src}
                     alt={label}
                     className="w-full object-cover rounded-2xl transition-transform duration-200 group-hover:scale-100"
-                    style={{width:"100%"}}
+                    style={{width:"100%",}}
                   />
                   <p className="pointer-events-none absolute left-1/2 bottom-4 -translate-x-1/2 rounded-full bg-white/70 px-3 py-1 text-[11px] uppercase tracking-[0.3em] text-[#1a4d3a] opacity-0 transition duration-200 group-hover:opacity-100">
                     {label}

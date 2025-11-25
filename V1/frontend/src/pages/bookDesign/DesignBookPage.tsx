@@ -40,7 +40,7 @@ const parseBookDraftPayload = (rawPayload?: string | null): BookDraftPayload | n
 
 export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
   const [session] = useState<StoredUserSession | null>(() => loadUserSession());
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const draftIdParam = searchParams.get('draftId');
   const initialDraftId = draftIdParam ? Number(draftIdParam) : null;
   const { persistDraft, registerDraft } = useProjectDraftPersist({
@@ -55,6 +55,46 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
   const [draftError, setDraftError] = useState<string | null>(null);
   const autosaveEnabled = Boolean(session?.id);
   const lastSavedRef = useRef<string>('');
+  const [hasAutoLoadedLatestDraft, setHasAutoLoadedLatestDraft] = useState(false);
+
+  useEffect(() => {
+    if (!session?.id || draftIdParam || hasAutoLoadedLatestDraft) {
+      return;
+    }
+    setDraftError(null);
+    setHasAutoLoadedLatestDraft(true);
+    const controller = new AbortController();
+
+    const fetchLatestDraft = async () => {
+      try {
+        const response = await fetch(
+          `${projectDraftsBaseUrl}?userId=${session.id}&projectType=book&limit=1`,
+          { signal: controller.signal },
+        );
+        if (!response.ok) {
+          throw new Error('Unable to load your saved project.');
+        }
+        const drafts = (await response.json()) as DraftRecord[];
+        if (!drafts.length) {
+          return;
+        }
+        const [latest] = drafts;
+        setSearchParams((previous) => {
+          const next = new URLSearchParams(previous);
+          next.set('draftId', String(latest.id));
+          return next;
+        }, { replace: true });
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          return;
+        }
+        console.warn('Failed to load latest book draft', error);
+      }
+    };
+
+    void fetchLatestDraft();
+    return () => controller.abort();
+  }, [draftIdParam, hasAutoLoadedLatestDraft, session?.id, setSearchParams]);
 
   const updateOrderData = useCallback((updates: Partial<OrderData> | ((previous: OrderData) => Partial<OrderData>)) => {
     setOrderData((previous) => {
@@ -166,7 +206,7 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
           />
         );
     }
-  }, [currentStep, goBack, goNext, orderData, updateOrderData]);
+  }, [currentStep, goBack, goNext, orderData, updateOrderData, onNavigateHome]);
 
   const isFinalStep = currentStep === 7;
 
@@ -189,14 +229,6 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
   //       return 'Share delivery details so we can finalise your order.';
   //   }
   // }, [currentStep]);
-
-  if (isLoadingDraft) {
-    return (
-      <main className="min-h-screen bg-[#f5f1e8] flex items-center justify-center px-4 py-10">
-        <p className="text-sm text-[#1a4d3a]">Loading your saved book design...</p>
-      </main>
-    );
-  }
 
   useEffect(() => {
     if (!autosaveEnabled) {
@@ -235,6 +267,14 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
     }, 1200);
     return () => window.clearTimeout(timer);
   }, [autosaveEnabled, currentStep, orderData, persistDraft]);
+
+  if (isLoadingDraft) {
+    return (
+      <main className="min-h-screen bg-[#f5f1e8] flex items-center justify-center px-4 py-10">
+        <p className="text-sm text-[#1a4d3a]">Loading your saved book design...</p>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-[#f5f1e8] py-2 px-4 sm:px-6">

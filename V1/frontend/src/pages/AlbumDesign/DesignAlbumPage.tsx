@@ -65,7 +65,7 @@ const parseAlbumDraftPayload = (rawPayload?: string | null): AlbumDraftPayload |
 
 const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlbumPageProps) => {
   const [session] = useState<StoredUserSession | null>(() => loadUserSession());
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const draftIdParam = searchParams.get('draftId');
   const initialDraftId = draftIdParam ? Number(draftIdParam) : null;
   const { persistDraft, registerDraft, projectKey } = useProjectDraftPersist({
@@ -87,6 +87,48 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
   const [draftBootstrap, setDraftBootstrap] = useState<DraftBootstrap | null>(null);
   const [isLoadingDraft, setLoadingDraft] = useState(false);
   const [draftError, setDraftError] = useState<string | null>(null);
+  const [hasAutoLoadedLatestDraft, setHasAutoLoadedLatestDraft] = useState(false);
+
+  useEffect(() => {
+    setHasAutoLoadedLatestDraft(false);
+  }, [session?.id]);
+
+  useEffect(() => {
+    if (!session?.id || draftIdParam || hasAutoLoadedLatestDraft) {
+      return;
+    }
+    setHasAutoLoadedLatestDraft(true);
+    const controller = new AbortController();
+    const loadLatestDraft = async () => {
+      const response = await fetch(
+        `${projectDraftsBaseUrl}?userId=${session.id}&projectType=album&limit=1`,
+        { signal: controller.signal }
+      );
+      if (!response.ok) {
+        throw new Error('Unable to load your saved project.');
+      }
+      const drafts = (await response.json()) as DraftRecord[];
+      if (!drafts.length) {
+        return;
+      }
+      const [latest] = drafts;
+      setSearchParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          next.set('draftId', String(latest.id));
+          return next;
+        },
+        { replace: true }
+      );
+    };
+    void loadLatestDraft().catch((error) => {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        return;
+      }
+      console.warn('Failed to auto-load latest album draft', error);
+    });
+    return () => controller.abort();
+  }, [draftIdParam, hasAutoLoadedLatestDraft, session?.id, setSearchParams]);
 
   const notifyChrome = useCallback(
     (nextStep: Step) => {
