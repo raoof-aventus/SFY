@@ -1,11 +1,11 @@
-import { ReactNode, cloneElement, isValidElement, useEffect, useState } from 'react';
+import { cloneElement, isValidElement, ReactElement, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Sparkles, UploadCloud } from 'lucide-react';
-
+import { motion } from "framer-motion";
 type StepCard = {
   title: string;
   description: string;
   accentColor: string;
-  icon?: ReactNode;
+  icon?: ReactElement;
 };
 
 type GallerySlide = {
@@ -46,7 +46,11 @@ type OccasionLayoutProps = {
   onSecondaryCta?: () => void;
 };
 
-const defaultIcons = [<UploadCloud key="upload" size={20} />, <Sparkles key="sparkle" size={20} />, <BookOpen key="book" size={20} />];
+const defaultIcons: ReactElement[] = [
+  <UploadCloud key="upload" size={20} />,
+  <Sparkles key="sparkle" size={20} />,
+  <BookOpen key="book" size={20} />,
+];
 
 export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: OccasionLayoutProps) => {
   const { hero, feature, steps, faqs } = content;
@@ -215,96 +219,109 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
         </div>
       </section>
 
-        <section
-          className="mt-16 bg-[#f5eedc]"
+        
+
+<section className="bg-[#f5eedc] pt-20 pb-10">
+  <div className="mx-auto max-w-7xl px-4 sm:px-6">
+    <div className="grid gap-12 lg:grid-cols-[3fr_7fr] lg:items-start">
+
+      {/* LEFT SIDE TEXT */}
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+        viewport={{ once: true }}
+        className="space-y-6"
+      >
+        <p
+          className="text-lg font-semibold uppercase tracking-[0.4em]"
           style={{
-            marginTop: '0rem',
+            textTransform: "capitalize",
+            letterSpacing: "2px",
+            fontSize: "22px",
+            color: "#23231e",
+            fontFamily: "Pacifico, cursive",
           }}
         >
-          <div
-            className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20"
-            style={{
-              paddingLeft: '0.5rem',
-              paddingRight: '4.5rem',
-              paddingTop: '5rem',
-              paddingBottom: '2rem',
-            }}
-          >
-            <div
-              className="grid gap-10 lg:grid-cols-[3fr_7fr] lg:items-start"
+          How Love Flows
+        </p>
+
+        <h3
+          className="text-4xl font-serif text-[#133a27] sm:text-5xl"
+          style={{
+            fontWeight: 500,
+            textTransform: "capitalize",
+            fontSize: "36px",
+            color: "#133a27",
+            letterSpacing: "1.5px",
+          }}
+        >
+          How It Works
+        </h3>
+
+        <p className="max-w-lg text-base leading-relaxed text-[#5b6861]">
+          Simply share your photos, words, and special memories with us, and our team will thoughtfully design them into a storybook or album.
+        </p>
+      </motion.div>
+
+      {/* RIGHT SIDE BOXES */}
+      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {steps.map((step, index) => {
+          const iconElement = step.icon ?? defaultIcons[index % defaultIcons.length];
+
+          return (
+            <motion.article
+              key={step.title}
+              initial={{ opacity: 0, y: 50 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7, delay: index * 0.2 }}
+              whileHover={{ y: -8 }}
+              className="flex flex-col justify-between rounded-[28px] p-6 text-white shadow-xl transition-all"
               style={{
-                marginRight: '-8rem',
-                marginLeft: '-4rem',
+                backgroundColor: step.accentColor,
+                boxShadow: `0 20px 40px -15px ${step.accentColor}60`,
               }}
             >
-              <div className="space-y-6 lg:pr-8" style={{ paddingBottom: '2rem' }}>
-                <p
-                  className="text-lg font-semibold uppercase tracking-[0.4em]"
-                  style={{
-                    textTransform: 'capitalize',
-                    letterSpacing: '2px',
-                    fontSize: '22px',
-                    color: '#23231e',
-                    position: 'relative',
-                    fontFamily: 'Pacifico, cursive',
-                  }}
+              <motion.div
+                className="flex items-center justify-between"
+                animate={{ y: [0, -3, 0] }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              >
+                <div
+                  className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-[#133a27] shadow"
                 >
-                  How Love Flows
-                </p>
-                <h3
-                  className="text-4xl font-serif text-[#133a27] sm:text-5xl"
-                  style={{
-                    fontWeight: 500,
-                    textTransform: 'capitalize',
-                    fontSize: '36px',
-                    color: '#133a27',
-                    marginTop: '3px',
-                    marginBottom: '0',
-                    letterSpacing: '1.5px',
-                  }}
-                >
-                  How It Works
-                </h3>
-                <p className="max-w-lg text-base leading-relaxed text-[#5b6861]">
-                  Simply share your photos, words, and special memories with us, and our team will thoughtfully design
-                  them into a storybook or album that mirrors the warmth of your love.
+                  <span className="text-xl">
+                    {isValidElement(iconElement)
+                      ? cloneElement(iconElement, { size: 18 })
+                      : iconElement}
+                  </span>
+                </div>
+
+                <span className="text-xs font-semibold tracking-[0.3em] text-white/75">
+                  Step {index + 1}
+                </span>
+              </motion.div>
+
+              <div className="mt-6 space-y-3">
+                <h4 className="text-xl font-semibold">{step.title}</h4>
+                <p className="text-sm leading-relaxed text-white/90">
+                  {step.description}
                 </p>
               </div>
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {steps.map((step, index) => {
-                  const iconElement = step.icon ?? defaultIcons[index % defaultIcons.length];
-                  return (
-                    <article
-                      key={step.title}
-                      className="flex h-full flex-col justify-between rounded-[28px] p-6 text-white shadow-[0_25px_45px_-20px_rgba(0,0,0,0.75)] transition hover:-translate-y-0.5 hover:shadow-[0_30px_55px_-25px_rgba(0,0,0,0.6)]"
-                      style={{
-                        backgroundColor: step.accentColor,
-                        boxShadow: `0 24px 50px -30px ${step.accentColor}aa`,
-                        ...(index === 0 || index === 2 ? { marginTop: '50%' } : index === 1 ? { marginBottom: '50px' } : {}),
-                      }}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div
-                          className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-[#133a27]"
-                          style={{ boxShadow: '0 10px 30px -10px rgba(0, 0, 0, 0.35)' }}
-                        >
-                          <span className="text-xl" style={{ color: '#133a27' }}>
-                            {isValidElement(iconElement) ? cloneElement(iconElement, { size: 18 }) : iconElement}
-                          </span>
-                        </div>
-                        <span className="text-xs font-semibold tracking-[0.4em] text-white/80">Step {index + 1}</span>
-                      </div>
-                      <div className="mt-6 space-y-3">
-                        <h4 className="text-xl font-semibold">{step.title}</h4>
-                        <p className="text-sm leading-relaxed text-white/90">{step.description}</p>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </section>
+            </motion.article>
+          );
+        })}
+      </div>
+
+    </div>
+  </div>
+</section>
+
 
       {faqs?.length ? (
         <section className="mx-auto mt-16 max-w-5xl px-4 sm:px-6"style={{marginTop: "9rem"}}>

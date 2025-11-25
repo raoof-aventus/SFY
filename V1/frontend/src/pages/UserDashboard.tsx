@@ -1,7 +1,7 @@
 import { ArrowRight, Bookmark, Package2, UsersRound } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import useProtectedSession from '../hooks/useProtectedSession';
-import type { ComponentType } from 'react';
 
 type UserDashboardProps = {
   onNavigateHome: () => void;
@@ -13,7 +13,7 @@ type DashboardSection = {
   title: string;
   description: string;
   path: string;
-  icon: ComponentType<{ size?: number }>;
+  icon: LucideIcon;
   accent: string;
 };
 
