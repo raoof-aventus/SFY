@@ -7,14 +7,14 @@ type FaqsPageProps = {
 
 const faqs = [
   {
-    question: 'How long does it take to receive my order?',
+    question: 'Can I add my own photos and words?',
     answer:
-      'On average, 7–10 business days, depending on customization and location. We keep you updated every step of the way.',
+      'Yes! Everything is customizable—you decide exactly what goes in',
   },
   {
-    question: 'How can an album preserve memories forever?',
+    question: 'How long does it take to receive my order?',
     answer:
-      'Photos on a phone may fade with time, but an album you can hold in your hands keeps your memories alive for generations.',
+      'On average, 7–10 business days, depending on customization and location.',
   },
   {
     question: 'What makes Stories for You unique?',
@@ -22,14 +22,19 @@ const faqs = [
       'We blend premium printing, thoughtful design, and your personal memories into creations that will remain meaningful for years to come.',
   },
   {
-    question: 'What if I want to make changes after placing the order?',
-    answer:
-      'Once you place the order, our team will connect with you. At that time, you can share any changes or updates you’d like, and we’ll make sure to incorporate them.',
-  },
-  {
     question: 'Is there a limit to the number of photos I can include?',
     answer:
       'The number of photos depends on the number of pages. Each album can include up to approximately 70 photos.',
+  },
+  {
+    question: 'How Can an album preserve memories forever?',
+    answer:
+      'Photos on a phone may fade with time, but an album you can hold in your hands keeps your memories alive for generations.',
+  },
+  {
+    question: 'What if I want to make changes after placing the order?',
+    answer:
+      'Once you place the order, our team will connect with you. At that time, you can share any changes or updates you’d like, and we’ll make sure to incorporate them.',
   },
   {
     question: 'Is my payment information safe?',

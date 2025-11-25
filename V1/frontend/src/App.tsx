@@ -85,24 +85,34 @@ const relationshipSlides = [
 
 const homeFaqs = [
   {
-    question: 'How long does it take to design my book?',
+    question: 'Can I add my own photos and words?',
     answer:
-      'Once we receive your photos and captions, most layouts are ready for review within 48 hours.',
+      'Yes! Everything is customizable—you decide exactly what goes in',
   },
   {
-    question: 'Can I request revisions after seeing the draft?',
+    question: 'How long does it take to receive my order?',
     answer:
-      'Absolutely. You get complimentary revisions so the final layout feels true to your story.',
+      'On average, 7–10 business days, depending on customization and location.',
   },
   {
-    question: 'Do you help me choose the right theme?',
+    question: 'What makes Stories for You unique?',
     answer:
-      'Yes, our designers recommend fonts, colors, and pacing that match the occasion and relationship.',
+      'We blend premium printing, thoughtful design, and your personal memories into creations that will remain meaningful for years to come.',
   },
   {
-    question: 'What file formats do you accept?',
+    question: 'Is there a limit to the number of photos I can include?',
     answer:
-      'High-resolution phone photos, PNGs, and JPEGs work best; just drag and drop them when you start.',
+      'The number of photos depends on the number of pages. Each album can include up to approximately 70 photos.',
+  },
+  {
+    question: 'How Can an album preserve memories forever?',
+    answer:
+      'Photos on a phone may fade with time, but an album you can hold in your hands keeps your memories alive for generations.',
+  },
+  {
+    question: 'What if I want to make changes after placing the order?',
+    answer:
+      'Once you place the order, our team will connect with you. At that time, you can share any changes or updates you’d like, and we’ll make sure to incorporate them.',
   },
 ];
 
@@ -681,7 +691,7 @@ function AppContent() {
                       aria-expanded={isActive}
                       aria-controls={answerId}
                       onClick={() => handleToggleFaq(index)}
-                      className="flex w-full items-center gap-4 rounded-[36px] px-6 py-5 text-left sm:px-10"
+                      className="flex w-full items-center gap-4 rounded-[12px] px-6 py-5 text-left sm:px-10"style={{paddingTop:"5px", paddingBottom:"5px"}}
                     >
                       <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#f0e7cf] text-lg font-semibold text-[#1a4d3a]">
                         ?
