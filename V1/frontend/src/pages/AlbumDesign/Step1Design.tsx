@@ -63,17 +63,21 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[2fr_1fr]">
         <section className="rounded-3xl border border-[#e0eadf] bg-white px-6 py-8 shadow-2xl shadow-[#1a4d3a]/10 sm:px-8 lg:px-10">
           <header className="mb-8 text-center sm:text-left">
-            <h1 className="text-2xl sm:text-3xl text-[#1a4d3a] canyon-font">
+            <h1 className="text-2xl sm:text-3xl text-[#1a4d3a] canyon-font"style={{
+  fontSize: "2.875rem",
+  lineHeight: "2.25rem",
+}}>
               Design Your Album
             </h1>
-            <p className="mt-2 text-sm text-[#6b7f7a]">
-              Personalise your cover and instantly preview how your keepsake will look before it goes to print.
-            </p>
+            
           </header>
 
           <form className="space-y-10" onSubmit={handleSubmit}>
             <fieldset className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              <div className="flex flex-col gap-2 text-sm text-[#1a4d3a]">
+              <div className="flex flex-col gap-2 text-sm text-[#1a4d3a]"style={{
+  fontSize: "1.875rem",
+  lineHeight: "2.25rem",
+}}>
                 <span className="canyon-font">Choose Cover Photo*</span>
                 <button
                   type="button"
@@ -100,11 +104,14 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   <p className="text-xs font-semibold text-red-600">Upload failed. Please try again.</p>
                 )}
                 {!isCoverPhotoCustom && (
-                  <p className="text-xs font-semibold text-red-600">Upload a custom cover photo before continuing.</p>
+                  <p className="text-xs font-semibold text-red-600">Upload a custom cover</p>
                 )}
               </div>
 
-              <label className="flex flex-col gap-2 text-sm font-semibold text-[#1a4d3a]">
+              <label className="flex flex-col gap-2 text-sm font-semiitalic text-[#1a4d3a]"style={{
+  fontSize: "1.875rem",
+  lineHeight: "2.25rem",
+}}>
                 <span className="canyon-font">Album Title*</span>
                 <input
                   type="text"
@@ -116,7 +123,10 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                 {!trimmedTitle && <p className="text-xs font-semibold text-red-600">Album title is required.</p>}
               </label>
 
-              <label className="flex flex-col gap-2 text-sm font-semibold text-[#1a4d3a]">
+              <label className="flex flex-col gap-2 text-sm font-semiitalic text-[#1a4d3a]"style={{
+  fontSize: "1.875rem",
+  lineHeight: "2.25rem",
+}}>
                 <span className="canyon-font">Album Sub Title </span>
                 <input
                   type="text"
@@ -132,7 +142,10 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
             </fieldset>
 
             <section>
-              <p className="mb-4 text-sm font-semibold text-[#1a4d3a] canyon-font">
+              <p className="mb-4 text-sm font-semiitalic text-[#1a4d3a] canyon-font" style={{
+  fontSize: "1.875rem",
+  lineHeight: "2.25rem",
+}}>
                 Select Cover Color*
               </p>
               <div className="flex flex-wrap gap-3">
@@ -154,7 +167,10 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
             </section>
 
             <section>
-              <p className="mb-4 text-sm font-semibold text-[#1a4d3a] canyon-font">
+              <p className="mb-4 text-sm font-semiitalic text-[#1a4d3a] canyon-font" style={{
+  fontSize: "1.875rem",
+  lineHeight: "2.25rem",
+}}>
                 Select a Font*
               </p>
               <div className="flex flex-wrap gap-4">
@@ -177,7 +193,10 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
             </section>
 
             <section>
-              <label className="flex flex-col gap-3 text-sm font-semibold text-[#1a4d3a]">
+              <label className="flex flex-col gap-3 text-sm font-semiitalic text-[#1a4d3a] canyon-font" style={{
+  fontSize: "1.875rem",
+  lineHeight: "2.25rem",
+}}>
                 <span className="canyon-font">Special Notes*</span>
                 <textarea
                   rows={4}
@@ -192,7 +211,10 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
             </section>
 
             <section>
-              <p className="mb-2 text-sm font-semibold text-[#1a4d3a] canyon-font">
+              <p className="mb-2 text-sm font-semiitalic text-[#1a4d3a] canyon-font" style={{
+  fontSize: "1.875rem",
+  lineHeight: "2.25rem",
+}}>
                 Select number of pages*
               </p>
               <div className="flex flex-wrap gap-4">
