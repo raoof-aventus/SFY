@@ -1,28 +1,10 @@
+@import './font.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  @font-face {
-    font-family: 'Candal';
-    src: url('sandbox:/mnt/data/Candal.ttf') format('truetype');
-  }
-
-  @font-face {
-    font-family: 'Luna';
-    src: url('sandbox:/mnt/data/Luna.ttf') format('truetype');
-  }
-
-  @font-face {
-    font-family: 'Buffulo';
-    src: url('sandbox:/mnt/data/Buffulo.ttf') format('truetype');
-  }
-
-  @font-face {
-    font-family: 'Rumba';
-    src: url('sandbox:/mnt/data/Rumba.ttf') format('truetype');
-  }
-
   :root {
     --color-page-bg: #f5f1e8;
     --color-surface: #ffffff;

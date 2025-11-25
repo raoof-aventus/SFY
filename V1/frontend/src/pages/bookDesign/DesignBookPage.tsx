@@ -277,7 +277,7 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
 
           {!isFinalStep && (
             <div className="w-full lg:basis-[20%] flex justify-center">
-              <BookPreview orderData={orderData} />
+          <BookPreview orderData={orderData} currentStep={currentStep} />
             </div>
           )}
         </div>

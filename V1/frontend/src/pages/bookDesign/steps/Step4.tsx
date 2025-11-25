@@ -7,42 +7,52 @@ type Step4Props = {
   onBack: () => void;
 };
 
-const fonts = ['Cursive', 'Regant', 'MOON', 'BREEZE'] as const;
+const fonts = ['Canyon', 'Moon', 'Rova', 'Ember'] as const;
+type FontLabel = (typeof fonts)[number];
+
+const fontFamilyMap: Record<FontLabel, string> = {
+  Canyon: "'Buffalo', cursive",
+  Moon: "'Luna', cursive",
+  Rova: "'Rumba', cursive",
+  Ember: "'Candal', cursive",
+};
+
 const MAX_DESCRIPTION = 500;
 
 export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props) {
   const canProceed = Boolean(orderData.font) && orderData.storyDescription.trim().length > 0;
   const charCount = orderData.storyDescription.length;
+  
 
   return (
     <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
-      <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive' }}>
+      <h2 className="text-3xl sm:text-4xl mb-8" >
         Step 4: Customisation
       </h2>
 
       <div className="mb-6">
-        <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
+        <label className="block text-lg mb-3 text-gray-700">
           Select a font*
         </label>
         <div className="flex flex-col sm:flex-row gap-3"style={{ width: "20rem" }}>
-          {fonts.map((font) => (
-            <button
-              key={font}
-              type="button"
-              onClick={() => updateOrderData({ font })}
-              className={`flex-1 border-2 rounded-xl px-6 py-4 transition-all ${
-                orderData.font === font ? 'border-[#1a4d3f] bg-black text-white' : 'border-gray-300 bg-black text-white hover:border-gray-400'
-              }`}
-              style={{ fontFamily: 'cursive' }}
-            >
-              {font}
-            </button>
-          ))}
+            {fonts.map((font) => (
+              <button
+                key={font}
+                type="button"
+                onClick={() => updateOrderData({ font })}
+                className={`flex-1 border-2 rounded-xl px-6 py-4 transition-all ${
+                  orderData.font === font ? 'border-[#1a4d3f] bg-black text-white' : 'border-gray-300 bg-black text-white hover:border-gray-400'
+                }`}
+                style={{ fontFamily: fontFamilyMap[font] }}
+              >
+                {font}
+              </button>
+            ))}
         </div>
       </div>
 
       <div className="mb-6">
-        <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
+        <label className="block text-lg mb-3 text-gray-700" >
           Describe Your Story*
         </label>
         <textarea
@@ -54,21 +64,21 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
             }
           }}
           className="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none min-h-32"
-          style={{ fontFamily: 'cursive' }}
+          
           placeholder="Tell us about your story..."
         />
-        <p className="text-sm text-gray-600 mt-1" style={{ fontFamily: 'cursive' }}>
+        <p className="text-sm text-gray-600 mt-1" >
           {charCount} / {MAX_DESCRIPTION}
         </p>
       </div>
 
       <div className="mb-6 space-y-4">
-        <label className="block text-lg text-gray-700" style={{ fontFamily: 'cursive' }}>
+        <label className="block text-lg text-gray-700" >
           Personalise the Cover
         </label>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2"style={{ width: "20rem" }}>
           <div>
-            <p className="text-sm text-gray-500 mb-1" style={{ fontFamily: 'cursive' }}>
+            <p className="text-sm text-gray-500 mb-1" >
               Title
             </p>
             <input
@@ -76,11 +86,11 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
               value={orderData.customTitle}
               onChange={(event) => updateOrderData({ customTitle: event.target.value })}
               className="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none"
-              style={{ fontFamily: 'cursive' }}
+             
             />
           </div>
           <div>
-            <p className="text-sm text-gray-500 mb-1" style={{ fontFamily: 'cursive' }}>
+            <p className="text-sm text-gray-500 mb-1" >
               Subtitle (optional)
             </p>
             <input
@@ -88,7 +98,7 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
               value={orderData.customSubtitle}
               onChange={(event) => updateOrderData({ customSubtitle: event.target.value })}
               className="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none"
-              style={{ fontFamily: 'cursive' }}
+              
             />
           </div>
         </div>
@@ -99,7 +109,7 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
           type="button"
           onClick={onBack}
           className="px-6 sm:px-8 py-3 bg-gray-400 text-white rounded-full hover:bg-gray-500 transition-colors"
-          style={{ fontFamily: 'cursive' }}
+       
         >
           Back
         </button>
@@ -108,7 +118,7 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
           onClick={onNext}
           disabled={!canProceed}
           className="px-6 sm:px-8 py-3 bg-[#1a4d3f] text-white rounded-full hover:bg-[#2a5d4f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          style={{ fontFamily: 'cursive' }}
+        
         >
           Next Step
         </button>

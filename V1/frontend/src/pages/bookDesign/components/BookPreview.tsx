@@ -6,21 +6,17 @@ import childOriginal from '../../../assets/design-your-story/Child.png';
 
 type BookPreviewProps = {
   orderData: OrderData;
+  currentStep: number;
 };
 
-const getFontFamily = (font: string) => {
-  switch (font) {
-    case 'Regant':
-      return 'serif';
-    case 'MOON':
-      return 'fantasy';
-    case 'BREEZE':
-      return 'sans-serif';
-    case 'Cursive':
-    default:
-      return 'cursive';
-  }
+const bookFontFamilyMap: Record<string, string> = {
+  Canyon: "'Buffalo', cursive",
+  Moon: "'Luna', cursive",
+  Rova: "'Rumba', cursive",
+  Ember: "'Candal', cursive",
 };
+
+const getFontFamily = (font: string) => bookFontFamilyMap[font] ?? 'cursive';
 
 const getPreviewImage = (recipientType: RecipientType, imageType: ImageType) => {
   if (recipientType === 'CHILD') {
@@ -34,7 +30,8 @@ const getPreviewImage = (recipientType: RecipientType, imageType: ImageType) => 
   return undefined;
 };
 
-export function BookPreview({ orderData }: BookPreviewProps) {
+export function BookPreview({ orderData, currentStep }: BookPreviewProps) {
+  const displayRecipientPreview = currentStep === 1;
   const coverColor = orderData.coverColor || '#0d3b2e';
   const displayTitle = orderData.customTitle || 'Stories For Your';
   const displaySubtitle = orderData.customSubtitle || '2025';
@@ -71,10 +68,10 @@ export function BookPreview({ orderData }: BookPreviewProps) {
       <div className="flex flex-col items-center gap-6">
         <div
           className="relative overflow-hidden rounded-1xl shadow-2xl border border-black/5 transition-all duration-300 "
-          style={{ backgroundColor: coverColor, width: `${previewWidthRem}rem` }}
+          style={{ backgroundColor: coverColor, width: `${previewWidthRem}rem`, borderRadius: "2px 25px 25px 2px" }}
         >
           <div style={{ height: `${previewHeightRem}rem`, width: '65%', margin: '2px auto' }}>
-            {previewImage ? (
+            {displayRecipientPreview && previewImage ? (
               <img
                 src={previewImage}
                 alt={`${recipientLabel} ${imageStyleLabel} preview`}

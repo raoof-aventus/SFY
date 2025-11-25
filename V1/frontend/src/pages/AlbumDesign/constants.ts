@@ -6,12 +6,12 @@ export const coverColors = [
   '#f2efeb',
   '#fcc0c5',
   '#edb8cf',
+  '#d5e597',
   '#c8d9ee', 
   '#b99cc8',
   '#7564ab',
   '#c8713c',
   '#1848a0',
-  '#d5e597',
 ];
 
 export type FontOption = {
@@ -25,20 +25,16 @@ export const fontOptions: FontOption[] = [
     fontFamily: "'Buffalo', cursive",
   },
   {
-    label: 'Regant',
-    fontFamily: "'London', serif",
+    label: 'Moon',
+    fontFamily: "'Luna', cursive",
   },
   {
-    label: 'moon',
-    fontFamily: "'Luna', sans-serif",
-  },
-  {
-    label: 'Breeze',
-    fontFamily: "'Twister', cursive",
+    label: 'Rova',
+    fontFamily: "'Rumba', cursive",
   },
   {
     label: 'Ember',
-    fontFamily: "'Candal', sans-serif",
+    fontFamily: "'Candal', cursive",
   },
 ];
 
