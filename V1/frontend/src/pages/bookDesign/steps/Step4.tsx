@@ -17,11 +17,14 @@ const fontFamilyMap: Record<FontLabel, string> = {
   Ember: "'Candal', cursive",
 };
 
-const MAX_DESCRIPTION = 500;
+const MIN_DESCRIPTION = 500;
+const MAX_DESCRIPTION = 2000;
 
 export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props) {
-  const canProceed = Boolean(orderData.font) && orderData.storyDescription.trim().length > 0;
+  const trimmedDescription = orderData.storyDescription.trim();
   const charCount = orderData.storyDescription.length;
+  const isDescriptionAtLeastMin = trimmedDescription.length >= MIN_DESCRIPTION;
+  const canProceed = Boolean(orderData.font) && isDescriptionAtLeastMin;
   
 
   return (
@@ -64,11 +67,20 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
             }
           }}
           className="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none min-h-32"
-          
           placeholder="Tell us about your story..."
+          minLength={MIN_DESCRIPTION}
+          maxLength={MAX_DESCRIPTION}
+          required
         />
-        <p className="text-sm text-gray-600 mt-1" >
+        <p className="text-sm text-gray-600 mt-1">
           {charCount} / {MAX_DESCRIPTION}
+        </p>
+        <p
+          className={`text-sm mt-1 ${
+            !isDescriptionAtLeastMin ? 'text-red-600' : 'text-gray-600'
+          }`}
+        >
+          Minimum {MIN_DESCRIPTION} characters required, maximum {MAX_DESCRIPTION}.
         </p>
       </div>
 
