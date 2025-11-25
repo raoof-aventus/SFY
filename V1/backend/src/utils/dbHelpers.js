@@ -9,7 +9,42 @@ async function ensureTable(createSql) {
   }
 }
 
+function normalizeColumnInput(columns) {
+  return columns
+    .split(",")
+    .map((column) => column.replace(/`/g, "").trim())
+    .filter(Boolean);
+}
+
 async function ensureIndex(tableName, indexName, columns) {
+  const columnList = normalizeColumnInput(columns);
+  if (!columnList.length) {
+    console.warn(`Skipping index ${indexName} on ${tableName}: no columns provided`);
+    return;
+  }
+
+  const placeholderList = columnList.map(() => "?").join(", ");
+  const [columnMetaRows] = await pool.query(
+    `
+    SELECT column_name
+    FROM information_schema.columns
+    WHERE table_schema = DATABASE()
+      AND table_name = ?
+      AND column_name IN (${placeholderList})
+    `,
+    [tableName, ...columnList]
+  );
+
+  const existingColumns = new Set(columnMetaRows.map((row) => (row.column_name || "").toLowerCase()));
+  const missingColumns = columnList.filter((column) => !existingColumns.has(column.toLowerCase()));
+
+  if (missingColumns.length) {
+    console.warn(
+      `Skipping index ${indexName} on ${tableName}: missing column(s) ${missingColumns.join(", ")}`
+    );
+    return;
+  }
+
   const statement = `CREATE INDEX \`${indexName}\` ON \`${tableName}\` (${columns})`;
   try {
     await pool.query(statement);
