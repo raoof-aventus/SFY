@@ -294,7 +294,7 @@ const UserProfilePage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dash
   const formattedCreatedAt = formatDate(displayedProfile.created_at);
 
   return (
-    <main className="bg-[#f5f1e8] px-4 py-10 sm:px-6">
+    <main className="bg-[#f4efdc] px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-5xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e7e4] pb-4">
           <div>
@@ -308,14 +308,14 @@ const UserProfilePage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dash
             <button
               type="button"
               onClick={onNavigateDashboard}
-              className="rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#1a4d3a] hover:bg-[#f5f1e8]"
+              className="rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#133a27] hover:bg-[#f4efdc]"
             >
               Dashboard
             </button>
             <button
               type="button"
               onClick={onNavigateHome}
-              className="rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#1a4d3a] hover:bg-[#f5f1e8]"
+              className="rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#133a27] hover:bg-[#f4efdc]"
             >
               Home
             </button>
@@ -340,7 +340,7 @@ const UserProfilePage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dash
             <>
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f1eee6]">
-                  <UsersRound className="text-[#1a4d3a]" />
+                  <UsersRound className="text-[#133a27]" />
                 </div>
                 <div>
                   <p className="text-lg font-semibold text-[#1a1b1f]">{displayedProfile.name}</p>
@@ -375,7 +375,7 @@ const UserProfilePage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dash
         <section className="space-y-4 rounded-3xl border border-[#e2e7e4] bg-white p-6 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f1eee6]">
-              <CheckCircle className="text-[#1a4d3a]" />
+              <CheckCircle className="text-[#133a27]" />
             </div>
             <div>
               <p className="text-base font-semibold text-[#1a1b1f]">Update profile</p>
@@ -386,44 +386,44 @@ const UserProfilePage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dash
           </div>
 
           {statusMessage && (
-            <div className="rounded-2xl bg-[#e8f5ef] px-4 py-3 text-sm text-[#1a4d3a]">
+            <div className="rounded-2xl bg-[#e8f5ef] px-4 py-3 text-sm text-[#133a27]">
               {statusMessage}
             </div>
           )}
 
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="text-sm font-semibold text-[#1a4d3a]">
+              <label className="text-sm font-semibold text-[#133a27]">
                 Full Name<span className="text-[#e07a5f]">*</span>
                 <input
                   type="text"
                   value={formValues.name}
                   onChange={handleFieldChange('name')}
-                  className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/30"
+                  className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/30"
                   placeholder="Your Name"
                 />
               </label>
-              <label className="text-sm font-semibold text-[#1a4d3a]">
+              <label className="text-sm font-semibold text-[#133a27]">
                 Email ID
                 <input
                   type="email"
                   value={formValues.email_id}
                   onChange={handleFieldChange('email_id')}
-                  className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/30"
+                  className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/30"
                   placeholder="name@example.com"
                 />
               </label>
-              <label className="text-sm font-semibold text-[#1a4d3a]">
+              <label className="text-sm font-semibold text-[#133a27]">
                 City<span className="text-[#e07a5f]">*</span>
                 <input
                   type="text"
                   value={formValues.city}
                   onChange={handleFieldChange('city')}
-                  className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/30"
+                  className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/30"
                   placeholder="City"
                 />
               </label>
-              <label className="text-sm font-semibold text-[#1a4d3a]">
+              <label className="text-sm font-semibold text-[#133a27]">
                 Pincode
                 <input
                   type="text"
@@ -431,31 +431,31 @@ const UserProfilePage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dash
                   pattern="[0-9]*"
                   value={formValues.pincode}
                   onChange={handleFieldChange('pincode')}
-                  className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/30"
+                  className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/30"
                   placeholder="Postal Code"
                 />
               </label>
             </div>
 
-            <label className="text-sm font-semibold text-[#1a4d3a]">
+            <label className="text-sm font-semibold text-[#133a27]">
               Mobile Number
               <input
                 type="tel"
                 inputMode="numeric"
                 value={formValues.mobile_no}
                 onChange={handleFieldChange('mobile_no')}
-                className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/30"
+                className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/30"
                 placeholder="10-digit mobile number"
               />
             </label>
 
-            <label className="text-sm font-semibold text-[#1a4d3a]">
+            <label className="text-sm font-semibold text-[#133a27]">
               Address
               <textarea
                 rows={3}
                 value={formValues.address}
                 onChange={handleFieldChange('address')}
-                className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/30"
+                className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/30"
                 placeholder="Street, area, landmark"
               />
             </label>
@@ -471,7 +471,7 @@ const UserProfilePage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dash
                   type="button"
                   disabled={smsOtpSending}
                   onClick={handleRequestSmsOtp}
-                  className="inline-flex items-center justify-center rounded-full border border-[#e2e7e4] px-4 py-2 text-xs font-semibold text-[#1a4d3a] transition hover:border-[#1a1b1f] hover:text-[#1a1b1f] disabled:opacity-50"
+                  className="inline-flex items-center justify-center rounded-full border border-[#e2e7e4] px-4 py-2 text-xs font-semibold text-[#133a27] transition hover:border-[#1a1b1f] hover:text-[#1a1b1f] disabled:opacity-50"
                 >
                   Send SMS OTP
                 </button>
@@ -493,14 +493,14 @@ const UserProfilePage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dash
                       type="button"
                       onClick={handleVerifySmsOtp}
                       disabled={smsOtpSending}
-                      className="inline-flex items-center justify-center rounded-full bg-[#1a4d3a] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0f2e1f] disabled:opacity-50"
+                      className="inline-flex items-center justify-center rounded-full bg-[#133a27] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0f2e1f] disabled:opacity-50"
                     >
                       Verify OTP
                     </button>
                   </div>
                 )}
                 {smsOtpStage === 'verified' && (
-                  <p className="text-xs text-[#1a4d3a]">New email validated via SMS.</p>
+                  <p className="text-xs text-[#133a27]">New email validated via SMS.</p>
                 )}
                 {smsOtpError && <p className="text-xs text-[#b9382d]">{smsOtpError}</p>}
               </div>
@@ -514,7 +514,7 @@ const UserProfilePage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dash
                   type="button"
                   disabled={emailOtpSending}
                   onClick={handleRequestEmailOtp}
-                  className="inline-flex items-center justify-center rounded-full border border-[#e2e7e4] px-4 py-2 text-xs font-semibold text-[#1a4d3a] transition hover:border-[#1a1b1f] hover:text-[#1a1b1f] disabled:opacity-50"
+                  className="inline-flex items-center justify-center rounded-full border border-[#e2e7e4] px-4 py-2 text-xs font-semibold text-[#133a27] transition hover:border-[#1a1b1f] hover:text-[#1a1b1f] disabled:opacity-50"
                 >
                   Send Email OTP
                 </button>
@@ -536,14 +536,14 @@ const UserProfilePage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dash
                       type="button"
                       onClick={handleVerifyEmailOtp}
                       disabled={emailOtpSending}
-                      className="inline-flex items-center justify-center rounded-full bg-[#1a4d3a] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0f2e1f] disabled:opacity-50"
+                      className="inline-flex items-center justify-center rounded-full bg-[#133a27] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0f2e1f] disabled:opacity-50"
                     >
                       Verify OTP
                     </button>
                   </div>
                 )}
                 {emailOtpStage === 'verified' && (
-                  <p className="text-xs text-[#1a4d3a]">Mobile change confirmed via email.</p>
+                  <p className="text-xs text-[#133a27]">Mobile change confirmed via email.</p>
                 )}
                 {emailOtpError && <p className="text-xs text-[#b9382d]">{emailOtpError}</p>}
               </div>
@@ -552,9 +552,9 @@ const UserProfilePage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dash
             <button
               type="submit"
               disabled={isSaving}
-              className="group mx-auto flex w-full max-w-md items-center justify-center gap-5 rounded-full bg-[#121b16] px-8 sm:px-12 py-4 text-white text-lg font-semibold shadow-[0_18px_36px_rgba(18,27,22,0.28)] transition-transform disabled:opacity-60 disabled:cursor-not-allowed hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a]"
+              className="group mx-auto flex w-full max-w-md items-center justify-center gap-5 rounded-full bg-[#121b16] px-8 sm:px-12 py-4 text-white text-lg font-semibold shadow-[0_18px_36px_rgba(18,27,22,0.28)] transition-transform disabled:opacity-60 disabled:cursor-not-allowed hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27]"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1a4d3a] transition-colors group-hover:bg-[#245f47]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#133a27] transition-colors group-hover:bg-[#245f47]">
                 <ArrowRight size={22} className="transition-transform group-hover:translate-x-0.5" />
               </span>
               Save changes

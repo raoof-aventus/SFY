@@ -84,7 +84,7 @@ const SavedProjectPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Das
   };
 
   return (
-    <main className="bg-[#f5f1e8] px-4 py-10 sm:px-6">
+    <main className="bg-[#f4efdc] px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-5xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e7e4] pb-4">
           <div>
@@ -96,14 +96,14 @@ const SavedProjectPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Das
             <button
               type="button"
               onClick={onNavigateDashboard}
-              className="rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#1a4d3a] hover:bg-[#f5f1e8]"
+              className="rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#133a27] hover:bg-[#f4efdc]"
             >
               Dashboard
             </button>
             <button
               type="button"
               onClick={onNavigateHome}
-              className="rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#1a4d3a] hover:bg-[#f5f1e8]"
+              className="rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#133a27] hover:bg-[#f4efdc]"
             >
               Home
             </button>
@@ -131,7 +131,7 @@ const SavedProjectPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Das
               <button
                 type="button"
                 onClick={onNavigateHome}
-                className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-[#1a4d3a] px-6 py-2 text-sm font-semibold text-white shadow-lg hover:bg-[#123526]"
+                className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-[#133a27] px-6 py-2 text-sm font-semibold text-white shadow-lg hover:bg-[#123526]"
               >
                 Continue designing
                 <ArrowRight size={16} />
@@ -162,14 +162,14 @@ const SavedProjectPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Das
                       </div>
                     </div>
                       <div className="text-right space-y-2">
-                        <div className="inline-flex items-center gap-2 rounded-full bg-[#f1eee6] px-3 py-1 text-xs text-[#1a4d3a]">
+                        <div className="inline-flex items-center gap-2 rounded-full bg-[#f1eee6] px-3 py-1 text-xs text-[#133a27]">
                           <Clock size={12} />
                           Updated {formatDate(project.updatedAt || project.createdAt)}
                         </div>
                       <div className="flex flex-wrap gap-2 justify-end">
                         <Link
                           to={project.projectType === 'book' ? `/design/book?draftId=${project.id}` : `/design?draftId=${project.id}`}
-                          className="inline-flex items-center justify-center rounded-full border border-[#1a4d3a] px-3 py-1 text-xs font-semibold text-[#1a4d3a] hover:bg-[#1a4d3a] hover:text-white transition"
+                          className="inline-flex items-center justify-center rounded-full border border-[#133a27] px-3 py-1 text-xs font-semibold text-[#133a27] hover:bg-[#133a27] hover:text-white transition"
                         >
                           Resume
                         </Link>

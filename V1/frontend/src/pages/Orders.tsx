@@ -175,7 +175,7 @@ const OrdersPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dashboard
   }
 
   return (
-    <main className="bg-[#f5f1e8] px-4 py-10 sm:px-6">
+    <main className="bg-[#f4efdc] px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-5xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e7e4] pb-4">
           <div>
@@ -187,14 +187,14 @@ const OrdersPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dashboard
             <button
               type="button"
               onClick={onNavigateDashboard}
-              className="rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#1a4d3a] hover:bg-[#f5f1e8]"
+              className="rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#133a27] hover:bg-[#f4efdc]"
             >
               Dashboard
             </button>
             <button
               type="button"
               onClick={onNavigateHome}
-              className="rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#1a4d3a] hover:bg-[#f5f1e8]"
+              className="rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#133a27] hover:bg-[#f4efdc]"
             >
               Home
             </button>
@@ -220,7 +220,7 @@ const OrdersPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dashboard
               <button
                 type="button"
                 onClick={onNavigateHome}
-                className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-[#1a4d3a] px-6 py-2 text-sm font-semibold text-white shadow-lg hover:bg-[#123526]"
+                className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-[#133a27] px-6 py-2 text-sm font-semibold text-white shadow-lg hover:bg-[#123526]"
               >
                 Start shopping
                 <ArrowRight size={16} />
@@ -306,7 +306,7 @@ const OrdersPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dashboard
                             type="button"
                             onClick={() => handleInvoiceAction(order, 'view')}
                             disabled={viewLoading}
-                            className="inline-flex items-center gap-2 rounded-full border border-[#d7e3db] px-4 py-2 text-[#1a4d3a] transition hover:bg-[#f5f1e8] disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex items-center gap-2 rounded-full border border-[#d7e3db] px-4 py-2 text-[#133a27] transition hover:bg-[#f4efdc] disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             {viewLoading ? <Loader2 size={16} className="animate-spin" /> : <Eye size={16} />}
                             View invoice
@@ -315,7 +315,7 @@ const OrdersPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dashboard
                             type="button"
                             onClick={() => handleInvoiceAction(order, 'download')}
                             disabled={downloadLoading}
-                            className="inline-flex items-center gap-2 rounded-full border border-[#1a4d3a] bg-[#1a4d3a] px-4 py-2 text-white transition hover:bg-[#0f3322] disabled:cursor-not-allowed disabled:opacity-70"
+                            className="inline-flex items-center gap-2 rounded-full border border-[#133a27] bg-[#133a27] px-4 py-2 text-white transition hover:bg-[#0f3322] disabled:cursor-not-allowed disabled:opacity-70"
                           >
                             {downloadLoading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
                             Download PDF

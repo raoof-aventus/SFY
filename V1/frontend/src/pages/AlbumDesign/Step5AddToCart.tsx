@@ -155,19 +155,19 @@ export default function Step5AddToCart({
   };
 
   return (
-    <main className="min-h-screen bg-[#f5f1e8] py-10 px-4 sm:px-6">
+    <main className="min-h-screen bg-[#f4efdc] py-10 px-4 sm:px-6">
       <div className="mx-auto max-w-6xl space-y-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs uppercase tracking-[0.3em] text-[#6b7f7a]">Step 5 of 6</p>
-            <h1 className="mt-2 text-3xl font-serif text-[#1a4d3a]">Review your cart</h1>
+            <h1 className="mt-2 text-3xl font-serif text-[#133a27]">Review your cart</h1>
             <p className="text-sm text-[#6b7f7a]">Confirm quantities, personalize notes, and get ready for secure checkout.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={onBackToPreview}
-              className="inline-flex items-center gap-2 rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#1a4d3a] transition hover:-translate-y-0.5 hover:border-[#1a4d3a]"
+              className="inline-flex items-center gap-2 rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#133a27] transition hover:-translate-y-0.5 hover:border-[#133a27]"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to preview
@@ -175,7 +175,7 @@ export default function Step5AddToCart({
             <button
               type="button"
               onClick={onEditDesign}
-              className="inline-flex items-center gap-2 rounded-full border border-[#1a4d3a] px-4 py-2 text-sm font-semibold text-white bg-[#1a4d3a] transition hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 rounded-full border border-[#133a27] px-4 py-2 text-sm font-semibold text-white bg-[#133a27] transition hover:-translate-y-0.5"
             >
               <Edit3 className="w-4 h-4" />
               Edit design
@@ -185,7 +185,7 @@ export default function Step5AddToCart({
 
         <section className="grid gap-8 lg:grid-cols-[2fr_1fr]">
           <div className="space-y-6">
-            <div className="rounded-3xl border border-[#d7e3db] bg-[#eef6f2] p-6 text-[#1a4d3a]">
+            <div className="rounded-3xl border border-[#d7e3db] bg-[#eef6f2] p-6 text-[#133a27]">
               <h2 className="text-lg font-semibold">Our products are made to order</h2>
               <p className="mt-2 text-sm text-[#4f6b61]">
                 We print on demand which means we don&apos;t carry stock &mdash; less waste and designs that are one of a kind.
@@ -226,11 +226,11 @@ export default function Step5AddToCart({
                     <div className="flex-1 space-y-3">
                       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                          <h3 className="text-lg font-semibold text-[#1a4d3a]">{item.title}</h3>
+                          <h3 className="text-lg font-semibold text-[#133a27]">{item.title}</h3>
                           <p className="text-sm text-[#6b7f7a]">{item.subtitle}</p>
                         </div>
                         <div className="text-right">
-                          <div className="text-lg font-semibold text-[#1a4d3a]">{formatCurrency(item.price)}</div>
+                          <div className="text-lg font-semibold text-[#133a27]">{formatCurrency(item.price)}</div>
                           {item.compareAtPrice && (
                             <div className="text-xs text-[#a5b6b0] line-through">{formatCurrency(item.compareAtPrice)}</div>
                           )}
@@ -241,7 +241,7 @@ export default function Step5AddToCart({
                           ✨ {item.personalization}
                         </span>
                       )}
-                      <dl className="grid gap-3 text-sm text-[#1a4d3a] sm:grid-cols-2">
+                      <dl className="grid gap-3 text-sm text-[#133a27] sm:grid-cols-2">
                         <div>
                           <dt className="text-xs uppercase text-[#6b7f7a]">Color</dt>
                           <dd className="mt-1 flex items-center gap-2 font-semibold">
@@ -268,17 +268,17 @@ export default function Step5AddToCart({
                           <button
                             type="button"
                             onClick={() => handleQuantityChange(item.id, -1)}
-                            className="p-2 text-[#1a4d3a] disabled:opacity-40"
+                            className="p-2 text-[#133a27] disabled:opacity-40"
                             disabled={item.quantity <= 1}
                           >
                             <Minus className="w-4 h-4" />
                           </button>
-                          <span className="min-w-[3rem] text-center text-sm font-semibold text-[#1a4d3a]">Qty: {item.quantity}</span>
-                          <button type="button" onClick={() => handleQuantityChange(item.id, 1)} className="p-2 text-[#1a4d3a]">
+                          <span className="min-w-[3rem] text-center text-sm font-semibold text-[#133a27]">Qty: {item.quantity}</span>
+                          <button type="button" onClick={() => handleQuantityChange(item.id, 1)} className="p-2 text-[#133a27]">
                             <Plus className="w-4 h-4" />
                           </button>
                         </div>
-                        <button type="button" onClick={onEditDesign} className="text-sm font-semibold text-[#1a4d3a] underline decoration-dashed">
+                        <button type="button" onClick={onEditDesign} className="text-sm font-semibold text-[#133a27] underline decoration-dashed">
                           Edit
                         </button>
                         <button type="button" onClick={() => handleRemove(item.id)} className="text-sm font-semibold text-[#a94442] inline-flex items-center gap-1">
@@ -296,7 +296,7 @@ export default function Step5AddToCart({
           <aside className="space-y-4">
             <div className="rounded-3xl border border-[#e0eadf] bg-white p-6 shadow flex flex-col gap-4">
               <div>
-                <h3 className="text-lg font-semibold text-[#1a4d3a]">Order summary</h3>
+                <h3 className="text-lg font-semibold text-[#133a27]">Order summary</h3>
                 <p className="text-xs text-[#6b7f7a]">{cartItems.length} item{cartItems.length === 1 ? '' : 's'}</p>
               </div>
 
@@ -313,21 +313,21 @@ export default function Step5AddToCart({
                       setDiscountValue(0);
                       setDiscountMessage(null);
                     }}
-                    className="flex-1 rounded-full border border-[#d7e3db] px-4 py-2 text-sm outline-none focus:border-[#1a4d3a]"
+                    className="flex-1 rounded-full border border-[#d7e3db] px-4 py-2 text-sm outline-none focus:border-[#133a27]"
                     placeholder="FIRSTUSER10"
                   />
                   <button
                     type="button"
                     onClick={handleApplyDiscount}
-                    className="rounded-full bg-[#1a4d3a] px-4 py-2 text-sm font-semibold text-white"
+                    className="rounded-full bg-[#133a27] px-4 py-2 text-sm font-semibold text-white"
                   >
                     Apply
                   </button>
                 </div>
-                {discountMessage && <p className="text-xs text-[#1a4d3a]">{discountMessage}</p>}
+                {discountMessage && <p className="text-xs text-[#133a27]">{discountMessage}</p>}
               </div>
 
-              <dl className="space-y-3 text-sm text-[#1a4d3a]">
+              <dl className="space-y-3 text-sm text-[#133a27]">
                 <div className="flex items-center justify-between">
                   <dt>Subtotal</dt>
                   <dd className="font-semibold">{formatCurrency(subtotal)}</dd>
@@ -337,7 +337,7 @@ export default function Step5AddToCart({
                   <dd className="text-right text-xs">{shippingNote}</dd>
                 </div>
                 {discount > 0 && (
-                  <div className="flex items-center justify-between text-[#1a4d3a]">
+                  <div className="flex items-center justify-between text-[#133a27]">
                     <dt className="inline-flex items-center gap-1">
                       <BadgePercent className="w-4 h-4" />
                       Discount
@@ -365,7 +365,7 @@ export default function Step5AddToCart({
               <p className="text-xs uppercase tracking-[0.3em] text-[#6b7f7a]">We accept</p>
               <div className="flex flex-wrap justify-center gap-2">
                 {paymentBadges.map((badge) => (
-                  <span key={badge} className="rounded-xl border border-[#d7e3db] bg-[#f8f5ed] px-3 py-1 text-xs font-semibold text-[#1a4d3a]">
+                  <span key={badge} className="rounded-xl border border-[#d7e3db] bg-[#f8f5ed] px-3 py-1 text-xs font-semibold text-[#133a27]">
                     {badge}
                   </span>
                 ))}

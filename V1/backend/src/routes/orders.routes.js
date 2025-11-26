@@ -231,7 +231,7 @@ function renderInvoicePdf(invoice) {
   doc.text(`Platform: ${invoice.platformTagline}`);
 
   doc.moveDown(1);
-  doc.fontSize(12).fillColor("#1a4d3a").text("Bill From");
+  doc.fontSize(12).fillColor("#133a27").text("Bill From");
   doc.fontSize(10).fillColor("#1a1b1f").text(invoice.seller.name);
   invoice.seller.addressLines.forEach((line) => doc.text(line));
   if (invoice.seller.email) doc.text(`Email: ${invoice.seller.email}`);
@@ -242,7 +242,7 @@ function renderInvoicePdf(invoice) {
   doc.moveDown(1.2);
 
   const renderAddressBlock = (title, address, x) => {
-    doc.fontSize(12).fillColor("#1a4d3a").text(title, x, addressesTop);
+    doc.fontSize(12).fillColor("#133a27").text(title, x, addressesTop);
     doc.fontSize(10).fillColor("#1a1b1f").text(address.name || "-", x, doc.y + 4, {
       width: columnWidth,
     });
@@ -267,7 +267,7 @@ function renderInvoicePdf(invoice) {
     total: 470,
   };
 
-  doc.rect(columnPositions.item, tableTop, 500 - (columnPositions.item - 50), 24).fill("#1a4d3a");
+  doc.rect(columnPositions.item, tableTop, 500 - (columnPositions.item - 50), 24).fill("#133a27");
   doc.fillColor("#fff").fontSize(10);
   doc.text("Item", columnPositions.item + 8, tableTop + 8);
   doc.text("Qty", columnPositions.qty + 8, tableTop + 8);
@@ -295,7 +295,7 @@ function renderInvoicePdf(invoice) {
   doc.text(`Subtotal: ${formatCurrency(invoice.totals.subTotal, invoice.currency)}`, columnPositions.total - 120, totalsTop);
   doc.text(`GST: ${formatCurrency(invoice.totals.taxTotal, invoice.currency)}`, columnPositions.total - 120, totalsTop + 14);
   doc.text(`Discount: ${formatCurrency(invoice.totals.discount, invoice.currency)}`, columnPositions.total - 120, totalsTop + 28);
-  doc.fontSize(12).fillColor("#1a4d3a");
+  doc.fontSize(12).fillColor("#133a27");
   doc.text(`Payable Amount: ${formatCurrency(invoice.totals.payableAmount, invoice.currency)}`, columnPositions.total - 120, totalsTop + 46);
 
   doc.moveDown(2);

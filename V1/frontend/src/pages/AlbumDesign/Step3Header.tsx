@@ -40,7 +40,7 @@ export default function Step3Header({
               <button
                 type="button"
                 onClick={onNavigateHome}
-                className="text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] rounded-md"
+                className="text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] rounded-md"
               >
                 <h1 className="text-2xl font-bold" style={{ fontFamily: 'cursive' }}>
                   Stories For You

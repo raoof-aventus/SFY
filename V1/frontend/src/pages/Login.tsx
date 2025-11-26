@@ -407,7 +407,7 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
   const renderHelperText = () => {
     if (statusMessage) {
       return (
-        <div className="flex items-center gap-2 rounded-2xl bg-[#e8f5ef] px-4 py-3 text-sm text-[#1a4d3a]">
+        <div className="flex items-center gap-2 rounded-2xl bg-[#e8f5ef] px-4 py-3 text-sm text-[#133a27]">
           <CheckCircle className="h-4 w-4" />
           {statusMessage}
         </div>
@@ -429,7 +429,7 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
     }
     if (stage === 'account') {
       return (
-        <div className="rounded-2xl bg-[#e8f5ef] px-4 py-3 text-sm text-[#1a4d3a]">
+        <div className="rounded-2xl bg-[#e8f5ef] px-4 py-3 text-sm text-[#133a27]">
           Profile updated instantly. You can change your contact details here anytime (mobile number stays locked).
         </div>
       );
@@ -459,17 +459,17 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
 
     return (
       <section className="space-y-4 rounded-[24px] bg-[#f1eee6] px-5 py-6">
-        <div className="flex items-center gap-3 text-[#1a4d3a]">
+        <div className="flex items-center gap-3 text-[#133a27]">
           <UserRound className="h-5 w-5" />
           <p className="text-sm font-semibold">Email confirmation</p>
         </div>
-        <label className="text-sm font-semibold text-[#1a4d3a]">
+        <label className="text-sm font-semibold text-[#133a27]">
           Email Address<span className="text-[#e07a5f]">*</span>
           <input
             type="email"
             value={userData.email_id}
             onChange={handleUserFieldChange('email_id')}
-            className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/30"
+            className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/30"
             placeholder="name@example.com"
           />
         </label>
@@ -491,7 +491,7 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
               onChange={(event) => setEmailOtpCode(event.target.value)}
               disabled={emailOtpStage !== 'requested'}
               placeholder="Enter verification code"
-              className="w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#1a4d3a] disabled:cursor-not-allowed disabled:bg-[#f7f3eb]"
+              className="w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#133a27] disabled:cursor-not-allowed disabled:bg-[#f7f3eb]"
             />
             <button
               type="button"
@@ -517,7 +517,7 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
     const isAccountStage = stage === 'account';
     return (
       <section className="space-y-4 rounded-[24px] bg-[#f1eee6] px-5 py-6">
-        <div className="flex items-center gap-3 text-[#1a4d3a]">
+        <div className="flex items-center gap-3 text-[#133a27]">
           <UserRound className="h-5 w-5" />
           <p className="text-sm font-semibold">
             {isAccountStage ? 'Your Stories For You profile' : 'Verify your contact information'}
@@ -538,37 +538,37 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
           </p>
         )}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="text-sm font-semibold text-[#1a4d3a]">
+          <label className="text-sm font-semibold text-[#133a27]">
             Full Name<span className="text-[#e07a5f]">*</span>
             <input
               type="text"
               value={userData.name}
               onChange={handleUserFieldChange('name')}
-              className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/30"
+              className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/30"
               placeholder="Your Name"
             />
           </label>
-          <label className="text-sm font-semibold text-[#1a4d3a]">
+          <label className="text-sm font-semibold text-[#133a27]">
             Email ID
             <input
               type="email"
               value={userData.email_id}
               onChange={handleUserFieldChange('email_id')}
-              className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/30"
+              className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/30"
               placeholder="name@example.com"
             />
           </label>
-          <label className="text-sm font-semibold text-[#1a4d3a]">
+          <label className="text-sm font-semibold text-[#133a27]">
             City<span className="text-[#e07a5f]">*</span>
             <input
               type="text"
               value={userData.city}
               onChange={handleUserFieldChange('city')}
-              className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/30"
+              className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/30"
               placeholder="City"
             />
           </label>
-          <label className="text-sm font-semibold text-[#1a4d3a]">
+          <label className="text-sm font-semibold text-[#133a27]">
             Pincode
             <input
               type="text"
@@ -576,27 +576,27 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
               pattern="[0-9]*"
               value={userData.pincode}
               onChange={handleUserFieldChange('pincode')}
-              className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/30"
+              className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/30"
               placeholder="Postal Code"
             />
           </label>
-          <label className="text-sm font-semibold text-[#1a4d3a] sm:col-span-2">
+          <label className="text-sm font-semibold text-[#133a27] sm:col-span-2">
             Mobile Number
             <input
               type="text"
               value={userData.mobile_no}
               readOnly
-              className="mt-2 w-full cursor-not-allowed rounded-2xl border border-[#e2e7e4] bg-[#f7f3eb] px-5 py-3 text-sm text-[#1a4d3a]"
+              className="mt-2 w-full cursor-not-allowed rounded-2xl border border-[#e2e7e4] bg-[#f7f3eb] px-5 py-3 text-sm text-[#133a27]"
             />
           </label>
         </div>
-        <label className="text-sm font-semibold text-[#1a4d3a]">
+        <label className="text-sm font-semibold text-[#133a27]">
           Address
           <textarea
             rows={3}
             value={userData.address}
             onChange={handleUserFieldChange('address')}
-            className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/30"
+            className="mt-2 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/30"
             placeholder="Street, area, landmark"
           />
         </label>
@@ -605,13 +605,13 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
   };
 
   return (
-    <main id="login" className="bg-[#f5f1e8] py-16 px-4 sm:px-6 min-h-[calc(100vh-240px)] flex items-center">
+    <main id="login" className="bg-[#f4efdc] py-16 px-4 sm:px-6 min-h-[calc(100vh-240px)] flex items-center">
       <div className="max-w-xl mx-auto w-full">
         <div className="rounded-[32px] bg-white shadow-[0_20px_45px_rgba(26,77,58,0.08)] px-6 py-12 sm:px-12 sm:py-14">
           <div className="text-center space-y-6">
             <img src={logo} alt="Stories For You" className="mx-auto h-16 w-auto" />
             <p className="text-sm sm:text-base text-[#6a6f89]">
-              Login with your <span className="font-semibold text-[#1a4d3a]">Stories For You</span> account
+              Login with your <span className="font-semibold text-[#133a27]">Stories For You</span> account
             </p>
             <p className="text-xs text-[#6a6f89]">
               Enter your mobile number to receive a secure OTP and update your profile in one flow.
@@ -619,7 +619,7 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
           </div>
 
           <form className="mt-10 space-y-6" onSubmit={handleSubmit}>
-            <label className="block text-sm font-semibold text-[#1a4d3a] text-left sm:text-base">
+            <label className="block text-sm font-semibold text-[#133a27] text-left sm:text-base">
               Phone Number<span className="text-[#e07a5f]">*</span>
               <input
                 type="tel"
@@ -628,12 +628,12 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
                 value={phone}
                 onChange={(event) => handlePhoneInput(event.target.value)}
                 disabled={stage !== 'request'}
-                className="mt-3 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-4 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/30 disabled:cursor-not-allowed"
+                className="mt-3 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-4 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/30 disabled:cursor-not-allowed"
               />
             </label>
 
             {stage === 'verify' && (
-              <label className="block text-sm font-semibold text-[#1a4d3a] text-left sm:text-base">
+              <label className="block text-sm font-semibold text-[#133a27] text-left sm:text-base">
                 Enter OTP<span className="text-[#e07a5f]">*</span>
                 <input
                   type="text"
@@ -642,7 +642,7 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
                   placeholder="6-digit code"
                   value={otp}
                   onChange={(event) => setOtp(event.target.value)}
-                  className="mt-3 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-4 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/30"
+                  className="mt-3 w-full rounded-2xl border border-[#e2e7e4] bg-white px-5 py-4 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/30"
                 />
               </label>
             )}
@@ -656,9 +656,9 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
             <button
               type="submit"
               disabled={isSubmitting || (stage === 'email' && emailOtpStage !== 'verified')}
-              className="group mx-auto flex w-full max-w-md items-center justify-center gap-5 rounded-full bg-[#121b16] px-8 sm:px-12 py-4 text-white text-lg font-semibold shadow-[0_18px_36px_rgba(18,27,22,0.28)] transition-transform disabled:opacity-60 disabled:cursor-not-allowed hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a]"
+              className="group mx-auto flex w-full max-w-md items-center justify-center gap-5 rounded-full bg-[#121b16] px-8 sm:px-12 py-4 text-white text-lg font-semibold shadow-[0_18px_36px_rgba(18,27,22,0.28)] transition-transform disabled:opacity-60 disabled:cursor-not-allowed hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27]"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1a4d3a] transition-colors group-hover:bg-[#245f47]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#133a27] transition-colors group-hover:bg-[#245f47]">
                 <ArrowRight size={22} className="transition-transform group-hover:translate-x-0.5" />
               </span>
               {stage === 'request' && 'Send OTP'}
@@ -678,7 +678,7 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
                   type="button"
                   disabled={cooldown > 0 || isSubmitting}
                   onClick={handleRequestOtp}
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-[#1a4d3a] disabled:opacity-40"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-[#133a27] disabled:opacity-40"
                 >
                   <RotateCw className="h-4 w-4" />
                   Resend OTP
@@ -690,7 +690,7 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
           <button
             type="button"
             onClick={onNavigateHome}
-            className="mt-10 w-full text-center text-sm font-semibold text-[#1a4d3a] underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] rounded-full py-2"
+            className="mt-10 w-full text-center text-sm font-semibold text-[#133a27] underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] rounded-full py-2"
           >
             Back to Home
           </button>

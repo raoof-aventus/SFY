@@ -22,7 +22,7 @@ const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPagePr
   fontFamily: "Pacifico, cursive",
 }}
 >About Us</p>
-          <h1 className="text-3xl sm:text-4xl font-serif text-[#1a4d3a]"style={{
+          <h1 className="text-3xl sm:text-4xl font-serif text-[#133a27]"style={{
   fontWeight: 500,
   textTransform: "capitalize",
   fontSize: "36px",
@@ -41,7 +41,7 @@ const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPagePr
           </p>
         </div>
 
-        <section className="rounded-1xl bg-[#f5f1e8] px-6 py-10 "style={{padding: "35px",
+        <section className="rounded-1xl bg-[#f4efdc] px-6 py-10 "style={{padding: "35px",
   paddingLeft: "10px",
   position: "relative",
   boxSizing: "inherit",
@@ -58,7 +58,7 @@ const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPagePr
   fontFamily: "Pacifico, cursive",
 }}
 >Books & Albums</p>
-            <h2 className="mt-2 text-2xl sm:text-3xl font-serif text-[#1a4d3a]"style={{
+            <h2 className="mt-2 text-2xl sm:text-3xl font-serif text-[#133a27]"style={{
   fontWeight: 500,
   textTransform: "capitalize",
   fontSize: "36px",
@@ -79,13 +79,13 @@ const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPagePr
                 src={src}
                 alt="Premium photo album"
                 className="w-full max-w-sm sm:max-w-md rounded-1xl"
-                style={{maxWidth:"70%", margin: "0 auto", marginLeft: "0rem",
+                style={{maxWidth:"50%", margin: "0 auto", marginLeft: "0rem",
   marginRight: "0rem",}}
               />
               
-              <div className="mt-6 grid w-full grid-cols-2 gap-3 text-xs text-[#1a4d3a] md:hidden">
+              <div className="mt-6 grid w-full grid-cols-2 gap-3 text-xs text-[#133a27] md:hidden">
                 {['Fade-proof', 'Build to last', 'Ultra 4K HD print', 'Premium hard cover', 'Vibrant details', 'Spill-proof'].map((label) => (
-                  <div key={label} className="rounded-lg bg-[#f5f1e8] px-3 py-2 text-center shadow-sm">
+                  <div key={label} className="rounded-lg bg-[#f4efdc] px-3 py-2 text-center shadow-sm">
                     {label}
                   </div>
                 ))}
@@ -104,39 +104,39 @@ const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPagePr
           <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-6">
             <div className="text-center px-4">
               <div className="flex justify-center mb-6">
-                <svg className="w-12 h-12 text-[#1a4d3a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-12 h-12 text-[#133a27]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                 </svg>
               </div>
-              <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">Pricing</h3>
+              <h3 className="text-[#133a27] font-bold text-xl mb-2">Pricing</h3>
               <p className="text-[#6b7f7a] text-sm">Starting from Rs. 1999/-</p>
             </div>
 
             <div className="text-center px-4 sm:border-l sm:border-r sm:border-gray-300">
               <div className="flex justify-center mb-6">
                <i
-  className="fa fa-book text-[#1a4d3a]"
+  className="fa fa-book text-[#133a27]"
   aria-hidden="true"
   style={{ fontSize: "48px" }}
 ></i>
 
               </div>
-              <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">Book Sizes</h3>
+              <h3 className="text-[#133a27] font-bold text-xl mb-2">Book Sizes</h3>
               <p className="text-[#6b7f7a] text-sm">Multiple standard options and custom sizes 8x8 & 10x10 inches</p>
             </div>
 
             <div className="text-center px-4">
               <div className="flex justify-center mb-6">
-                <i className="fa-solid fa-file-lines text-[#1a4d3a] text-5xl"></i>
+                <i className="fa-solid fa-file-lines text-[#133a27] text-5xl"></i>
 
               </div>
-              <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">No. of Pages</h3>
+              <h3 className="text-[#133a27] font-bold text-xl mb-2">No. of Pages</h3>
               <p className="text-[#6b7f7a] text-sm">20 to 30 pages suitable to your needs.</p>
             </div>
           </div>
         </section>
 
-        <section className="rounded-1xl bg-gradient-to-br from-[#f8efe0] via-[#f6f3ea] to-[#f5f1e8] px-6 py-10 shadow-lg shadow-[#1a4d3a]/10 sm:px-8 lg:px-10" style={  {paddingTop: "4rem",
+        <section className="rounded-1xl bg-gradient-to-br from-[#f8efe0] via-[#f6f3ea] to-[#f4efdc] px-6 py-10 shadow-lg shadow-[#133a27]/10 sm:px-8 lg:px-10" style={  {paddingTop: "4rem",
   paddingBottom: "2.5rem",
   marginBlock: "3rem",
   marginBottom:"-3rem",
@@ -152,7 +152,7 @@ const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPagePr
   fontFamily: "Pacifico, cursive",
 }}
 >Why Choose Us</p>
-            <h2 className="text-2xl sm:text-3xl font-serif text-[#1a4d3a]"style={{
+            <h2 className="text-2xl sm:text-3xl font-serif text-[#133a27]"style={{
   fontWeight: 500,
   textTransform: "capitalize",
   fontSize: "36px",
@@ -171,7 +171,7 @@ const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPagePr
             </p>
             <div className="flex flex-wrap justify-center gap-4 pt-4">
               <button
-                className="inline-flex items-center gap-2 rounded-full bg-[#1a4d3a] px-8 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#133d2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#133a27] px-8 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#133d2e] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27]"
                 type="button"
                 style={{fontSize: "18px",
   color: "#ffffff",
@@ -192,7 +192,7 @@ const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPagePr
                 <ArrowRight size={18} />
               </button>
               <button
-                className="inline-flex items-center gap-2 rounded-full border border-[#1a4d3a] px-8 py-3 text-sm font-semibold text-[#1a4d3a] transition-colors hover:bg-[#1a4d3a] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a]"
+                className="inline-flex items-center gap-2 rounded-full border border-[#133a27] px-8 py-3 text-sm font-semibold text-[#133a27] transition-colors hover:bg-[#133a27] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27]"
                 type="button"
                 style={{fontSize: "18px",
   color: "#ffffff",

@@ -251,7 +251,7 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-[var(--color-page-bg)] text-[var(--color-text)] transition-colors">
       {inlineNotice && (
-        <div className="fixed top-4 right-4 z-50 flex items-center gap-3 rounded-2xl border border-[#d7e3db] bg-white px-4 py-3 text-sm font-semibold text-[#1a4d3a] shadow-lg">
+        <div className="fixed top-4 right-4 z-50 flex items-center gap-3 rounded-2xl border border-[#d7e3db] bg-white px-4 py-3 text-sm font-semibold text-[#133a27] shadow-lg">
           <AlertCircle size={18} className="text-[#e8a427]" />
           <span>{inlineNotice}</span>
           <button
@@ -282,7 +282,7 @@ function AppContent() {
         <main id="home" className="relative">
         <div
   className="max-w-9xl grid grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-12"style={{paddingLeft: '0rem', paddingRight: '0rem' }}>
-          <div className="bg-[#1a4d3a] text-white rounded-1xl p-10 sm:p-12 lg:p-16 flex flex-col justify-center min-h-[420px]">
+          <div className="bg-[#133a27] text-white rounded-1xl p-10 sm:p-12 lg:p-16 flex flex-col justify-center min-h-[420px]">
             <h2
   className="font-script italic mb-4 sm:mb-6"
   style={{
@@ -366,7 +366,7 @@ function AppContent() {
 <div className="relative">
   <span className="shadow-title">about</span>
 </div>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#1a4d3a] leading-tight mb-4 sm:mb-6"style={{
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#133a27] leading-tight mb-4 sm:mb-6"style={{
     fontWeight: 500,
     textTransform: "capitalize",
     fontSize: "36px",
@@ -386,7 +386,7 @@ function AppContent() {
               <div className="space-y-4 mb-8 sm:mb-10">
                 <div className="flex items-start gap-4 justify-center lg:justify-start">
                   <div className="flex-shrink-0 mt-1">
-                    <svg className="w-6 h-6 text-[#1a4d3a]" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-6 h-6 text-[#133a27]" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                     </svg>
                   </div>
@@ -397,7 +397,7 @@ function AppContent() {
 
                 <div className="flex items-start gap-4 justify-center lg:justify-start">
                   <div className="flex-shrink-0 mt-1">
-                    <svg className="w-6 h-6 text-[#1a4d3a]" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-6 h-6 text-[#133a27]" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                     </svg>
                   </div>
@@ -408,7 +408,7 @@ function AppContent() {
 
                 <div className="flex items-start gap-4 justify-center lg:justify-start">
                   <div className="flex-shrink-0 mt-1">
-                    <svg className="w-6 h-6 text-[#1a4d3a]" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-6 h-6 text-[#133a27]" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                     </svg>
                   </div>
@@ -421,7 +421,7 @@ function AppContent() {
               <button
                 type="button"
                 onClick={() => handleNavigate('about')}
-                className="bg-[#2d3b35] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold hover:bg-[#1a4d3a] transition-colors inline-flex items-center gap-3"
+                className="bg-[#2d3b35] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold hover:bg-[#133a27] transition-colors inline-flex items-center gap-3"
               >
                 Discover More
                 <ArrowRight size={20} />
@@ -434,40 +434,40 @@ function AppContent() {
           <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-6">
             <div className="text-center px-4">
               <div className="flex justify-center mb-6">
-                <svg className="w-12 h-12 text-[#1a4d3a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-12 h-12 text-[#133a27]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                 </svg>
               </div>
-              <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">Pricing</h3>
+              <h3 className="text-[#133a27] font-bold text-xl mb-2">Pricing</h3>
               <p className="text-[#6b7f7a] text-sm">Starting from Rs. 1999/-</p>
             </div>
 
             <div className="text-center px-4 sm:border-l sm:border-r sm:border-gray-300">
               <div className="flex justify-center mb-6">
                <i
-  className="fa fa-book text-[#1a4d3a]"
+  className="fa fa-book text-[#133a27]"
   aria-hidden="true"
   style={{ fontSize: "48px" }}
 ></i>
 
               </div>
-              <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">Book Sizes</h3>
+              <h3 className="text-[#133a27] font-bold text-xl mb-2">Book Sizes</h3>
               <p className="text-[#6b7f7a] text-sm">Multiple standard options and custom sizes 8x8 & 10x10 inches</p>
             </div>
 
             <div className="text-center px-4">
               <div className="flex justify-center mb-6">
-                <i className="fa-solid fa-file-lines text-[#1a4d3a] text-5xl"></i>
+                <i className="fa-solid fa-file-lines text-[#133a27] text-5xl"></i>
 
               </div>
-              <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">No. of Pages</h3>
+              <h3 className="text-[#133a27] font-bold text-xl mb-2">No. of Pages</h3>
               <p className="text-[#6b7f7a] text-sm">20 to 30 pages suitable to your needs.</p>
             </div>
           </div>
         </section>
         
         
-        <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6">
+        <section className="bg-[#f4efdc] py-16 px-4 sm:px-6">
           <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-[60%_40%] lg:gap-16">
             <div className="text-center lg:text-left">
               <h3 className="text-[#5b7f74] font-italic text-base sm:text-lg mb-4 sm:mb-6" style={{
@@ -483,7 +483,7 @@ function AppContent() {
 <div className="relative">
   <span className="shadow-title">album</span>
 </div>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#1a4d3a] leading-tight mb-6 sm:mb-8"style={{
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#133a27] leading-tight mb-6 sm:mb-8"style={{
     fontWeight: 500,
     textTransform: "capitalize",
     fontSize: "36px",
@@ -500,7 +500,7 @@ function AppContent() {
               </p>
 
               <button
-                className="bg-[#2d3b35] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold hover:bg-[#1a4d3a] transition-colors inline-flex items-center gap-3"
+                className="bg-[#2d3b35] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold hover:bg-[#133a27] transition-colors inline-flex items-center gap-3"
                 type="button"
                 onClick={() => handleNavigate('design')}
               >
@@ -538,7 +538,7 @@ function AppContent() {
               <div className="relative">
   <span className="shadow-title">step</span>
 </div>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#1a4d3a] leading-tight">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#133a27] leading-tight">
                 Your Memories, Our Craft
               </h2>
             </div>
@@ -553,7 +553,7 @@ function AppContent() {
                     />
                   </div>
                 </div>
-                <h3 className="text-lg sm:text-xl font-bold text-[#1a4d3a] mb-3">Share Your Moments</h3>
+                <h3 className="text-lg sm:text-xl font-bold text-[#133a27] mb-3">Share Your Moments</h3>
                 <p className="text-[#6b7f7a] text-sm sm:text-base leading-relaxed">
                   Send us your photos and captions about the moments you want to preserve.
                 </p>
@@ -569,7 +569,7 @@ function AppContent() {
                     />
                   </div>
                 </div>
-                <h3 className="text-lg sm:text-xl font-bold text-[#1a4d3a] mb-3">We Design with Heart</h3>
+                <h3 className="text-lg sm:text-xl font-bold text-[#133a27] mb-3">We Design with Heart</h3>
                 <p className="text-[#6b7f7a] text-sm sm:text-base leading-relaxed">
                   Our team carefully arranges your memories into a beautiful flow, adding layouts, colors, and details that reflect the essence of your journey.
                 </p>
@@ -585,7 +585,7 @@ function AppContent() {
                     />
                   </div>
                 </div>
-                <h3 className="text-lg sm:text-xl font-bold text-[#1a4d3a] mb-3">Receive Your Masterpiece</h3>
+                <h3 className="text-lg sm:text-xl font-bold text-[#133a27] mb-3">Receive Your Masterpiece</h3>
                 <p className="text-[#6b7f7a] text-sm sm:text-base leading-relaxed">
                   A timeless creation to relive and share whenever you wish.
                 </p>
@@ -594,7 +594,7 @@ function AppContent() {
           </div>
         </section>
 
-        <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6" style={{paddingTop:"2.5rem", paddingBottom:"2.5rem"}}>
+        <section className="bg-[#f4efdc] py-16 px-4 sm:px-6" style={{paddingTop:"2.5rem", paddingBottom:"2.5rem"}}>
           <div className="text-center mb-10 sm:mb-4">
             <h3 className="text-[#2c2b27] font-italic text-xl sm:text-2xl" style={{ fontFamily: "Pacifico, cursive" }}>
               Perfect For Every Relationship
@@ -633,7 +633,7 @@ function AppContent() {
                     className="w-full object-cover rounded-2xl transition-transform duration-200 group-hover:scale-100"
                     style={{width:"100%",}}
                   />
-                  <p className="pointer-events-none absolute left-1/2 bottom-4 -translate-x-1/2 rounded-full bg-white/70 px-3 py-1 text-[16px] uppercase tracking-[0.3em] text-[#1a4d3a] opacity-0 transition duration-200 group-hover:opacity-100 group-hover:bg-[#133a27] group-hover:text-white">
+                  <p className="pointer-events-none absolute left-1/2 bottom-4 -translate-x-1/2 rounded-full bg-white/70 px-3 py-1 text-[16px] uppercase tracking-[0.3em] text-[#133a27] opacity-0 transition duration-200 group-hover:opacity-100 group-hover:bg-[#133a27] group-hover:text-white">
                     {label}
                   </p>
                 </div>
@@ -659,7 +659,7 @@ function AppContent() {
               <div className="relative">
   <span className="shadow-title">Faq</span>
 </div>
-              <h3 className="text-3xl sm:text-4xl font-italic text-[#1a4d3a] mt-2"style={{
+              <h3 className="text-3xl sm:text-4xl font-italic text-[#133a27] mt-2"style={{
     fontWeight: 500,
     textTransform: "capitalize",
     fontSize: "36px",
@@ -693,14 +693,14 @@ function AppContent() {
                       onClick={() => handleToggleFaq(index)}
                       className="flex w-full items-center gap-4 rounded-[12px] px-6 py-5 text-left sm:px-10"style={{paddingTop:"5px", paddingBottom:"5px"}}
                     >
-                      <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#f0e7cf] text-lg font-semibold text-[#1a4d3a]">
+                      <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#f0e7cf] text-lg font-semibold text-[#133a27]">
                         ?
                       </span>
-                      <span className="flex-1 text-left text-lg font-semibold text-[#1a4d3a]">
+                      <span className="flex-1 text-left text-lg font-semibold text-[#133a27]">
                         {faq.question}
                       </span>
                       <ChevronDown
-                        className={`h-5 w-5 flex-shrink-0 text-[#1a4d3a] transition-transform duration-300 ${isActive ? 'rotate-180' : ''}`}
+                        className={`h-5 w-5 flex-shrink-0 text-[#133a27] transition-transform duration-300 ${isActive ? 'rotate-180' : ''}`}
                       />
                     </button>
                     <div
@@ -721,7 +721,7 @@ function AppContent() {
               <button
                 type="button"
                 onClick={() => handleNavigate('faqs')}
-                className="inline-flex items-center gap-2 rounded-full border border-[#1a4d3a] px-6 py-3 text-sm font-semibold text-[#1a4d3a] transition hover:bg-[#1a4d3a] hover:text-white"
+                className="inline-flex items-center gap-2 rounded-full border border-[#133a27] px-6 py-3 text-sm font-semibold text-[#133a27] transition hover:bg-[#133a27] hover:text-white"
               >
                 Browse More FAQs
                 <ArrowRight size={18} />
@@ -731,7 +731,7 @@ function AppContent() {
         </section>
 
         {BLOG_FEATURE_ENABLED && (
-          <section className="bg-[#f5f1e8] py-16 px-4 sm:px-6" style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem" }}>
+          <section className="bg-[#f4efdc] py-16 px-4 sm:px-6" style={{ paddingTop: "1.5rem", paddingBottom: "1.5rem" }}>
             <div className="max-w-6xl mx-auto">
               <div className="text-center mb-12">
                 <p className="text-[#5b7f74] font-italic text-lg" style={{
@@ -748,7 +748,7 @@ function AppContent() {
                 <div className="relative">
   <span className="shadow-title">Blog</span>
 </div>
-                <h3 className="text-3xl sm:text-4xl font-italic text-[#1a4d3a] mt-2"style={{
+                <h3 className="text-3xl sm:text-4xl font-italic text-[#133a27] mt-2"style={{
   fontWeight: 500,
   textTransform: "capitalize",
   fontSize: "32px",
@@ -767,23 +767,23 @@ function AppContent() {
                 {blogHighlights.map(({ title, excerpt, date, image, author }) => (
                   <article
                     key={title}
-                    className="rounded-3xl bg-white shadow-lg shadow-[#1a4d3a]/10 overflow-hidden flex flex-col border border-[#ece7dd] transition-transform hover:-translate-y-1"
+                    className="rounded-3xl bg-white shadow-lg shadow-[#133a27]/10 overflow-hidden flex flex-col border border-[#ece7dd] transition-transform hover:-translate-y-1"
                   >
                     <img src={image} alt={title} className="h-48 w-full object-cover" />
 
                     <div className="flex items-center gap-4 px-6 py-4 text-xs sm:text-sm text-[#6b7f7a]">
                       <span className="inline-flex items-center gap-2">
-                        <User size={16} className="text-[#1a4d3a]" />
+                        <User size={16} className="text-[#133a27]" />
                         By {author}
                       </span>
                       <span className="inline-flex items-center gap-2">
-                        <Calendar size={16} className="text-[#1a4d3a]" />
+                        <Calendar size={16} className="text-[#133a27]" />
                         {date}
                       </span>
                     </div>
 
                     <div className="px-6 pb-6 flex flex-col gap-4 flex-1">
-                      <h4 className="text-xl font-semibold text-[#1a4d3a] leading-snug">{title}</h4>
+                      <h4 className="text-xl font-semibold text-[#133a27] leading-snug">{title}</h4>
                       <p className="text-sm sm:text-base text-[#6b7f7a] flex-1">{excerpt}</p>
                       <button
                         type="button"
@@ -812,7 +812,7 @@ function AppContent() {
       <div className="flex justify-center mb-6">
         <img src={Icon1} alt="Create Icon" className="w-16 h-16 object-contain" />
       </div>
-      <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">Create your way</h3>
+      <h3 className="text-[#133a27] font-bold text-xl mb-2">Create your way</h3>
       <p className="text-[#6b7f7a] text-sm">
         Bring your memories to life—make something special in minutes or personalize
         every detail, just the way you like.
@@ -824,7 +824,7 @@ function AppContent() {
       <div className="flex justify-center mb-6">
         <img src={Icon2} alt="Happiness Icon" className="w-16 h-16 object-contain" />
       </div>
-      <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">100% happiness guaranteed</h3>
+      <h3 className="text-[#133a27] font-bold text-xl mb-2">100% happiness guaranteed</h3>
       <p className="text-[#6b7f7a] text-sm">
         Your joy matters most to us—we’ll make sure every book feels perfect until
         you’re truly happy.
@@ -836,7 +836,7 @@ function AppContent() {
       <div className="flex justify-center mb-6">
         <img src={Icon3} alt="Quality Icon" className="w-16 h-16 object-contain" />
       </div>
-      <h3 className="text-[#1a4d3a] font-bold text-xl mb-2">Quality you can see</h3>
+      <h3 className="text-[#133a27] font-bold text-xl mb-2">Quality you can see</h3>
       <p className="text-[#6b7f7a] text-sm">
         From thoughtful design to premium printing in India, our care shows in every
         page you hold.

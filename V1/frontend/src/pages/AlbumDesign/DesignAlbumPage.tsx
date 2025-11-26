@@ -274,12 +274,12 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
 
   let content: JSX.Element;
   const missingPreview = (
-    <div className="min-h-screen bg-[#f5f1e8] flex flex-col items-center justify-center gap-4">
+    <div className="min-h-screen bg-[#f4efdc] flex flex-col items-center justify-center gap-4">
       <p className="text-sm text-[#6b7f7a]">Preview unavailable. Please return to the editor.</p>
       <button
         type="button"
         onClick={() => handleEditFromPreview()}
-        className="inline-flex items-center justify-center rounded-full border border-[#d7e3db] px-5 py-2 text-sm font-semibold text-[#1a4d3a] transition hover:-translate-y-0.5 hover:border-[#1a4d3a]"
+        className="inline-flex items-center justify-center rounded-full border border-[#d7e3db] px-5 py-2 text-sm font-semibold text-[#133a27] transition hover:-translate-y-0.5 hover:border-[#133a27]"
       >
         Back to editor
       </button>
@@ -343,8 +343,8 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
 
   if (isLoadingDraft) {
     return (
-      <main className="min-h-screen bg-[#f5f1e8] flex items-center justify-center px-4 py-10">
-        <p className="text-sm text-[#1a4d3a]">Loading your saved project...</p>
+      <main className="min-h-screen bg-[#f4efdc] flex items-center justify-center px-4 py-10">
+        <p className="text-sm text-[#133a27]">Loading your saved project...</p>
       </main>
     );
   }

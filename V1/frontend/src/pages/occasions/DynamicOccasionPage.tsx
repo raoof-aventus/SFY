@@ -127,29 +127,29 @@ const DynamicOccasionPage = () => {
 
   if (status === 'loading') {
     return (
-      <main className="min-h-screen bg-[#f5f1e8] flex items-center justify-center">
-        <p className="text-sm text-[#1a4d3a]">Loading occasion...</p>
+      <main className="min-h-screen bg-[#f4efdc] flex items-center justify-center">
+        <p className="text-sm text-[#133a27]">Loading occasion...</p>
       </main>
     );
   }
 
   if (status === 'error' || !layoutContent) {
     return (
-      <main className="min-h-screen bg-[#f5f1e8] flex flex-col items-center justify-center gap-4 text-center px-4">
-        <h1 className="text-2xl font-semibold text-[#1a4d3a]">Occasion unavailable</h1>
+      <main className="min-h-screen bg-[#f4efdc] flex flex-col items-center justify-center gap-4 text-center px-4">
+        <h1 className="text-2xl font-semibold text-[#133a27]">Occasion unavailable</h1>
         <p className="text-sm text-[#4b5f57] max-w-md">{errorMessage || 'Please check the URL or explore another occasion.'}</p>
         <div className="flex gap-3">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="rounded-full border border-[#1a4d3a] px-5 py-2 text-sm font-semibold text-[#1a4d3a] hover:bg-[#1a4d3a] hover:text-white transition"
+            className="rounded-full border border-[#133a27] px-5 py-2 text-sm font-semibold text-[#133a27] hover:bg-[#133a27] hover:text-white transition"
           >
             Go Home
           </button>
           <button
             type="button"
             onClick={() => navigate('/design/book')}
-            className="rounded-full bg-[#1a4d3a] px-5 py-2 text-sm font-semibold text-white hover:bg-[#0f2a20] transition"
+            className="rounded-full bg-[#133a27] px-5 py-2 text-sm font-semibold text-white hover:bg-[#0f2a20] transition"
           >
             Design Your Book
           </button>

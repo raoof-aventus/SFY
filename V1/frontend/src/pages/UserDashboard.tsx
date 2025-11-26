@@ -54,13 +54,13 @@ const UserDashboardPage = ({ onNavigateHome, onLogout }: UserDashboardProps) => 
   const accountLabel = session.name || session.mobile_no || 'Your account';
 
   return (
-    <main className="bg-[#f5f1e8] px-4 py-10 sm:px-6">
+    <main className="bg-[#f4efdc] px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-5xl space-y-8">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e7e4] pb-4">
           <div>
             <p className="text-sm uppercase tracking-wide text-[#6a6f89]">Account Dashboard</p>
             <p className="text-xl font-semibold text-[#1a1b1f]">
-              Welcome back, <span className="text-[#1a4d3a]">{accountLabel}</span>
+              Welcome back, <span className="text-[#133a27]">{accountLabel}</span>
             </p>
             <p className="text-sm text-[#6a6f89]">Pick a section to continue managing your stories.</p>
           </div>
@@ -68,7 +68,7 @@ const UserDashboardPage = ({ onNavigateHome, onLogout }: UserDashboardProps) => 
             <button
               type="button"
               onClick={onNavigateHome}
-              className="rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#1a4d3a] hover:bg-[#f5f1e8]"
+              className="rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#133a27] hover:bg-[#f4efdc]"
             >
               Continue shopping
             </button>
@@ -117,7 +117,7 @@ const UserDashboardPage = ({ onNavigateHome, onLogout }: UserDashboardProps) => 
           <button
             type="button"
             onClick={onNavigateHome}
-            className="inline-flex items-center justify-center rounded-full bg-[#1a4d3a] px-6 py-2 text-sm font-semibold text-white shadow-lg hover:bg-[#123526]"
+            className="inline-flex items-center justify-center rounded-full bg-[#133a27] px-6 py-2 text-sm font-semibold text-white shadow-lg hover:bg-[#123526]"
           >
             Browse collections
             <ArrowRight size={16} />

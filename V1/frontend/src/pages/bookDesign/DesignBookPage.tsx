@@ -270,14 +270,14 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
 
   if (isLoadingDraft) {
     return (
-      <main className="min-h-screen bg-[#f5f1e8] flex items-center justify-center px-4 py-10">
-        <p className="text-sm text-[#1a4d3a]">Loading your saved book design...</p>
+      <main className="min-h-screen bg-[#f4efdc] flex items-center justify-center px-4 py-10">
+        <p className="text-sm text-[#133a27]">Loading your saved book design...</p>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#f5f1e8] py-2 px-4 sm:px-6">
+    <main className="min-h-screen bg-[#f4efdc] py-2 px-4 sm:px-6">
       <div className="mx-auto max-w-8xl space-y-3" style={{marginLeft: "80px", marginRight: "80px"}}>
         {!autosaveEnabled && (
           <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-900">

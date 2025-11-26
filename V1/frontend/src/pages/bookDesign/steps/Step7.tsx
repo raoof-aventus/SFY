@@ -422,7 +422,7 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
           contact: orderData.phone,
         },
         notes,
-        theme: { color: '#1a4d3a' },
+        theme: { color: '#133a27' },
         handler: async (payload: RazorpaySuccessResponse) => {
           try {
             const createdOrder = await placeSupabaseOrder();
@@ -769,7 +769,7 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
               </div>
             )}
 
-            <div className="rounded-2xl border border-[#d7e3db] bg-[#f5f1e8] p-4 text-sm text-[#1a4d3f] space-y-2" style={{ fontFamily: 'cursive' }}>
+            <div className="rounded-2xl border border-[#d7e3db] bg-[#f4efdc] p-4 text-sm text-[#1a4d3f] space-y-2" style={{ fontFamily: 'cursive' }}>
               <p>
                 Subtotal for {selectedPages} pages: <span className="font-semibold">{formatCurrency(subtotalAmount)}</span>
               </p>
@@ -821,7 +821,7 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
             </div>
 
             {orderData.paymentMethod === 'ONLINE' && (
-              <p className="text-sm text-[#1a4d3a]" style={{ fontFamily: 'cursive' }}>
+              <p className="text-sm text-[#133a27]" style={{ fontFamily: 'cursive' }}>
                 Total payable via Razorpay: {formatCurrency(payableAmount)}.
               </p>
             )}

@@ -62,9 +62,9 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
   return (
     <main className="bg-[#f8f8f8] py-14 px-4 sm:px-6">
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[2fr_1fr]">
-        <section className="rounded-3xl border border-[#e0eadf] bg-[#f8f8f8] px-6 py-8 shadow-2xl shadow-[#1a4d3a]/10 sm:px-8 lg:px-10">
+        <section className="rounded-3xl border border-[#e0eadf] bg-[#f8f8f8] px-6 py-8 shadow-2xl shadow-[#133a27]/10 sm:px-8 lg:px-10">
           <header className="mb-8 text-center sm:text-left">
-            <h1 className="text-2xl sm:text-3xl font-semibold text-[#1a4d3a] caveat-font"style={{
+            <h1 className="text-2xl sm:text-3xl font-semibold text-[#133a27] caveat-font"style={{
   fontSize: "1.875rem",
   lineHeight: "1.25rem",
   fontFamily: "'Caveat', cursive",
@@ -76,7 +76,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
 
           <form className="space-y-10" onSubmit={handleSubmit}>
             <fieldset className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              <div className="flex flex-col gap-2 text-sm font-semibold text-[#1a4d3a] caveat-font"style={{
+              <div className="flex flex-col gap-2 text-sm font-semibold text-[#133a27] caveat-font"style={{
   fontSize: "1.25rem",
   lineHeight: "1.25rem",
   fontFamily: "'Caveat', cursive",
@@ -85,9 +85,9 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                 <button
                   type="button"
                   onClick={openFilePicker}
-                  className="group flex items-center justify-center gap-2 rounded-lg border border-dashed border-[#9ab0a8] bg-[#ffffff] px-4 py-3 text-sm font-medium text-[#1a4d3a] transition hover:border-[#1a4d3a] hover:bg-[#f1ede4] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a]"
+                  className="group flex items-center justify-center gap-2 rounded-lg border border-dashed border-[#9ab0a8] bg-[#ffffff] px-4 py-3 text-sm font-medium text-[#133a27] transition hover:border-[#133a27] hover:bg-[#f1ede4] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27]"
                 >
-                  <UploadCloud size={18} className="text-[#1a4d3a]" />
+                  <UploadCloud size={18} className="text-[#133a27]" />
                   <span>Upload Cover Photo</span>
                 </button>
                 <input
@@ -101,7 +101,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   {coverInfo.coverPhotoName ? `Selected: ${coverInfo.coverPhotoName}` : 'JPG or PNG - up to 10MB'}
                 </p>
                 {coverInfo.coverPhotoStatus === 'uploading' && (
-                  <p className="text-xs font-semibold text-[#1a4d3a]">Uploading cover photo...</p>
+                  <p className="text-xs font-semibold text-[#133a27]">Uploading cover photo...</p>
                 )}
                 {coverInfo.coverPhotoStatus === 'error' && (
                   <p className="text-xs font-semibold text-red-600">Upload failed. Please try again.</p>
@@ -111,7 +111,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                 )}
               </div>
 
-              <label className="flex flex-col gap-2 text-sm font-semibold text-[#1a4d3a] caveat-font"style={{
+              <label className="flex flex-col gap-2 text-sm font-semibold text-[#133a27] caveat-font"style={{
   fontSize: "1.25rem",
   lineHeight: "1.25rem",
   fontFamily: "'Caveat', cursive",
@@ -122,12 +122,12 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   value={coverInfo.albumTitle}
                   onChange={(event) => updateCoverInfo({ albumTitle: event.target.value })}
                   placeholder="Stories For You"
-                  className="rounded-lg border border-[#d7e3db] px-4 py-2 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/40"
+                  className="rounded-lg border border-[#d7e3db] px-4 py-2 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/40"
                 />
                 {!trimmedTitle && <p className="text-xs font-semibold text-red-600">Album title is required.</p>}
               </label>
 
-              <label className="flex flex-col gap-2 text-sm font-semibold text-[#1a4d3a] caveat-font"style={{
+              <label className="flex flex-col gap-2 text-sm font-semibold text-[#133a27] caveat-font"style={{
   fontSize: "1.25rem",
   lineHeight: "1.25rem",
   fontFamily: "'Caveat', cursive",
@@ -138,7 +138,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   value={coverInfo.albumSubtitle}
                   onChange={(event) => updateCoverInfo({ albumSubtitle: event.target.value })}
                   placeholder="2025 - Family Edition"
-                  className="rounded-lg border border-[#d7e3db] px-4 py-2 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/40"
+                  className="rounded-lg border border-[#d7e3db] px-4 py-2 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/40"
                 />
                 {!trimmedSubtitle && (
                   <p className="text-xs font-normal text-[#6b7f7a]">Optional</p>
@@ -147,7 +147,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
             </fieldset>
 
             <section>
-              <p className="mb-4 text-sm font-semibold text-[#1a4d3a] caveat-font"style={{
+              <p className="mb-4 text-sm font-semibold text-[#133a27] caveat-font"style={{
   fontSize: "1.25rem",
   lineHeight: "1.25rem",
   fontFamily: "'Caveat', cursive",
@@ -160,9 +160,9 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                     key={color}
                     type="button"
                     onClick={() => updateCoverInfo({ coverColor: color })}
-                    className={`h-9 w-9 rounded-full border transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] ${
+                    className={`h-9 w-9 rounded-full border transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] ${
                       coverInfo.coverColor === color
-                        ? 'border-[#1a4d3a] ring-2 ring-[#1a4d3a]/40 hover:-translate-y-1'
+                        ? 'border-[#133a27] ring-2 ring-[#133a27]/40 hover:-translate-y-1'
                         : 'border-[#d7e3db] hover:-translate-y-1'
                     }`}
                     style={{ backgroundColor: color }}
@@ -173,7 +173,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
             </section>
 
             <section>
-              <p className="mb-4 text-sm font-semibold text-[#1a4d3a] caveat-font"style={{
+              <p className="mb-4 text-sm font-semibold text-[#133a27] caveat-font"style={{
   fontSize: "1.25rem",
   lineHeight: "1.25rem",
   fontFamily: "'Caveat', cursive",
@@ -186,10 +186,10 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                     key={font.label}
                     type="button"
                     onClick={() => updateCoverInfo({ selectedFont: font })}
-                    className={`min-w-[92px] rounded-md border px-4 py-2 text-sm font-semibold shadow transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] ${
+                    className={`min-w-[92px] rounded-md border px-4 py-2 text-sm font-semibold shadow transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] ${
                       coverInfo.selectedFont.label === font.label
-                        ? 'border-[#1a4d3a] bg-[#1a4d3a] text-white shadow-lg shadow-[#1a4d3a]/30'
-                        : 'border-[#d7e3db] bg-white text-[#1a4d3a] hover:-translate-y-1'
+                        ? 'border-[#133a27] bg-[#133a27] text-white shadow-lg shadow-[#133a27]/30'
+                        : 'border-[#d7e3db] bg-white text-[#133a27] hover:-translate-y-1'
                     }`}
                     style={{ fontFamily: font.fontFamily }}
                   >
@@ -200,7 +200,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
             </section>
 
             <section>
-              <label className="flex flex-col gap-3 text-sm font-semibold text-[#1a4d3a] caveat-font"style={{
+              <label className="flex flex-col gap-3 text-sm font-semibold text-[#133a27] caveat-font"style={{
   fontSize: "1.25rem",
   lineHeight: "1.25rem",
   fontFamily: "'Caveat', cursive",
@@ -212,14 +212,14 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   value={specialNotes}
                   onChange={(event) => setSpecialNotes(event.target.value)}
                   placeholder="Add any special instructions or notes..."
-                  className="rounded-lg border border-[#d7e3db] px-4 py-3 text-sm text-[#1a4d3a] placeholder:text-[#9ab0a8] focus:border-[#1a4d3a] focus:outline-none focus:ring-2 focus:ring-[#1a4d3a]/40"
+                  className="rounded-lg border border-[#d7e3db] px-4 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/40"
                 />
               </label>
               <p className="mt-1 text-xs text-[#6b7f7a]">{specialNotes.length} / 500</p>
             </section>
 
             <section>
-              <p className="mb-2 text-sm font-semibold text-[#1a4d3a] caveat-font"style={{
+              <p className="mb-2 text-sm font-semibold text-[#133a27] caveat-font"style={{
   fontSize: "1.25rem",
   lineHeight: "1.25rem",
   fontFamily: "'Caveat', cursive",
@@ -232,10 +232,10 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                     key={option}
                     type="button"
                     onClick={() => updateCoverInfo({ selectedPages: option })}
-                    className={`flex flex-col items-center rounded-lg px-6 py-3 text-sm font-semibold transition-all text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] ${
+                    className={`flex flex-col items-center rounded-lg px-6 py-3 text-sm font-semibold transition-all text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] ${
                       coverInfo.selectedPages === option
-                        ? 'bg-[#1a4d3a] text-white shadow-lg shadow-[#1a4d3a]/30'
-                        : 'border border-[#d7e3db] bg-white text-[#1a4d3a] hover:-translate-y-1'
+                        ? 'bg-[#133a27] text-white shadow-lg shadow-[#133a27]/30'
+                        : 'border border-[#d7e3db] bg-white text-[#133a27] hover:-translate-y-1'
                     }`}
                   >
                     <span>{option}</span>
@@ -244,15 +244,15 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                 ))}
               </div>
               <p className="mt-3 text-xs text-[#6b7f7a]">
-                Your album will include <span className="font-semibold text-[#1a4d3a]">{totalPages}</span> total pages
+                Your album will include <span className="font-semibold text-[#133a27]">{totalPages}</span> total pages
                 (including front and back covers).
               </p>
             </section>
 
-            <label className="flex items-center gap-3 text-sm text-[#1a4d3a]">
+            <label className="flex items-center gap-3 text-sm text-[#133a27]">
               <input
                 type="checkbox"
-                className="h-4 w-4 rounded border-[#d7e3db] text-[#1a4d3a] focus:ring-[#1a4d3a]"
+                className="h-4 w-4 rounded border-[#d7e3db] text-[#133a27] focus:ring-[#133a27]"
                 checked={isConfirmed}
                 onChange={(event) => setIsConfirmed(event.target.checked)}
               />
@@ -262,7 +262,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
             <button
               type="submit"
               disabled={!isConfirmed || isSubmitting || !isFormValid}
-              className="inline-flex items-center justify-center gap-3 rounded-full bg-[#1a4d3a] px-6 sm:px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-[#1a4d3a]/20 transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+              className="inline-flex items-center justify-center gap-3 rounded-full bg-[#133a27] px-6 sm:px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-[#133a27]/20 transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
             >
               <span className="caveat-font">{isSubmitting ? 'Saving...' : 'Proceed'}</span>
               <ArrowRight size={18} />
@@ -276,7 +276,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
         </section>
 
 <aside
-  className="rounded-1xl border border-[#e0eadf] p-6 text-white shadow-xl shadow-[#1a4d3a]/10"
+  className="rounded-1xl border border-[#e0eadf] p-6 text-white shadow-xl shadow-[#133a27]/10"
   style={{ backgroundColor: coverInfo.coverColor || '#0d3b2e', height: 'min-content'  }}
 >
   <div className="overflow-hidden rounded-none">

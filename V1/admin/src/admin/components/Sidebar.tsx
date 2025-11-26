@@ -50,7 +50,7 @@ export default function Sidebar({ activeTab, onTabChange, allowedFeatures }: Sid
               <Icon size={20} />
               <div className="text-left">
                 <p className="text-sm font-medium">{feature.label}</p>
-                {feature.description && <p className="text-xs text-gray-500">{feature.description}</p>}
+                
               </div>
             </button>
           );

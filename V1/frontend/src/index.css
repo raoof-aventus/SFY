@@ -6,13 +6,13 @@
 
 @layer base {
   :root {
-    --color-page-bg: #f5f1e8;
+    --color-page-bg: #f4efdc;
     --color-surface: #ffffff;
     --color-panel: #fdfbf6;
     --color-text: #10231b;
     --color-text-muted: #6b7f7a;
     --color-border: #d7e3db;
-    --color-header-bg: #1a4d3a;
+    --color-header-bg: #133a27;
   }
 
   body {

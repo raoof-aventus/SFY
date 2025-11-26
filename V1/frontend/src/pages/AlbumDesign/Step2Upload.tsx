@@ -67,10 +67,10 @@ export const DesignAlbumStep2 = ({ onNavigateBack, onNavigateNext }: Step2Props)
   };
 
   return (
-    <main className="bg-[#f5f1e8] py-14 px-4 sm:px-6">
+    <main className="bg-[#f4efdc] py-14 px-4 sm:px-6">
       <div className="mx-auto max-w-4xl space-y-8">
         <header className="text-center">
-          <h1 className="text-2xl sm:text-3xl font-serif text-[#1a4d3a]">Upload Photos</h1>
+          <h1 className="text-2xl sm:text-3xl font-serif text-[#133a27]">Upload Photos</h1>
           <p className="mt-3 text-sm text-[#6b7f7a]">
             Upload between {MIN_PHOTOS} and {MAX_PHOTOS} photos for your album. Drag and drop or use the button below.
           </p>
@@ -89,9 +89,9 @@ export const DesignAlbumStep2 = ({ onNavigateBack, onNavigateNext }: Step2Props)
           onDragEnter={preventDefaults}
           onDragOver={preventDefaults}
           onDrop={handleDrop}
-          className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-[#d7e3db] bg-white px-6 py-10 text-center text-sm text-[#1a4d3a] shadow-sm transition hover:border-[#1a4d3a]"
+          className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-[#d7e3db] bg-white px-6 py-10 text-center text-sm text-[#133a27] shadow-sm transition hover:border-[#133a27]"
         >
-          <ImagePlus size={28} className="text-[#1a4d3a]" />
+          <ImagePlus size={28} className="text-[#133a27]" />
           <p className="font-semibold">Drag images here or click to choose files</p>
           <p className="text-xs text-[#6b7f7a]">
             Supported formats: JPG, PNG. Selected {validPhotos.length} / {MAX_PHOTOS}.
@@ -108,8 +108,8 @@ export const DesignAlbumStep2 = ({ onNavigateBack, onNavigateNext }: Step2Props)
 
         {photos.length > 0 && (
           <section className="rounded-3xl border border-[#e0eadf] bg-white p-6 shadow">
-            <h2 className="text-sm font-semibold text-[#1a4d3a]">Selected Photos</h2>
-            <ul className="mt-4 grid gap-3 text-xs text-[#1a4d3a] sm:grid-cols-2">
+            <h2 className="text-sm font-semibold text-[#133a27]">Selected Photos</h2>
+            <ul className="mt-4 grid gap-3 text-xs text-[#133a27] sm:grid-cols-2">
               {photos.map((photo) => (
                 <li
                   key={photo.id}
@@ -145,7 +145,7 @@ export const DesignAlbumStep2 = ({ onNavigateBack, onNavigateNext }: Step2Props)
           <button
             type="button"
             onClick={onNavigateBack}
-            className="inline-flex items-center justify-center rounded-full border border-[#d7e3db] px-6 py-2 text-sm font-semibold text-[#1a4d3a] transition hover:-translate-y-0.5 hover:border-[#1a4d3a]"
+            className="inline-flex items-center justify-center rounded-full border border-[#d7e3db] px-6 py-2 text-sm font-semibold text-[#133a27] transition hover:-translate-y-0.5 hover:border-[#133a27]"
           >
             Back
           </button>
@@ -153,7 +153,7 @@ export const DesignAlbumStep2 = ({ onNavigateBack, onNavigateNext }: Step2Props)
             type="button"
             onClick={handleUpload}
             disabled={isUploading}
-            className="inline-flex items-center justify-center rounded-full bg-[#1a4d3a] px-6 py-2 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center rounded-full bg-[#133a27] px-6 py-2 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isUploading ? 'Processing...' : 'Continue'}
           </button>

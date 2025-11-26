@@ -83,14 +83,14 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
   const activeSlide = gallerySlides[activeGalleryIndex] ?? gallerySlides[0];
 
   return (
-    <main className="bg-[#ffffff] pb-20 text-[#1a4d3a]">
-      <section className="relative overflow-hidden bg-[#1a4d3a]">
+    <main className="bg-[#ffffff] pb-20 text-[#133a27]">
+      <section className="relative overflow-hidden bg-[#133a27]">
         <img
           src={hero.backgroundImage}
           alt=""
           className="absolute inset-0 h-full w-full object-cover opacity-60"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#1a4d3a]/80 via-[#1a4d3a]/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#133a27]/80 via-[#133a27]/70 to-transparent" />
         <div className="relative mx-auto flex max-w-6xl flex-col gap-8 px-4 py-20 sm:px-6 lg:py-24">
           
           <h1 className="max-w-3xl text-3xl font-serif text-white sm:text-4xl lg:text-5xl">
@@ -101,7 +101,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
             <button
               type="button"
               onClick={onPrimaryCta}
-              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#1a4d3a] shadow transition hover:-translate-y-0.5 hover:bg-[#f5f1e8]" style={{
+              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#133a27] shadow transition hover:-translate-y-0.5 hover:bg-[#f4efdc]" style={{
   fontSize: "16px",
   color: "#ffffff",
   fontWeight: 500,
@@ -126,7 +126,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
       </section>
 
       <section className="mx-auto mt-6 max-w-[100rem] px-4 sm:px-6"style={{marginTop: "0rem", paddingLeft: "0rem", paddingRight: "0rem"}}>
-        <div className="rounded-1xl bg-white shadow-xl shadow-[#1a4d3a]/10">
+        <div className="rounded-1xl bg-white shadow-xl shadow-[#133a27]/10">
           <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-center"style={{marginLeft: "5rem",
     marginRight: "0rem"}}>
             <div className="rounded-3xl bg-white p-6 lg:p-8">
@@ -139,8 +139,8 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
                       onClick={() => setActiveGalleryIndex(index)}
                       className={`h-24 w-full overflow-hidden rounded-2xl border transition focus-visible:outline focus-visible:outline-2 ${
                         index === activeGalleryIndex
-                          ? 'border-[#1a4d3a] shadow'
-                          : 'border-[#e0eadf] hover:border-[#1a4d3a]'
+                          ? 'border-[#133a27] shadow'
+                          : 'border-[#e0eadf] hover:border-[#133a27]'
                       }`}
                     >
                       <img src={slide.image} alt={slide.alt} className="h-full w-full object-cover" />
@@ -157,7 +157,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
                     type="button"
                     onClick={handlePrevSlide}
                     aria-label="Previous slide"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-[#1a4d3a] p-3 text-white shadow hover:bg-[#0f2a20]"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-[#133a27] p-3 text-white shadow hover:bg-[#0f2a20]"
                   >
                     <ArrowLeft size={22} />
                   </button>
@@ -165,7 +165,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
                     type="button"
                     onClick={handleNextSlide}
                     aria-label="Next slide"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-[#1a4d3a] p-3 text-white shadow hover:bg-[#0f2a20]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-[#133a27] p-3 text-white shadow hover:bg-[#0f2a20]"
                   >
                     <ArrowRight size={22} />
                   </button>
@@ -184,7 +184,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
   fontFamily: "Pacifico, cursive"
 }}>Crafted With Love</p>
               </div>
-              <h2 className="text-4xl font-serif text-[#1a4d3a]"style={{
+              <h2 className="text-4xl font-serif text-[#133a27]"style={{
   fontWeight: 500,
   textTransform: "capitalize",
   fontSize: "36px",
@@ -198,7 +198,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
                 <button
                   type="button"
                   onClick={onPrimaryCta}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#1a4d3a] px-6 py-3 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5 hover:bg-[#0f2a20]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#133a27] px-6 py-3 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5 hover:bg-[#0f2a20]"
                 >
                   Design Your Story
                   <ArrowRight size={16} />
@@ -207,7 +207,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
                   <button
                     type="button"
                     onClick={onSecondaryCta}
-                    className="inline-flex items-center gap-2 rounded-full border border-[#1a4d3a] px-6 py-3 text-sm font-semibold text-[#1a4d3a] transition hover:-translate-y-0.5 hover:bg-[#f4f8f4]"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#133a27] px-6 py-3 text-sm font-semibold text-[#133a27] transition hover:-translate-y-0.5 hover:bg-[#f4f8f4]"
                   >
                     Design Your Album
                     <ArrowRight size={16} />
@@ -327,7 +327,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
         <section className="mx-auto mt-16 max-w-5xl px-4 sm:px-6"style={{marginTop: "9rem"}}>
           <header className="text-center mb-8">
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#6b7f7a]">FAQs</p>
-            <h3 className="mt-3 text-3xl font-serif text-[#1a4d3a]">Your Questions, Answered With Love</h3>
+            <h3 className="mt-3 text-3xl font-serif text-[#133a27]">Your Questions, Answered With Love</h3>
           </header>
           <div className="space-y-4">
             {faqs.map((faq, index) => {
@@ -345,9 +345,9 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
                     aria-expanded={isActive}
                     aria-controls={answerId}
                   >
-                    <span className="text-base font-semibold text-[#1a4d3a]">{faq.question}</span>
+                    <span className="text-base font-semibold text-[#133a27]">{faq.question}</span>
                     <ChevronDown
-                      className={`h-5 w-5 text-[#1a4d3a] transition-transform ${isActive ? 'rotate-180' : ''}`}
+                      className={`h-5 w-5 text-[#133a27] transition-transform ${isActive ? 'rotate-180' : ''}`}
                     />
                   </button>
                   <div

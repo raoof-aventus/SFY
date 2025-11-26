@@ -51,10 +51,10 @@ const FaqsPage = ({ onNavigateHome }: FaqsPageProps) => {
   };
 
   return (
-    <main id="faqs" className="bg-[#f5f1e8] py-16 px-4 sm:px-6">
+    <main id="faqs" className="bg-[#f4efdc] py-16 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto space-y-12">
         <header className="text-center space-y-3">
-          <h1 className="text-3xl sm:text-4xl font-serif text-[#1a4d3a]">Frequently Asked Questions</h1>
+          <h1 className="text-3xl sm:text-4xl font-serif text-[#133a27]">Frequently Asked Questions</h1>
           <p className="text-sm sm:text-base text-[#6b7f7a] max-w-2xl mx-auto px-2">
             Find quick answers to the questions we hear most. If you need more help, our team is just a message away.
           </p>
@@ -64,11 +64,11 @@ const FaqsPage = ({ onNavigateHome }: FaqsPageProps) => {
           {faqs.map(({ question, answer }, index) => {
             const isOpen = index === openIndex;
             return (
-              <div key={question} className="rounded-2xl bg-white shadow-sm shadow-[#1a4d3a]/10 overflow-hidden">
+              <div key={question} className="rounded-2xl bg-white shadow-sm shadow-[#133a27]/10 overflow-hidden">
                 <button
                   type="button"
                   onClick={() => toggleIndex(index)}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm sm:text-base font-semibold text-[#1a4d3a]"
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm sm:text-base font-semibold text-[#133a27]"
                 >
                   <span>{question}</span>
                   {isOpen ? <Minus size={18} /> : <Plus size={18} />}
@@ -83,7 +83,7 @@ const FaqsPage = ({ onNavigateHome }: FaqsPageProps) => {
           <button
             type="button"
             onClick={onNavigateHome}
-            className="text-sm font-semibold text-[#1a4d3a] underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] rounded-full px-4 py-2"
+            className="text-sm font-semibold text-[#133a27] underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] rounded-full px-4 py-2"
           >
             Back to Home
           </button>

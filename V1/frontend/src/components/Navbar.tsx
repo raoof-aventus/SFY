@@ -30,7 +30,7 @@ type NavbarProps = {
 };
 
 const linkBase =
-  'text-[#1a4d3a] font-semibold hover:text-[#2d6b4e] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] focus-visible:ring-offset-[#f5f1e8] rounded-md px-1 dark:text-slate-200 dark:hover:text-white dark:focus-visible:ring-slate-200 dark:focus-visible:ring-offset-slate-900';
+  'text-[#133a27] font-semibold hover:text-[#2d6b4e] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] focus-visible:ring-offset-[#f4efdc] rounded-md px-1 dark:text-slate-200 dark:hover:text-white dark:focus-visible:ring-slate-200 dark:focus-visible:ring-offset-slate-900';
 
 const defaultOccasionLinks = [
   { title: 'Birthday', slug: 'birthday' },
@@ -86,11 +86,11 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
     <nav
       className={`z-50 w-full border-b border-gray-200 transition-all duration-300 dark:border-slate-800 ${
         isScrolled
-          ? 'md:fixed md:top-0 md:left-0 md:right-0 md:bg-[#f5f1e8]/95 md:backdrop-blur-md md:shadow-lg dark:md:bg-slate-900/85'
-          : 'relative bg-[#f5f1e8] dark:bg-slate-900'
+          ? 'md:fixed md:top-0 md:left-0 md:right-0 md:bg-[#f4efdc]/95 md:backdrop-blur-md md:shadow-lg dark:md:bg-slate-900/85'
+          : 'relative bg-[#f4efdc] dark:bg-slate-900'
       }`}
     >
-      <div className="py-4 px-4 sm:px-6 max-w-9xl mx-auto flex items-center justify-between gap-8" style={{ paddingLeft: "6.5rem", paddingRight: "6.5rem" }}>
+      <div className="py-3 px-3 sm:px-6 max-w-9xl mx-auto flex items-center justify-between gap-8" style={{ paddingLeft: "3.5rem", paddingRight: "3.5rem" }}>
         {/* Logo */}
         <div className="flex items-center gap-2">
           <button
@@ -106,7 +106,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
         {/* Mobile Menu Button */}
         <button
           type="button"
-          className="md:hidden inline-flex items-center justify-center rounded-md border border-[#d7e3db] p-2 text-[#1a4d3a] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a] dark:border-slate-700 dark:text-slate-100 dark:focus-visible:ring-slate-200 dark:focus-visible:ring-offset-slate-900"
+          className="md:hidden inline-flex items-center justify-center rounded-md border border-[#d7e3db] p-2 text-[#133a27] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] dark:border-slate-700 dark:text-slate-100 dark:focus-visible:ring-slate-200 dark:focus-visible:ring-offset-slate-900"
           onClick={() =>
             setMobileOpen((prev) => {
               const next = !prev;
@@ -120,7 +120,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
         </button>
 
         {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-5 lg:gap-2">
+        <div className="hidden md:flex items-center gap-5 lg:gap-2" style={{gap:"1.5rem"}}>
           <button type="button" onClick={() => onNavigate('home')} className={`${linkBase} ${activePage === 'home' ? 'text-[#0f2a20]' : ''}`}>
             HOME
           </button>
@@ -145,7 +145,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
               <ChevronDown size={16} />
             </button>
             {openMenu === 'occasions' && (
-              <div className="absolute left-0 mt-0 w-36 rounded-xl bg-white shadow-xl border border-[#d7e3db] py-3 z-50 dark:bg-slate-900 dark:border-slate-700 dark:shadow-slate-900/70">
+              <div className="absolute left-0 mt-0 w-36 rounded-xl bg-[#f4efdc] shadow-xl border border-[#d7e3db] py-3 z-50 dark:bg-slate-900 dark:border-slate-700 dark:shadow-slate-900/70">
                 {occasionLinks.map(({ title, slug }) => (
                   <button
                     key={slug}
@@ -155,7 +155,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
                       setOpenMenu(null);
                       setMobileOpen(false);
                     }}
-                    className="block w-full px-4 py-2 text-left text-sm text-[#1a4d3a] hover:bg-[#f5f1e8] dark:text-slate-100 dark:hover:bg-slate-800"
+                    className="block w-full px-4 py-2 text-left text-sm text-[#133a27] hover:bg-[#f4efdc] dark:text-slate-100 dark:hover:bg-slate-800"
                   >
                     {title}
                   </button>
@@ -178,7 +178,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
               <ChevronDown size={16} />
             </button>
             {openMenu === 'recipients' && (
-              <div className="absolute left-0 mt-0 w-36 rounded-xl bg-white shadow-xl border border-[#d7e3db] py-3 z-50 dark:bg-slate-900 dark:border-slate-700 dark:shadow-slate-900/70">
+              <div className="absolute left-0 mt-0 w-36 rounded-xl bg-[#f4efdc] shadow-xl border border-[#d7e3db] py-3 z-50 dark:bg-slate-900 dark:border-slate-700 dark:shadow-slate-900/70">
                 {['Father', 'Mother', 'Children', 'Friends', 'Grandparents', 'For Her', 'For Him'].map((item) => (
                   <button
                     key={item}
@@ -187,7 +187,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
                       onRequireLogin?.('design-book');
                       setOpenMenu(null);
                     }}
-                    className="block w-full px-4 py-2 text-left text-sm text-[#1a4d3a] hover:bg-[#f5f1e8] dark:text-slate-100 dark:hover:bg-slate-800"
+                    className="block w-full px-4 py-2 text-left text-sm text-[#133a27] hover:bg-[#f4efdc] dark:text-slate-100 dark:hover:bg-slate-800"
                   >
                     {item}
                   </button>
@@ -206,8 +206,8 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
             onClick={() => onNavigate('design-book')}
             className={`bg-[#2d3b35] text-white px-4 py-3 rounded-full font-semibold transition-colors flex items-center gap-1 ${
               activePage === 'design-book'
-                ? 'ring-2 ring-offset-2 ring-[#1a4d3a] dark:ring-emerald-400 dark:ring-offset-slate-900'
-                : 'hover:bg-[#1a4d3a] dark:hover:bg-emerald-500'
+                ? 'ring-2 ring-offset-2 ring-[#133a27] dark:ring-emerald-400 dark:ring-offset-slate-900'
+                : 'hover:bg-[#133a27] dark:hover:bg-emerald-500'
             }`}
           >
             Design Your Book
@@ -227,14 +227,14 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
 
       {/* ✅ Mobile Menu (Visible & Scrollable) */}
       {mobileOpen && (
-        <div className="md:hidden absolute top-full left-0 w-full bg-[#f5f1e8] border-t border-[#d7e3db] pt-4 pb-6 space-y-3 text-sm shadow-lg z-40 dark:bg-slate-900 dark:border-slate-800 dark:shadow-slate-900/70">
+        <div className="md:hidden absolute top-full left-0 w-full bg-[#f4efdc] border-t border-[#d7e3db] pt-4 pb-6 space-y-3 text-sm shadow-lg z-40 dark:bg-slate-900 dark:border-slate-800 dark:shadow-slate-900/70">
           <button
             type="button"
             onClick={() => {
               onNavigate('home');
               setMobileOpen(false);
             }}
-            className="block w-full px-4 py-2 text-left text-[#1a4d3a] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
+            className="block w-full px-4 py-2 text-left text-[#133a27] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
           >
             Home
           </button>
@@ -245,7 +245,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
               onNavigate('about');
               setMobileOpen(false);
             }}
-            className="block w-full px-4 py-2 text-left text-[#1a4d3a] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
+            className="block w-full px-4 py-2 text-left text-[#133a27] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
           >
             About Us
           </button>
@@ -256,7 +256,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
               onNavigate('design-book');
               setMobileOpen(false);
             }}
-            className="block w-full px-4 py-2 text-left text-[#1a4d3a] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
+            className="block w-full px-4 py-2 text-left text-[#133a27] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
           >
             Design Your Book
           </button>
@@ -267,7 +267,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
               onNavigate('design');
               setMobileOpen(false);
             }}
-            className="block w-full px-4 py-2 text-left text-[#1a4d3a] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
+            className="block w-full px-4 py-2 text-left text-[#133a27] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
           >
             Design Your Album
           </button>
@@ -278,7 +278,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
               onNavigate('contact');
               setMobileOpen(false);
             }}
-            className="block w-full px-4 py-2 text-left text-[#1a4d3a] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
+            className="block w-full px-4 py-2 text-left text-[#133a27] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
           >
             Contact
           </button>
@@ -294,7 +294,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
                   setMobileOpen(false);
                   setOpenMenu(null);
                 }}
-                className="block w-full px-4 py-2 text-left text-[#1a4d3a] hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
+                className="block w-full px-4 py-2 text-left text-[#133a27] hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
               >
                 {title}
               </button>

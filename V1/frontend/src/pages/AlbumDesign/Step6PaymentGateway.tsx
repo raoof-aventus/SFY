@@ -276,7 +276,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
           contact: form.phone,
         },
         notes,
-        theme: { color: '#1a4d3a' },
+        theme: { color: '#133a27' },
         handler: (payload) => {
           const updatedForm = {
             ...form,
@@ -346,18 +346,18 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
   };
 
   return (
-    <main className="min-h-screen bg-[#f5f1e8] py-10 px-4 sm:px-6">
+    <main className="min-h-screen bg-[#f4efdc] py-10 px-4 sm:px-6">
       <div className="mx-auto max-w-6xl space-y-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs uppercase tracking-[0.3em] text-[#6b7f7a]">Step 6 of 6</p>
-            <h1 className="mt-2 text-3xl font-serif text-[#1a4d3a]">Secure checkout</h1>
+            <h1 className="mt-2 text-3xl font-serif text-[#133a27]">Secure checkout</h1>
             <p className="text-sm text-[#6b7f7a]">Enter contact, delivery, and payment information to finalize your order.</p>
           </div>
           <button
             type="button"
             onClick={onBackToCart}
-            className="inline-flex items-center gap-2 rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#1a4d3a] transition hover:-translate-y-0.5 hover:border-[#1a4d3a]"
+            className="inline-flex items-center gap-2 rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#133a27] transition hover:-translate-y-0.5 hover:border-[#133a27]"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to cart
@@ -369,7 +369,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
             <section className="rounded-3xl border border-[#e0eadf] bg-white p-6 shadow space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold text-[#1a4d3a]">Contact</h2>
+                  <h2 className="text-lg font-semibold text-[#133a27]">Contact</h2>
                   <p className="text-sm text-[#6b7f7a]">We&apos;ll send digital proofs &amp; shipping updates.</p>
                 </div>
                 <button
@@ -377,7 +377,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                   onClick={() => {
                     window.location.href = '/login';
                   }}
-                  className="text-sm font-semibold text-[#1a4d3a] underline decoration-dotted"
+                  className="text-sm font-semibold text-[#133a27] underline decoration-dotted"
                 >
                   Sign in/Login
                 </button>
@@ -388,22 +388,22 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                 value={form.email}
                 onChange={handleFieldChange('email')}
                 required
-                className="w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#1a4d3a]"
+                className="w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#133a27]"
                 placeholder="you@example.com"
               />
-              <label className="inline-flex items-center gap-2 text-sm text-[#1a4d3a]">
+              <label className="inline-flex items-center gap-2 text-sm text-[#133a27]">
                 <input type="checkbox" checked={form.subscribeEmail} onChange={handleFieldChange('subscribeEmail')} className="rounded border-[#d7e3db]" />
                 Subscribe for upcoming offers
               </label>
             </section>
 
             <section className="rounded-3xl border border-[#e0eadf] bg-white p-6 shadow space-y-4">
-              <h2 className="text-lg font-semibold text-[#1a4d3a]">Delivery</h2>
+              <h2 className="text-lg font-semibold text-[#133a27]">Delivery</h2>
               <label className="text-xs uppercase text-[#6b7f7a] font-semibold">Country/Region</label>
               <select
                 value={form.country}
                 onChange={handleFieldChange('country')}
-                className="w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#1a4d3a]"
+                className="w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#133a27]"
               >
                 <option value="India">India</option>
                 {/* <option value="United States">United States</option>
@@ -418,7 +418,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                     type="text"
                     value={form.firstName}
                     onChange={handleFieldChange('firstName')}
-                    className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#1a4d3a]"
+                    className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#133a27]"
                     required
                   />
                 </div>
@@ -428,7 +428,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                     type="text"
                     value={form.lastName}
                     onChange={handleFieldChange('lastName')}
-                    className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#1a4d3a]"
+                    className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#133a27]"
                     required
                   />
                 </div>
@@ -440,7 +440,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                   type="text"
                   value={form.address}
                   onChange={handleFieldChange('address')}
-                  className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#1a4d3a]"
+                  className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#133a27]"
                   required
                 />
               </div>
@@ -451,7 +451,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                   type="text"
                   value={form.apartment}
                   onChange={handleFieldChange('apartment')}
-                  className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#1a4d3a]"
+                  className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#133a27]"
                   placeholder="Optional"
                 />
               </div>
@@ -463,7 +463,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                     type="text"
                     value={form.city}
                     onChange={handleFieldChange('city')}
-                    className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#1a4d3a]"
+                    className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#133a27]"
                     required
                   />
                 </div>
@@ -473,7 +473,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                     type="text"
                     value={form.state}
                     onChange={handleFieldChange('state')}
-                    className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#1a4d3a]"
+                    className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#133a27]"
                     required
                   />
                 </div>
@@ -483,7 +483,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                     type="text"
                     value={form.postalCode}
                     onChange={handleFieldChange('postalCode')}
-                    className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#1a4d3a]"
+                    className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#133a27]"
                     required
                   />
                 </div>
@@ -495,23 +495,23 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                   type="tel"
                   value={form.phone}
                   onChange={handleFieldChange('phone')}
-                  className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#1a4d3a]"
+                  className="mt-1 w-full rounded-2xl border border-[#d7e3db] px-4 py-3 text-sm outline-none focus:border-[#133a27]"
                   required
                 />
               </div>
 
-              <label className="inline-flex items-center gap-2 text-sm text-[#1a4d3a]">
+              <label className="inline-flex items-center gap-2 text-sm text-[#133a27]">
                 <input type="checkbox" checked={form.saveForNextTime} onChange={handleFieldChange('saveForNextTime')} className="rounded border-[#d7e3db]" />
                 Save this information for next time
               </label>
-              <label className="inline-flex items-center gap-2 text-sm text-[#1a4d3a]">
+              <label className="inline-flex items-center gap-2 text-sm text-[#133a27]">
                 <input type="checkbox" checked={form.textUpdates} onChange={handleFieldChange('textUpdates')} className="rounded border-[#d7e3db]" />
                 Text me with news and offers
               </label>
             </section>
 
             {/* <section className="rounded-3xl border border-[#e0eadf] bg-white p-6 shadow space-y-4">
-              <h2 className="text-lg font-semibold text-[#1a4d3a]">Shipping method</h2>
+              <h2 className="text-lg font-semibold text-[#133a27]">Shipping method</h2>
               <div className="rounded-2xl border border-dashed border-[#d7e3db] bg-[#f8f5ed] p-4 text-sm text-[#6b7f7a]">
                 Enter your shipping address to view available shipping methods.
               </div>
@@ -520,7 +520,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
             <section className="rounded-3xl border border-[#e0eadf] bg-white p-6 shadow space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold text-[#1a4d3a]">Payment</h2>
+                  <h2 className="text-lg font-semibold text-[#133a27]">Payment</h2>
                   <p className="text-sm text-[#6b7f7a]">All transactions are secure and encrypted.</p>
                 </div>
                 <Lock className="w-5 h-5 text-[#6b7f7a]" />
@@ -550,18 +550,18 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                 <div key={item.id} className="flex items-start gap-4">
                   <div className="relative">
                     <img src={item.image || coverInfo.coverPhoto} alt={item.title} className="h-20 w-20 rounded-2xl border border-[#e0eadf] object-cover" />
-                    <span className="absolute -top-2 -right-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#1a4d3a] text-xs font-semibold text-white">
+                    <span className="absolute -top-2 -right-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#133a27] text-xs font-semibold text-white">
                       {item.quantity}
                     </span>
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm font-semibold text-[#1a4d3a]">{item.title}</p>
+                    <p className="text-sm font-semibold text-[#133a27]">{item.title}</p>
                     <p className="text-xs text-[#6b7f7a]">{item.subtitle}</p>
                     <p className="mt-1 text-xs text-[#6b7f7a]">
                       Color: {item.color} · Size: {item.size}
                     </p>
                   </div>
-                  <div className="text-sm font-semibold text-[#1a4d3a]">{formatCurrency(item.price * item.quantity)}</div>
+                  <div className="text-sm font-semibold text-[#133a27]">{formatCurrency(item.price * item.quantity)}</div>
                 </div>
               ))}
 
@@ -572,7 +572,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                     type="text"
                     value={form.discountCode}
                     onChange={handleFieldChange('discountCode')}
-                    className="flex-1 rounded-full border border-[#d7e3db] px-4 py-2 text-sm outline-none focus:border-[#1a4d3a]"
+                    className="flex-1 rounded-full border border-[#d7e3db] px-4 py-2 text-sm outline-none focus:border-[#133a27]"
                     placeholder="THANKYOU"
                     disabled={hasCartDiscount}
                   />
@@ -585,26 +585,26 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                       }
                       handleDiscountApply();
                     }}
-                    className="rounded-full bg-[#1a4d3a] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                    className="rounded-full bg-[#133a27] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                     disabled={hasCartDiscount}
                   >
                     Apply
                   </button>
                 </div>
                 {hasCartDiscount ? (
-                  <p className="text-xs text-[#1a4d3a]">Cart discount applied: -{formatCurrency(effectiveDiscount)}</p>
+                  <p className="text-xs text-[#133a27]">Cart discount applied: -{formatCurrency(effectiveDiscount)}</p>
                 ) : (
-                  discountStatus && <p className="text-xs text-[#1a4d3a]">{discountStatus}</p>
+                  discountStatus && <p className="text-xs text-[#133a27]">{discountStatus}</p>
                 )}
               </div>
 
-              <dl className="space-y-3 text-sm text-[#1a4d3a]">
+              <dl className="space-y-3 text-sm text-[#133a27]">
                 <div className="flex items-center justify-between">
                   <dt>Subtotal ({hydratedItems.length} item{hydratedItems.length === 1 ? '' : 's'})</dt>
                   <dd className="font-semibold">{formatCurrency(subtotal)}</dd>
                 </div>
                 {hasCartDiscount && (
-                  <div className="flex items-center justify-between text-[#1a4d3a]">
+                  <div className="flex items-center justify-between text-[#133a27]">
                     <dt>Discount</dt>
                     <dd>-{formatCurrency(effectiveDiscount)}</dd>
                   </div>

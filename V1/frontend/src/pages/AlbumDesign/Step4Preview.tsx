@@ -63,7 +63,7 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
           key={page.id}
           className="flex flex-col gap-3 rounded-2xl border border-[#e0eadf] bg-[#fcfaf4] p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md " 
         >
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[#1a4d3a]">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[#133a27]">
             <span>{getPageLabel(index)}</span>
             <span className="text-[10px] text-[#6b7f7a]">{template.slotCount} photo{template.slotCount === 1 ? '' : 's'}</span>
           </div>
@@ -112,12 +112,12 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
             )}
             <div className="pointer-events-none absolute inset-1 rounded-2xl border border-black/5" />
           </div>
-          {page.text && <p className="text-xs text-center text-[#1a4d3a] line-clamp-2">{page.text}</p>}
-          <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-[#1a4d3a]">
+          {page.text && <p className="text-xs text-center text-[#133a27] line-clamp-2">{page.text}</p>}
+          <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-[#133a27]">
             <button
               type="button"
               onClick={() => handleQuickEdit(page.id, 'layout')}
-              className="inline-flex items-center gap-1 rounded-full border border-[#d7e3db] px-3 py-1 transition hover:border-[#1a4d3a]"
+              className="inline-flex items-center gap-1 rounded-full border border-[#d7e3db] px-3 py-1 transition hover:border-[#133a27]"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
               Layout
@@ -125,7 +125,7 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
             <button
               type="button"
               onClick={() => handleQuickEdit(page.id, 'image')}
-              className="inline-flex items-center gap-1 rounded-full border border-[#d7e3db] px-3 py-1 transition hover:border-[#1a4d3a]"
+              className="inline-flex items-center gap-1 rounded-full border border-[#d7e3db] px-3 py-1 transition hover:border-[#133a27]"
             >
               <ImageIcon className="w-3.5 h-3.5" />
               Images
@@ -133,7 +133,7 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
             <button
               type="button"
               onClick={() => handleQuickEdit(page.id, 'text')}
-              className="inline-flex items-center gap-1 rounded-full border border-[#d7e3db] px-3 py-1 transition hover:border-[#1a4d3a]"
+              className="inline-flex items-center gap-1 rounded-full border border-[#d7e3db] px-3 py-1 transition hover:border-[#133a27]"
             >
               <TypeIcon className="w-3.5 h-3.5" />
               Text
@@ -173,41 +173,41 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
   };
 
   return (
-    <main className="min-h-screen bg-[#f5f1e8] py-10 px-4 sm:px-6">
+    <main className="min-h-screen bg-[#f4efdc] py-10 px-4 sm:px-6">
       <div className="mx-auto max-w-7xl space-y-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-serif text-[#1a4d3a]">Preview & Final Adjustments</h1>
+            <h1 className="text-2xl sm:text-3xl font-serif text-[#133a27]">Preview & Final Adjustments</h1>
             <p className="text-sm text-[#6b7f7a] mt-1">Review every spread before you move to checkout.</p>
           </div>
           <button
             type="button"
             onClick={onBackToBuilder}
-            className="inline-flex items-center gap-2 rounded-full border border-[#d7e3db] px-5 py-2 text-sm font-semibold text-[#1a4d3a] transition hover:-translate-y-0.5 hover:border-[#1a4d3a]"
+            className="inline-flex items-center gap-2 rounded-full border border-[#d7e3db] px-5 py-2 text-sm font-semibold text-[#133a27] transition hover:-translate-y-0.5 hover:border-[#133a27]"
           >
             Back to editor
           </button>
         </div>
 
-        <section className="rounded-3xl border border-[#e0eadf] bg-white p-6 sm:p-8 shadow-lg shadow-[#1a4d3a]/10">
+        <section className="rounded-3xl border border-[#e0eadf] bg-white p-6 sm:p-8 shadow-lg shadow-[#133a27]/10">
           <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handlePrevious}
                 disabled={spreadIndex === 0}
-                className="p-2 rounded-full border border-[#d7e3db] text-[#1a4d3a] disabled:opacity-40 disabled:cursor-not-allowed hover:border-[#1a4d3a] transition"
+                className="p-2 rounded-full border border-[#d7e3db] text-[#133a27] disabled:opacity-40 disabled:cursor-not-allowed hover:border-[#133a27] transition"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
-              <span className="text-sm font-semibold text-[#1a4d3a]">
+              <span className="text-sm font-semibold text-[#133a27]">
                 Spread {Math.min(spreadIndex + 1, spreads.length)} of {Math.max(spreads.length, 1)}
               </span>
               <button
                 type="button"
                 onClick={handleNext}
                 disabled={spreadIndex >= spreads.length - 1}
-                className="p-2 rounded-full border border-[#d7e3db] text-[#1a4d3a] disabled:opacity-40 disabled:cursor-not-allowed hover:border-[#1a4d3a] transition"
+                className="p-2 rounded-full border border-[#d7e3db] text-[#133a27] disabled:opacity-40 disabled:cursor-not-allowed hover:border-[#133a27] transition"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -217,15 +217,15 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
               <button
                 type="button"
                 onClick={() => setZoom((value) => clampZoom(value - 0.1))}
-                className="p-2 rounded-full border border-[#d7e3db] text-[#1a4d3a] hover:border-[#1a4d3a] transition"
+                className="p-2 rounded-full border border-[#d7e3db] text-[#133a27] hover:border-[#133a27] transition"
               >
                 <ZoomOut className="w-4 h-4" />
               </button>
-              <span className="text-sm font-medium text-[#1a4d3a]">{Math.round(zoom * 100)}%</span>
+              <span className="text-sm font-medium text-[#133a27]">{Math.round(zoom * 100)}%</span>
               <button
                 type="button"
                 onClick={() => setZoom((value) => clampZoom(value + 0.1))}
-                className="p-2 rounded-full border border-[#d7e3db] text-[#1a4d3a] hover:border-[#1a4d3a] transition"
+                className="p-2 rounded-full border border-[#d7e3db] text-[#133a27] hover:border-[#133a27] transition"
               >
                 <ZoomIn className="w-4 h-4" />
               </button>
@@ -249,8 +249,8 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
 
         <section className="grid gap-6 lg:grid-cols-[2fr_1fr]">
           <div className="rounded-3xl border border-[#e0eadf] bg-white p-6 shadow">
-            <h2 className="text-lg font-semibold text-[#1a4d3a]">Project summary</h2>
-            <dl className="mt-4 grid gap-4 sm:grid-cols-2 text-sm text-[#1a4d3a]">
+            <h2 className="text-lg font-semibold text-[#133a27]">Project summary</h2>
+            <dl className="mt-4 grid gap-4 sm:grid-cols-2 text-sm text-[#133a27]">
               <div className="rounded-2xl border border-[#d7e3db] bg-[#f9f6f0] px-4 py-3 shadow-sm">
                 <dt className="text-xs uppercase text-[#6b7f7a]">Title</dt>
                 <dd className="mt-1 font-semibold">{coverInfo.albumTitle || 'Untitled project'}</dd>
@@ -282,7 +282,7 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
           </div>
 
           <aside className="rounded-3xl border border-[#e0eadf] bg-white p-6 shadow flex flex-col gap-4">
-            <h3 className="text-lg font-semibold text-[#1a4d3a]">Ready to review your cart?</h3>
+            <h3 className="text-lg font-semibold text-[#133a27]">Ready to review your cart?</h3>
             <p className="text-sm text-[#6b7f7a]">
               This preview is a final checkpoint for layouts, captions, and cover styling. Continue when everything looks perfect to configure
               quantities and complete checkout. You can always jump back into the editor afterward.
@@ -291,7 +291,7 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
               <button
                 type="button"
                 onClick={onProceedToCart}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1a4d3a] px-6 py-2 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a4d3a]"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#133a27] px-6 py-2 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27]"
               >
                 <ShoppingCart className="w-4 h-4" />
                 Continue to cart
@@ -299,7 +299,7 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
               <button
                 type="button"
                 onClick={onBackToBuilder}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d7e3db] px-6 py-2 text-sm font-semibold text-[#1a4d3a] shadow-sm transition hover:-translate-y-0.5 hover:border-[#1a4d3a]"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d7e3db] px-6 py-2 text-sm font-semibold text-[#133a27] shadow-sm transition hover:-translate-y-0.5 hover:border-[#133a27]"
               >
                 Make more edits
               </button>

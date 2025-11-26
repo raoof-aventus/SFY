@@ -43,11 +43,11 @@ const Header = ({ onNavigate, userSession }: HeaderProps) => {
 
   return (
     <div
-      className="bg-[#1a4d3a] text-white py-5 px-4 sm:px-6 transition-colors dark:bg-slate-900 dark:text-slate-100"
-      style={{ paddingLeft: '6.5rem', paddingRight: '6.5rem' }}
+      className="bg-[#133a27] text-white py-2 px-4 sm:px-6 transition-colors dark:bg-slate-900 dark:text-slate-100"
+      style={{ paddingLeft: '3.5rem', paddingRight: '3.5rem' }}
     >
       <div className="max-9xl mx-auto flex flex-col gap-3 text-center text-xs sm:text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-0">
-        <div className="flex items-center justify-center gap-2 sm:justify-start">
+        <div className="flex items-center justify-center gap-2 sm:justify-start" style={{ fontFamily: "Kanit, sans-serif",fontWeight: 600 }}>
           <Mail size={16} />
           <span>info@StoriesForu.com</span>
         </div>
@@ -96,7 +96,7 @@ const Header = ({ onNavigate, userSession }: HeaderProps) => {
             <button
               type="button"
               onClick={handleNavigateProfile}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-sm font-semibold text-[#1a4d3a] shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-sm font-semibold text-[#133a27] shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454]"
               aria-label="Open your profile dashboard"
             >
               {accountInitial}
