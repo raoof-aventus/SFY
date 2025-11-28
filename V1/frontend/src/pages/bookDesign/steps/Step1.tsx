@@ -69,6 +69,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
         lockedRecipientType === 'ADULT'
           ? previous.ageGroup || ADULT_AGE_GROUP_DEFAULT
           : previous.ageGroup,
+      imageType: previous.imageType || 'ORIGINAL',
     }));
     setHasAppliedRecipientLock(true);
   }, [lockedRecipientType, hasAppliedRecipientLock, updateOrderData]);
@@ -112,17 +113,18 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
                   updateOrderData((previous) => ({
                     recipientType: type,
                     ageGroup: previous.recipientType === type ? previous.ageGroup : 0,
+                    imageType: previous.imageType || 'ORIGINAL',
                   }))
                 }
                 disabled={isTypeLocked}
-                className={`border-2 rounded-xl p-4 sm:p-6 transition-all text-left ${
+                className={`border-2 rounded-1xl p-1 sm:p-6 transition-all text-left ${
                   orderData.recipientType === type ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
-                } ${isTypeLocked ? 'cursor-not-allowed opacity-60' : ''}`}
+                } ${isTypeLocked ? 'cursor-not-allowed opacity-60' : ''}`}style={{  padding: "0.5rem"}}
               >
                 <div className="w-full h-28 sm:h-32 bg-gray-100 rounded-lg mb-3 overflow-hidden">
                   <img src={image} alt={label} className="w-full h-full object-cover" />
                 </div>
-                <p className="text-center font-medium" style={{ fontFamily: 'cursive' }}>
+                <p className="text-center font-bold" style={{ fontFamily: "'Caveat', cursive" }}>
                   {label}
                 </p>
               </button>
@@ -147,11 +149,11 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
               key={type}
               type="button"
               onClick={() => updateOrderData({ imageType: type })}
-              className={`flex-1 border-2 rounded-xl px-6 py-4 transition-all ${
+              className={`flex-1 border-2 rounded-1xl px-6 py-4 transition-all ${
                 orderData.imageType === type ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
               }`}
             >
-              <p className="text-center" style={{ fontFamily: 'cursive' }}>
+              <p className="text-center font-bold" style={{ fontFamily: "'Caveat', cursive " }}>
                 {label}
               </p>
             </button>
@@ -159,7 +161,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"style={{ width: "20rem" }}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"style={{ width: "44rem" }}>
         <div>
           <label className="block text-lg mb-3 text-gray-700" style={{
   fontFamily: "'Caveat', cursive",
@@ -183,7 +185,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
   fontSize: "22px",
 }}>
             <option value="" disabled>
-              {orderData.recipientType ? 'Select age group' : 'Choose recipient type first'}
+              {orderData.recipientType ? 'Select' : 'Choose recipient type first'}
             </option>
             {ageGroupOptions.map(({ value, label }) => (
               <option key={value} value={value}>
@@ -206,7 +208,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
             type="text"
             value={orderData.recipientName}
             onChange={(event) => updateOrderData({ recipientName: event.target.value })}
-            className="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none"
+            className="w-full border-2 border-gray-300 rounded-xl px-4 py-2 focus:border-[#1a4d3f] focus:outline-none"
             style={{
   fontFamily: "'Caveat', cursive",
   fontWeight: 700,
@@ -221,8 +223,8 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
         <button
           type="button"
           onClick={onBack}
-          className="px-6 sm:px-8 py-3 bg-gray-400 text-white rounded-full hover:bg-gray-500 transition-colors"
-          style={{ fontFamily: 'cursive' }}
+          className="px-6 sm:px-8 py-3 bg-gray-400 text-white font-semibold rounded-full hover:bg-gray-500 transition-colors"
+          style={{ fontFamily: "'Caveat', cursive" }}
         >
           Back
         </button>

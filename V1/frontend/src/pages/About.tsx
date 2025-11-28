@@ -10,18 +10,18 @@ type AboutPageProps = {
 
 const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPageProps) => {
   return (
-    <main id="about" className="bg-[#ffffff] py-14 px-4 sm:px-6"style={{  marginTop: "-1rem",}}>
+    <main id="about" className="bg-[#ffffff] py-14 px-4 sm:px-6"style={{  marginTop: "0rem",}}>
       <div className="max-w-6xl mx-auto space-y-14 sm:space-y-16">
         <div className="space-y-3 sm:space-y-4 text-center">
-          <p className="text-xs sm:text-sm uppercase tracking-[0.3em] text-[#6b7f7a]"style={{
+          <h3 className="text-xs sm:text-sm uppercase tracking-[0.3em] text-[#6b7f7a]"style={{
   textTransform: "capitalize",
-  letterSpacing: "2px",
-  fontSize: "22px",
-  color: "#23231e",
-  position: "relative",
-  fontFamily: "Pacifico, cursive",
+    letterSpacing: "2px",
+    fontSize: "22px",
+    color: "#23231e",
+    position: "relative",
+    fontFamily: '"Pacifico", cursive',
 }}
->About Us</p>
+>About Us</h3>
           <h1 className="text-3xl sm:text-4xl font-serif text-[#133a27]"style={{
   fontWeight: 500,
   textTransform: "capitalize",
@@ -41,15 +41,14 @@ const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPagePr
           </p>
         </div>
 
-        <section className="rounded-1xl bg-[#f4efdc] px-6 py-10 "style={{padding: "35px",
-  paddingLeft: "10px",
+        <section className="rounded-1xl bg-[#f4efdc] px-6 py-10 "style={{ padding: "45px 30px 45px 10px",
   position: "relative",
   boxSizing: "inherit",
   marginBlock: "3rem",
   marginLeft: "-11.5rem",
   marginRight: "-11.5rem",}}>
           <div className="text-center mb-8 sm:mb-12 space-y-2">
-            <p className="text-xs sm:text-sm uppercase tracking-widest text-[#6b7f7a]"style={{
+            <h3 className="text-xs sm:text-sm uppercase tracking-widest text-[#6b7f7a]"style={{
   textTransform: "capitalize",
   letterSpacing: "2px",
   fontSize: "22px",
@@ -57,7 +56,7 @@ const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPagePr
   position: "relative",
   fontFamily: "Pacifico, cursive",
 }}
->Books & Albums</p>
+>Books & Albums</h3>
             <h2 className="mt-2 text-2xl sm:text-3xl font-serif text-[#133a27]"style={{
   fontWeight: 500,
   textTransform: "capitalize",
@@ -143,7 +142,7 @@ const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPagePr
   marginLeft: "-11.25rem",
   marginRight: "-11.25rem",}}>
           <div className="text-center space-y-6">
-            <p className="text-xs sm:text-sm uppercase tracking-[0.3em] text-[#6b7f7a]"style={{
+            <h3 className="text-xs sm:text-sm uppercase tracking-[0.3em] text-[#6b7f7a]"style={{
   textTransform: "capitalize",
   letterSpacing: "2px",
   fontSize: "22px",
@@ -151,7 +150,8 @@ const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPagePr
   position: "relative",
   fontFamily: "Pacifico, cursive",
 }}
->Why Choose Us</p>
+>Why Choose Us</h3>
+
             <h2 className="text-2xl sm:text-3xl font-serif text-[#133a27]"style={{
   fontWeight: 500,
   textTransform: "capitalize",
@@ -162,7 +162,19 @@ const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPagePr
   letterSpacing: "1.5px",
 }}
 >Because Every Bond Deserves A Forever</h2>
-            <p className="mx-auto max-w-6xl text-[#6b7f7a] leading-relaxed text-flex-wrap sm:text-base px-2"style={{marginTop:"12px"}}>
+<span className="shadow-title"style={{
+  top: "413%",
+  left: "50%",
+  display: "block",
+  fontSize: "100px",
+  position: "absolute",
+  transform: "translate(-50%, -50%)",
+  fontFamily: '"Pacifico", cursive',
+  color: "rgba(34, 34, 34, 0.05)",
+  paddingLeft: "0rem"
+}}
+>Choose</span>
+            <p className="mx-auto max-w-8xl text-[#6b7f7a] leading-relaxed text-flex-wrap sm:text-base px-2"style={{marginTop:"12px"}}>
               Memories matter because they hold the feelings and bonds that make life rich. Every keepsake created here is
               a blend of design, care, and emotion, crafted with a genuine understanding of what makes your story unique.
               Cherish your relationships and milestones with albums that truly reflect the authenticity of each connection,

@@ -121,10 +121,18 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
 
         {/* Desktop Menu */}
         <div className="hidden md:flex items-center gap-5 lg:gap-2" style={{gap:"1.5rem"}}>
-          <button type="button" onClick={() => onNavigate('home')} className={`${linkBase} ${activePage === 'home' ? 'text-[#0f2a20]' : ''}`}>
+          <button
+            type="button"
+            onClick={() => onNavigate('home')}
+            className={`nav-link nav-home ${linkBase} ${activePage === 'home' ? 'text-[#0f2a20]' : ''}`}
+          >
             HOME
           </button>
-          <button type="button" onClick={() => onNavigate('about')} className={`${linkBase} ${activePage === 'about' ? 'text-[#0f2a20]' : ''}`}>
+          <button
+            type="button"
+            onClick={() => onNavigate('about')}
+            className={`nav-link nav-about ${linkBase} ${activePage === 'about' ? 'text-[#0f2a20]' : ''}`}
+          >
             ABOUT US
           </button>
           
@@ -137,7 +145,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
           >
             <button
               type="button"
-              className={`${linkBase} inline-flex items-center gap-1 ${
+              className={`nav-link nav-occasion ${linkBase} inline-flex items-center gap-1 ${
                 openMenu === 'occasions' || isOccasionActive ? 'text-[#0f2a20]' : ''
               }`}
             >
@@ -155,7 +163,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
                       setOpenMenu(null);
                       setMobileOpen(false);
                     }}
-                    className="block w-full px-4 py-2 text-left text-sm text-[#133a27] hover:bg-[#f4efdc] dark:text-slate-100 dark:hover:bg-slate-800"
+                    className="block w-full px-4 py-2 text-left text-sm text-[#133a27] hover:bg-[#133a27] hover:text-[#f4efdc] dark:text-slate-100 dark:hover:bg-slate-800"style={{fontSize:"16px"}}
                   >
                     {title}
                   </button>
@@ -172,7 +180,9 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
           >
             <button
               type="button"
-              className={`${linkBase} inline-flex items-center gap-1 ${openMenu === 'recipients' ? 'text-[#0f2a20]' : ''}`}
+              className={`nav-link nav-recipients ${linkBase} inline-flex items-center gap-1 ${
+                openMenu === 'recipients' ? 'text-[#0f2a20]' : ''
+              }`}
             >
               RECIPIENTS
               <ChevronDown size={16} />
@@ -187,7 +197,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
                       onRequireLogin?.('design-book');
                       setOpenMenu(null);
                     }}
-                    className="block w-full px-4 py-2 text-left text-sm text-[#133a27] hover:bg-[#f4efdc] dark:text-slate-100 dark:hover:bg-slate-800"
+                    className="block w-full px-4 py-2 text-left text-sm text-[#133a27] hover:bg-[#133a27] hover:text-[#f4efdc] dark:text-slate-100 dark:hover:bg-slate-800"style={{fontSize:"16px"}}
                   >
                     {item}
                   </button>
@@ -196,7 +206,11 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
             )}
           </div>
 
-          <button type="button" onClick={() => onNavigate('contact')} className={`${linkBase} ${activePage === 'contact' ? 'text-[#0f2a20]' : ''}`}>
+          <button
+            type="button"
+            onClick={() => onNavigate('contact')}
+            className={`nav-link nav-contact ${linkBase} ${activePage === 'contact' ? 'text-[#0f2a20]' : ''}`}
+          >
             CONTACT US
           </button>
 

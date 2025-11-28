@@ -84,13 +84,19 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
 
   return (
     <main className="bg-[#ffffff] pb-20 text-[#133a27]">
-      <section className="relative overflow-hidden bg-[#133a27]">
+      <section className="relative overflow-hidden ">
         <img
           src={hero.backgroundImage}
           alt=""
           className="absolute inset-0 h-full w-full object-cover opacity-60"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#133a27]/80 via-[#133a27]/70 to-transparent" />
+        <div className="absolute inset-0 " style={{ position: "absolute",
+  top: 0,
+  left: 0,
+  width: "100%",
+  height: "100%",
+  background: "rgba(2, 1, 1, 0.7)",
+  zIndex: 0 }} />
         <div className="relative mx-auto flex max-w-6xl flex-col gap-8 px-4 py-20 sm:px-6 lg:py-24">
           
           <h1 className="max-w-3xl text-3xl font-serif text-white sm:text-4xl lg:text-5xl">

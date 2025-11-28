@@ -12,12 +12,12 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
 
   return (
     <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full" >
-      <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive' }}>
+      <h2 className="text-3xl sm:text-4xl font-bold mb-8" style={{ fontFamily: "'Caveat', cursive" }}>
         Step 2: Select Size &amp; Pages
       </h2>
 
       <div className="mb-8">
-        <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
+        <label className="block text-lg mb-3 font-bold text-gray-700" style={{ fontFamily: "'Caveat', cursive" }}>
           Book Size*
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"style={{ width: "20rem", }}>

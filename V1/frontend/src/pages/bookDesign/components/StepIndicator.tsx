@@ -31,7 +31,7 @@ export function StepIndicator({ currentStep, maxEnabledStep, onStepClick }: Step
             className={`w-full px-5 py-4 text-left transition-colors border-b border-[#2a5d4f] last:border-b-0 ${
               isActive ? 'bg-[#2a5d4f]' : 'bg-[#1a4d3f] hover:bg-[#234a3d]'
             } ${isEnabled ? 'text-white' : 'text-white/60 cursor-not-allowed'}`}
-            style={{ fontFamily: 'cursive' }}
+            style={{ fontFamily: 'caveat, cursive ', fontWeight: '700',}}
           >
             {step}
           </button>

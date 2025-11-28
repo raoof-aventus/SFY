@@ -111,17 +111,7 @@ const Footer = ({ onNavigate }: FooterProps) => {
                 </a>
               )}
             </li>
-            <li>
-              {onNavigate ? (
-                <button type="button" onClick={() => onNavigate('blogs')} className={linkClass}>
-                  <span aria-hidden>{''}</span> Blogs
-                </button>
-              ) : (
-                <a href="#blogs" className="flex items-center gap-2 hover:text-white transition-colors">
-                  <span aria-hidden>{''}</span> Blogs
-                </a>
-              )}
-            </li>
+            
             <li>
               {onNavigate ? (
                 <button type="button" onClick={() => onNavigate('faqs')} className={linkClass}>
@@ -144,28 +134,7 @@ const Footer = ({ onNavigate }: FooterProps) => {
                 </a>
               )}
             </li>
-            <li>
-              {onNavigate ? (
-                <button type="button" onClick={() => onNavigate('design')} className={linkClass}>
-                  <span aria-hidden>{''}</span> Design Your Album
-                </button>
-              ) : (
-                <a href="#design-album" className="flex items-center gap-2 hover:text-white transition-colors">
-                  <span aria-hidden>{''}</span> Design Your Album
-                </a>
-              )}
-            </li>
-            <li>
-              {onNavigate ? (
-                <button type="button" onClick={() => onNavigate('login')} className={linkClass}>
-                  <span aria-hidden>{''}</span> Login
-                </button>
-              ) : (
-                <a href="#login" className="flex items-center gap-2 hover:text-white transition-colors">
-                  <span aria-hidden>{''}</span> Login
-                </a>
-              )}
-            </li>
+            
           </ul>
         </div>
 
@@ -183,11 +152,11 @@ const Footer = ({ onNavigate }: FooterProps) => {
             </li>
             <li className="flex items-start gap-3">
               <span className="w-9 h-9 rounded-lg bg-[#225641] flex items-center justify-center mt-0.5">
-                <MapPin size={18} />
+                <MapPin size={40} />
               </span>
               <div>
-                <p>2nd floor, Aparna astute, Jubilee Hills</p>
-                <p>Road No: 79, Hyderabad - 500033</p>
+                <p>2nd floor, Aparna astute, Jubilee Hills Road No: 79, Hyderabad - 500033</p>
+                
               </div>
             </li>
             <li className="flex items-start gap-3">

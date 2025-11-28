@@ -295,7 +295,7 @@ function AppContent() {
   Welcome To Stories For You!
 </h2>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-italic leading-tight mb-4 sm:mb-6" style={{fontFamily: 'Playfair Display, serif'}}>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight mb-4 sm:mb-6" style={{fontFamily: 'Playfair Display, serif'}}>
               Your Moments, Your Masterpiece
             </h1>
 
@@ -313,7 +313,7 @@ function AppContent() {
             </button>
           </div>
 
-          <div className="relative py-6 sm:py-10 lg:py-16">
+          <div className="relative py-8 sm:py-10 lg:py-16">
             <div className="mx-auto max-w-4xl rounded-[32px]  overflow-hidden">
               <Swiper
                 modules={[Autoplay, ]}
@@ -341,7 +341,7 @@ function AppContent() {
         </div>
 
         <section className="bg-white py-12 px-4 sm:px-8 lg:px-16 xl:px-24 mt-16" style={{paddingTop: '5rem', paddingBottom: '1.5rem', marginTop: '0rem'}}>
-          <div className="max-w-[1200px] mx-auto grid grid-cols-1 items-center gap-12 lg:grid-cols-[30%_70%] "style={{maxWidth:"100rem", marginLeft:"1rem", marginRight:"11rem"}}>
+          <div className="max-w-[1200px] mx-auto grid grid-cols-1 items-center gap-12 lg:grid-cols-[40%_60%] "style={{maxWidth:"100rem", marginLeft:"-5rem", marginRight:"1rem"}}>
             <div className="flex justify-center order-1 lg:order-none style">
   <div className="golden-frame">
     <img
@@ -364,10 +364,21 @@ function AppContent() {
                 About Us
               </h3>
 <div className="relative">
-  <span className="shadow-title">about</span>
+  <span className="shadow-title"style={{
+  top: "50%",
+  left: "50%",
+  display: "block",
+  fontSize: "100px",
+  position: "absolute",
+  transform: "translate(-50%, -50%)",
+  fontFamily: '"Pacifico", cursive',
+  color: "rgba(34, 34, 34, 0.05)",
+  paddingLeft: "0rem"
+}}
+>about</span>
 </div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#133a27] leading-tight mb-4 sm:mb-6"style={{
-    fontWeight: 500,
+    fontWeight: 100,
     textTransform: "capitalize",
     fontSize: "36px",
     color: "#133a27",
@@ -379,18 +390,18 @@ function AppContent() {
                 Where Memories Find A Home
               </h2>
 
-              <p className="text-[#6b7f7a] text-base sm:text-lg leading-relaxed mb-6 sm:mb-8" style={{ paddingTop: "1rem", }}>
+              <p className="text-[#6b7f7a] text-base sm:text-lg leading-relaxed mb-6 sm:mb-8" style={{ paddingTop: '1rem', fontFamily: 'Kanit, sans-serif !important', fontWeight: '250' }}>
                 Photographs and stories aren't just keepsakes, they're living moments, revealing who we are and what we hold dear. From a parent's proud smile to a child's infectious laugh, every layout is designed to turn fleeting moments into timeless keepsakes you can touch, share, and cherish.
               </p>
 
               <div className="space-y-4 mb-8 sm:mb-10">
                 <div className="flex items-start gap-4 justify-center lg:justify-start">
-                  <div className="flex-shrink-0 mt-1">
+                  <div className="flex-shrink-0 mt-1"style={{ paddingTop: '1rem', fontFamily: 'Kanit, sans-serif !important', fontWeight: '250 !important'}}>
                     <svg className="w-6 h-6 text-[#133a27]" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                     </svg>
                   </div>
-                  <p className="text-[#6b7f7a] text-sm sm:text-base text-left">
+                  <p className="text-[#6b7f7a] text-sm sm:text-base text-left"style={{ paddingTop: '1rem', fontFamily: 'Kanit, sans-serif !important', fontWeight: '250 !important'}}>
                     Personalized storybooks for your loved ones
                   </p>
                 </div>
@@ -468,7 +479,7 @@ function AppContent() {
         
         
         <section className="bg-[#f4efdc] py-16 px-4 sm:px-6">
-          <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-[60%_40%] lg:gap-16">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 gap-10 items-center lg:grid-cols-[60%_40%] lg:gap-16"style={{marginLeft:"4rem", marginRight:"0rem"}}>
             <div className="text-center lg:text-left">
               <h3 className="text-[#5b7f74] font-italic text-base sm:text-lg mb-4 sm:mb-6" style={{
     textTransform: "capitalize",
@@ -481,10 +492,21 @@ function AppContent() {
                 Albums
               </h3>
 <div className="relative">
-  <span className="shadow-title">album</span>
+  <span className="shadow-title"style={{
+  top: "50%",
+  left: "50%",
+  display: "block",
+  fontSize: "100px",
+  position: "absolute",
+  transform: "translate(-50%, -50%)",
+  fontFamily: '"Pacifico", cursive',
+  color: "rgba(34, 34, 34, 0.05)",
+  paddingLeft: "0rem"
+}}
+>album</span>
 </div>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#133a27] leading-tight mb-6 sm:mb-8"style={{
-    fontWeight: 500,
+              <h2 className="text-3xl sm:text-4xl lg:text-4xl  text-[#133a27] leading-tight mb-6 sm:mb-8"style={{
+    fontWeight: 100,
     textTransform: "capitalize",
     fontSize: "36px",
     color: "#133a27",
@@ -495,7 +517,7 @@ function AppContent() {
                 Preserve More Than Just Pictures
               </h2>
 
-              <p className="text-[#6b7f7a] text-base sm:text-lg leading-relaxed mb-6 sm:mb-8 "style={{ paddingTop: "1rem", }}>
+              <p className="text-[#6b7f7a] text-base sm:text-lg leading-relaxed mb-6 sm:mb-8 "style={{ paddingTop: '1rem', fontFamily: 'Kanit, sans-serif !important', fontWeight: '250 !important'}}>
                 Our handcrafted albums bring your photos and memories to life in a way that feels personal and lasting. Whether it's your wedding day, a milestone birthday, a family holiday, or the little in-between moments that mean the most, we design albums that are as beautiful as the memories they hold.
               </p>
 
@@ -536,13 +558,32 @@ function AppContent() {
                 Steps
               </h3>
               <div className="relative">
-  <span className="shadow-title">step</span>
+  <span className="shadow-title"style={{
+  top: "50%",
+  left: "50%",
+  display: "block",
+  fontSize: "100px",
+  position: "absolute",
+  transform: "translate(-50%, -50%)",
+  fontFamily: '"Pacifico", cursive',
+  color: "rgba(34, 34, 34, 0.05)",
+  paddingLeft: "0rem"
+}}
+>Steps</span>
 </div>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#133a27] leading-tight">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-italic text-[#133a27] leading-tight"style={{  
+    fontSize: "2.3rem",
+    fontWeight: 100,
+    textTransform: "capitalize",
+    color: "#133a27",
+    marginTop: "3px",
+    marginBottom: "0",
+    letterSpacing: "1.5px",}}>
                 Your Memories, Our Craft
               </h2>
+              
             </div>
-            <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8" style={{paddingTop: '3rem'}}>
               <div className="text-center px-4">
                 <div className="flex justify-center mb-6">
                   <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-blue-300 via-purple-300 to-pink-300 flex items-center justify-center shadow-lg overflow-hidden">
@@ -596,7 +637,7 @@ function AppContent() {
 
         <section className="bg-[#f4efdc] py-16 px-4 sm:px-6" style={{paddingTop:"2.5rem", paddingBottom:"2.5rem"}}>
           <div className="text-center mb-10 sm:mb-4">
-            <h3 className="text-[#2c2b27] font-italic text-xl sm:text-2xl" style={{ fontFamily: "Pacifico, cursive" }}>
+            <h3 className="text-[#2c2b27] font-italic text-xl sm:text-2xl" style={{ fontFamily: "Pacifico, cursive", paddingBottom: '2rem' }}>
               Perfect For Every Relationship
             </h3>
           </div>
@@ -645,28 +686,43 @@ function AppContent() {
         <section className="bg-white py-16 px-4 sm:px-6" style={{ paddingTop: "2.5rem", paddingBottom: "2.5rem"  }}>
           <div className="max-w-6xl mx-auto"style={{maxWidth:"80rem"}}>
             <div className="text-center mb-12">
-              <p className="text-[#5b7f74] font-italic text-lg" style={{
-  textTransform: "capitalize",
-  letterSpacing: "2px",
-  fontSize: "22px",
-  color: "#23231e",
-  position: "relative",
-  fontFamily: "Pacifico, cursive",
+              <h3 className="text-[#5b7f74] font-italic text-lg" style={{
+ textTransform: "capitalize",
+    letterSpacing: "2px",
+    fontSize: "22px",
+    color: "rgb(35, 35, 30)",
+    position: "relative",
+    fontFamily: "Pacifico, cursive",
+    
 }}
 >
-                FAQs
-              </p>
+                Faq's
+              </h3>
               <div className="relative">
-  <span className="shadow-title">Faq</span>
+  <span className="shadow-title"style={{
+  top: "50%",
+  left: "50%",
+  display: "block",
+  fontSize: "100px",
+  position: "absolute",
+  textTransform: "capitalize",
+  transform: "translate(-50%, -50%)",
+  fontFamily: '"Pacifico", cursive',
+  color: "rgba(34, 34, 34, 0.05)",
+  paddingLeft: "0rem"
+}}
+>Faq's</span>
 </div>
-              <h3 className="text-3xl sm:text-4xl font-italic text-[#133a27] mt-2"style={{
-    fontWeight: 500,
+              <h3 className="text-3xl sm:text-4xl semibold text-[#133a27] mt-2"style={{
+     fontWeight: 100,
     textTransform: "capitalize",
+    fontFamily: "Playfair Display, serif",
     fontSize: "36px",
     color: "#133a27",
     marginTop: "3px",
     marginBottom: "0",
     letterSpacing: "1.5px",
+    paddingBottom: "1rem",
   }}
 >
                 Questions? We’ve Got You Covered
@@ -720,10 +776,10 @@ function AppContent() {
             <div className="text-center mt-10">
               <button
                 type="button"
-                onClick={() => handleNavigate('faqs')}
-                className="inline-flex items-center gap-2 rounded-full border border-[#133a27] px-6 py-3 text-sm font-semibold text-[#133a27] transition hover:bg-[#133a27] hover:text-white"
+                onClick={() => handleNavigate('contact')}
+                className="inline-flex items-center gap-2 rounded-full border border-black bg-black px-6 py-3 text-sm font-semibold text-white transition hover:bg-black/80"
               >
-                Browse More FAQs
+                Ask Your Question
                 <ArrowRight size={18} />
               </button>
             </div>

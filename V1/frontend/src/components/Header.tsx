@@ -49,7 +49,7 @@ const Header = ({ onNavigate, userSession }: HeaderProps) => {
       <div className="max-9xl mx-auto flex flex-col gap-3 text-center text-xs sm:text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-0">
         <div className="flex items-center justify-center gap-2 sm:justify-start" style={{ fontFamily: "Kanit, sans-serif",fontWeight: 600 }}>
           <Mail size={16} />
-          <span>info@StoriesForu.com</span>
+          <span>info@storiesforu.com</span>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 lg:gap-8">
           {BLOG_FEATURE_ENABLED &&

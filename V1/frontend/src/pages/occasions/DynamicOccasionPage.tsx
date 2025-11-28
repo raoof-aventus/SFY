@@ -7,17 +7,17 @@ const defaultSteps = [
   {
     title: 'Upload Your Photos',
     description: 'Simply upload the photos you love most and add heartfelt notes or captions to bring your story to life.',
-    accentColor: '#f39c12',
+    accentColor: '#ffb32b',
   },
   {
     title: 'Personalise Every Page',
     description: 'Add your own captions, fonts and colors that reflect your story, turning each page into a true reflection of your journey.',
-    accentColor: '#d252e3',
+    accentColor: '#ff369a',
   },
   {
     title: 'Preview & Place Order',
     description: 'Check the live preview of your book before finalizing. Once ready, confirm your order and get it delivered to your doorstep.',
-    accentColor: '#0f3b2c',
+    accentColor: '#133a27',
   },
 ];
 
