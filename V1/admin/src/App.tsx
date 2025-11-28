@@ -4,13 +4,11 @@ import Dashboard from './admin/pages/Dashboard';
 import UserManagement from './admin/pages/UserManagement';
 import OrderManagement from './admin/pages/OrderManagement';
 import PaymentManagement from './admin/pages/PaymentManagement';
-import ProductManagement from './admin/pages/ProductManagement';
 import SupportTickets from './admin/pages/SupportTickets';
 import UserActivity from './admin/pages/UserActivity';
 import Marketing from './admin/pages/Marketing';
 import Reviews from './admin/pages/Reviews';
 import CMS from './admin/pages/CMS';
-import Finance from './admin/pages/Finance';
 import AdminRoles from './admin/pages/AdminRoles';
 import Settings from './admin/pages/Settings';
 import AdminLogin from './admin/pages/AdminLogin';
@@ -58,14 +56,6 @@ function App() {
               }
             />
             <Route
-              path="products"
-              element={
-                <FeatureGate feature="products">
-                  <ProductManagement />
-                </FeatureGate>
-              }
-            />
-            <Route
               path="support"
               element={
                 <FeatureGate feature="support">
@@ -102,14 +92,6 @@ function App() {
               element={
                 <FeatureGate feature="cms">
                   <CMS />
-                </FeatureGate>
-              }
-            />
-            <Route
-              path="finance"
-              element={
-                <FeatureGate feature="finance">
-                  <Finance />
                 </FeatureGate>
               }
             />

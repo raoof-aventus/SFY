@@ -11,15 +11,13 @@ const FEATURE_CATALOG = [
   { id: "users", label: "User Management", description: "Manage customer profiles and account states.", path: "users", icon: "Users", navOrder: 2 },
   { id: "orders", label: "Orders", description: "Track, update, and prioritize orders in flight.", path: "orders", icon: "ShoppingCart", navOrder: 3 },
   { id: "payments", label: "Payments", description: "Refunds, payouts, and reconciliation workflows.", path: "payments", icon: "DollarSign", navOrder: 4 },
-  { id: "products", label: "Products", description: "Catalog, pricing, and stock management.", path: "products", icon: "Package", navOrder: 5 },
-  { id: "support", label: "Support Tickets", description: "Assist users and keep SLAs on track.", path: "support", icon: "MessageSquare", navOrder: 6 },
-  { id: "activity", label: "User Activity", description: "Audit sessions, logins, and policy sensitive actions.", path: "activity", icon: "Activity", navOrder: 7 },
-  { id: "marketing", label: "Marketing", description: "Campaigns, coupons, and engagement flows.", path: "marketing", icon: "Megaphone", navOrder: 8 },
-  { id: "reviews", label: "Reviews", description: "Moderate community generated reviews.", path: "reviews", icon: "Star", navOrder: 9 },
-  { id: "cms", label: "CMS", description: "Static pages, banners, and editorial content.", path: "cms", icon: "FileText", navOrder: 10 },
-  { id: "finance", label: "Finance", description: "Revenue, COGS, and financial insights.", path: "finance", icon: "TrendingUp", navOrder: 11 },
-  { id: "roles", label: "Roles & Permissions", description: "Access control for administrator accounts.", path: "roles", icon: "Shield", navOrder: 12 },
-  { id: "settings", label: "Settings", description: "Platform configuration and experiments.", path: "settings", icon: "Settings", navOrder: 13 },
+  { id: "support", label: "Support Tickets", description: "Assist users and keep SLAs on track.", path: "support", icon: "MessageSquare", navOrder: 5 },
+  { id: "activity", label: "User Activity", description: "Audit sessions, logins, and policy sensitive actions.", path: "activity", icon: "Activity", navOrder: 6 },
+  { id: "marketing", label: "Marketing", description: "Campaigns, coupons, and engagement flows.", path: "marketing", icon: "Megaphone", navOrder: 7 },
+  { id: "reviews", label: "Reviews", description: "Moderate community generated reviews.", path: "reviews", icon: "Star", navOrder: 8 },
+  { id: "cms", label: "CMS", description: "Static pages, banners, and editorial content.", path: "cms", icon: "FileText", navOrder: 9 },
+  { id: "roles", label: "Roles & Permissions", description: "Access control for administrator accounts.", path: "roles", icon: "Shield", navOrder: 10 },
+  { id: "settings", label: "Settings", description: "Platform configuration and experiments.", path: "settings", icon: "Settings", navOrder: 11 },
 ];
 
 const ROLE_CATALOG = [
@@ -33,19 +31,13 @@ const ROLE_CATALOG = [
     name: "Manager",
     description: "Operational owner for day-to-day business metrics.",
     is_system_role: 1,
-    features: ["dashboard", "users", "orders", "payments", "products", "support", "activity", "marketing", "reviews", "cms"],
+    features: ["dashboard", "users", "orders", "payments", "support", "activity", "marketing", "reviews", "cms"],
   },
   {
     name: "Support",
     description: "Customer experience specialists handling communication.",
     is_system_role: 1,
     features: ["dashboard", "users", "support", "activity", "orders"],
-  },
-  {
-    name: "Finance",
-    description: "Finance & compliance view over money flows.",
-    is_system_role: 1,
-    features: ["dashboard", "orders", "payments", "finance"],
   },
 ];
 
@@ -67,12 +59,6 @@ const ADMIN_SEED = [
     email: "support@sfy.com",
     password: process.env.SFY_SUPPORT_PASSWORD || "supportpass",
     roles: ["Support"],
-  },
-  {
-    full_name: "Ava Chen",
-    email: "finance@sfy.com",
-    password: process.env.SFY_FINANCE_PASSWORD || "financepass",
-    roles: ["Finance"],
   },
 ];
 

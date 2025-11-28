@@ -269,7 +269,7 @@ CREATE TABLE IF NOT EXISTS payments (
   transaction_id text UNIQUE,
   status text DEFAULT 'pending' CHECK (status IN ('pending', 'success', 'failed', 'refunded')),
   amount numeric(10,2) NOT NULL,
-  currency text DEFAULT 'USD',
+  currency text DEFAULT 'INR',
   gateway_response jsonb,
   created_at timestamptz DEFAULT now(),
   updated_at timestamptz DEFAULT now()

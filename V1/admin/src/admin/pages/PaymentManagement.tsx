@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react';
-import { DollarSign, RefreshCw, CheckCircle, XCircle } from 'lucide-react';
+import { IndianRupee, RefreshCw, CheckCircle, XCircle } from 'lucide-react';
 import Table from '../components/Table';
 import Badge from '../components/Badge';
 import StatCard from '../components/StatCard';
 import { paymentApi } from '../../lib/api';
+
+const formatCurrency = (amount: number | string) =>
+  new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(amount) || 0);
 
 export default function PaymentManagement() {
   const [payments, setPayments] = useState<any[]>([]);
@@ -83,7 +91,7 @@ export default function PaymentManagement() {
     {
       header: 'Amount',
       accessor: (row: any) => (
-        <span className="font-medium text-gray-900">${parseFloat(row.amount).toFixed(2)}</span>
+        <span className="font-medium text-gray-900">{formatCurrency(row.amount)}</span>
       ),
     },
     {
@@ -116,7 +124,7 @@ export default function PaymentManagement() {
     {
       header: 'Amount',
       accessor: (row: any) => (
-        <span className="font-medium text-gray-900">${parseFloat(row.amount).toFixed(2)}</span>
+        <span className="font-medium text-gray-900">{formatCurrency(row.amount)}</span>
       ),
     },
     {
@@ -177,8 +185,8 @@ export default function PaymentManagement() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <StatCard
             title="Total Revenue"
-            value={`$${totalRevenue.toFixed(2)}`}
-            icon={DollarSign}
+            value={formatCurrency(totalRevenue)}
+            icon={IndianRupee}
             iconBgColor="bg-green-100"
             iconColor="text-green-600"
           />

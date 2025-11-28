@@ -8,6 +8,10 @@ export default function AdminPanel() {
   const { admin, logout, features } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const filteredFeatures = useMemo(
+    () => (features || []).filter((feature) => feature.id !== 'products' && feature.id !== 'finance'),
+    [features]
+  );
 
   const activeTab = useMemo(() => {
     const path = location.pathname.replace(/^\//, '');
@@ -22,7 +26,7 @@ export default function AdminPanel() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-      <Sidebar activeTab={activeTab} onTabChange={handleTabChange} allowedFeatures={features} />
+      <Sidebar activeTab={activeTab} onTabChange={handleTabChange} allowedFeatures={filteredFeatures} />
       <Header adminName={admin?.name || 'Admin'} onLogout={logout} />
       <main className="ml-64 pt-16">
         <div className="p-8">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Users, ShoppingCart, DollarSign, AlertTriangle, TrendingUp, UserCheck } from 'lucide-react';
+import { Users, ShoppingCart, IndianRupee, AlertTriangle, TrendingUp, UserCheck } from 'lucide-react';
 import StatCard from '../components/StatCard';
 import Chart from '../components/Chart';
 import { dashboardApi } from '../../lib/api';
@@ -14,6 +14,13 @@ interface DashboardData {
   lowStockAlerts: number;
   lowStockProducts: any[];
 }
+
+const formatCurrency = (amount: number) =>
+  new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0,
+  }).format(amount);
 
 export default function Dashboard() {
   const defaultData: DashboardData = {
@@ -118,8 +125,8 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard
           title="Revenue Today"
-          value={`$${currentData.revenueToday.toLocaleString()}`}
-          icon={DollarSign}
+          value={formatCurrency(currentData.revenueToday)}
+          icon={IndianRupee}
           iconBgColor="bg-green-100"
           iconColor="text-green-600"
         />
