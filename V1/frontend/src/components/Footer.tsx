@@ -35,9 +35,11 @@ const linkClass =
 const Footer = ({ onNavigate }: FooterProps) => {
   return (
     <footer className="bg-[#0f3b2c] text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12"style={{
+      <div className="max-w-9xl mx-auto px-4 sm:px-6 py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12"style={{
   paddingTop: "1.5rem",
-  paddingBottom: "1.5rem"
+  paddingBottom: "1.5rem",
+  marginLeft: "3rem",
+  marginRight: "3rem"
 ,
 }}
 >
@@ -68,13 +70,7 @@ const Footer = ({ onNavigate }: FooterProps) => {
             >
               <Linkedin size={18} />
             </a>
-            <a
-              href="https://www.instagram.com"
-              aria-label="Instagram"
-              className="w-10 h-10 rounded-lg border border-[#225641] flex items-center justify-center hover:bg-[#225641] transition-colors"
-            >
-              <Instagram size={18} />
-            </a>
+           
             <a
               href="https://www.youtube.com"
               aria-label="YouTube"

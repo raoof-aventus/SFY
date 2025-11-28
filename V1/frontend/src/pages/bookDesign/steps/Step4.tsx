@@ -18,7 +18,7 @@ const fontFamilyMap: Record<FontLabel, string> = {
 };
 
 const MIN_DESCRIPTION = 500;
-const MAX_DESCRIPTION = 2000;
+const MAX_DESCRIPTION = 501;
 
 export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props) {
   const trimmedDescription = orderData.storyDescription.trim();
@@ -29,12 +29,12 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
 
   return (
     <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
-      <h2 className="text-3xl sm:text-4xl mb-8" >
+      <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'caveat, cursive', fontWeight: '700' }}>
         Step 4: Customisation
       </h2>
 
       <div className="mb-6">
-        <label className="block text-lg mb-3 text-gray-700">
+        <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'caveat, cursive', fontWeight: '700' }} >
           Select a font*
         </label>
         <div className="flex flex-col sm:flex-row gap-3"style={{ width: "20rem" }}>
@@ -55,7 +55,7 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
       </div>
 
       <div className="mb-6">
-        <label className="block text-lg mb-3 text-gray-700" >
+        <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'caveat, cursive', fontWeight: '700' }} >
           Describe Your Story*
         </label>
         <textarea
@@ -72,7 +72,7 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
           maxLength={MAX_DESCRIPTION}
           required
         />
-        <p className="text-sm text-gray-600 mt-1">
+        <p className="text-sm text-gray-600 mt-1" style={{fontFamily: 'caveat, cursive', fontWeight: '700'}}>
           {charCount} / {MAX_DESCRIPTION}
         </p>
         <p
@@ -80,19 +80,17 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
             !isDescriptionAtLeastMin ? 'text-red-600' : 'text-gray-600'
           }`}
         >
-          Minimum {MIN_DESCRIPTION} characters required, maximum {MAX_DESCRIPTION}.
+          Minimum {MIN_DESCRIPTION} characters required
         </p>
       </div>
 
-      <div className="mb-6 space-y-4">
-        <label className="block text-lg text-gray-700" >
-          Personalise the Cover
-        </label>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2"style={{ width: "20rem" }}>
+      <div className="mb-6 space-y-4"style={{fontFamily: 'caveat, cursive', fontWeight: '700'}}>
+        
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2"style={{ width: "44rem",fontFamily: 'caveat, cursive', fontWeight: '700' }}>
           <div>
-            <p className="text-sm text-gray-500 mb-1" >
+            <h3 className="text-sm text-gray-500 mb-1" style={{fontFamily: 'caveat, cursive', fontWeight: '700'}} >
               Title
-            </p>
+            </h3>
             <input
               type="text"
               value={orderData.customTitle}
@@ -102,9 +100,9 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
             />
           </div>
           <div>
-            <p className="text-sm text-gray-500 mb-1" >
+            <h3 className="text-sm text-gray-500 mb-1" style={{fontFamily: 'caveat, cursive', fontWeight: '700'}}>
               Subtitle (optional)
-            </p>
+            </h3>
             <input
               type="text"
               value={orderData.customSubtitle}

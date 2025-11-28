@@ -26,7 +26,7 @@ type NavbarProps = {
   activePage: NavbarPage;
   onNavigate: (page: StaticNavbarPage) => void;
   onNavigatePath: (path: string) => void;
-  onRequireLogin?: (destination: 'design-book') => void;
+  onRecipientSelect?: (recipient: string) => void;
 };
 
 const linkBase =
@@ -38,7 +38,9 @@ const defaultOccasionLinks = [
   { title: 'Wedding', slug: 'wedding' },
 ];
 
-const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: NavbarProps) => {
+const recipientOptions = ['Mother', 'Children', 'Girlfriend', 'For Her', 'For Him', 'Friends', 'Grandparents', 'Father'];
+
+const Navbar = ({ activePage, onNavigate, onNavigatePath, onRecipientSelect }: NavbarProps) => {
   const [openMenu, setOpenMenu] = useState<'occasions' | 'recipients' | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -189,12 +191,12 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRequireLogin }: Navb
             </button>
             {openMenu === 'recipients' && (
               <div className="absolute left-0 mt-0 w-36 rounded-xl bg-[#f4efdc] shadow-xl border border-[#d7e3db] py-3 z-50 dark:bg-slate-900 dark:border-slate-700 dark:shadow-slate-900/70">
-                {['Father', 'Mother', 'Children', 'Friends', 'Grandparents', 'For Her', 'For Him'].map((item) => (
+                {recipientOptions.map((item) => (
                   <button
                     key={item}
                     type="button"
                     onClick={() => {
-                      onRequireLogin?.('design-book');
+                      onRecipientSelect?.(item);
                       setOpenMenu(null);
                     }}
                     className="block w-full px-4 py-2 text-left text-sm text-[#133a27] hover:bg-[#133a27] hover:text-[#f4efdc] dark:text-slate-100 dark:hover:bg-slate-800"style={{fontSize:"16px"}}

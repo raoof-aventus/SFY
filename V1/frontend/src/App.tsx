@@ -29,6 +29,7 @@ import 'swiper/css/navigation';
 
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { clearUserSession, loadUserSession, StoredUserSession } from './utils/userSession';
+import { logUserActivity } from './api/userActivity';
 import designBookPreviewImage01 from './assets/design-your-book/01.png';
 import designBookPreviewImage02 from './assets/design-your-book/02.png';
 import designBookPreviewImage03 from './assets/design-your-book/03.jpg';
@@ -197,10 +198,33 @@ function AppContent() {
     setPostLoginDestination(null);
   }, [navigate]);
 
-  const handleRequireLogin = useCallback((destination: 'design-book') => {
-    setPostLoginDestination(destination);
-    handleNavigate('login');
-  }, [handleNavigate]);
+  const handleRecipientSelect = useCallback(
+    (recipient: string) => {
+      if (!recipient) {
+        return;
+      }
+
+      const normalizedRecipient = recipient.trim();
+      if (!normalizedRecipient) {
+        return;
+      }
+
+      if (session?.id) {
+        logUserActivity(session.id, {
+          activity: 'recipient_selection',
+          metadata: {
+            recipient: normalizedRecipient,
+          },
+        });
+        handleNavigate('design-book');
+        return;
+      }
+
+      setPostLoginDestination('design-book');
+      handleNavigate('login');
+    },
+    [handleNavigate, session, setPostLoginDestination],
+  );
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -271,7 +295,7 @@ function AppContent() {
           activePage={activePage}
           onNavigate={handleNavigate}
           onNavigatePath={handleNavigatePath}
-          onRequireLogin={handleRequireLogin}
+          onRecipientSelect={handleRecipientSelect}
         />
       )}
 

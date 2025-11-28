@@ -299,7 +299,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
     </p>
     <p
       className="text-xs mt-3 text-white opacity-90"
-      style={{ fontFamily: '"Th Sarabun New", serif' }}
+      style={{ fontFamily: "Sarabun, sans-serif !important", fontSize: "14px"  }}
     >
       Storiesforyou
     </p>
