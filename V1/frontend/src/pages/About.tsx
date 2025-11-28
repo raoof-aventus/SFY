@@ -163,7 +163,7 @@ const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPagePr
 }}
 >Because Every Bond Deserves A Forever</h2>
 <span className="shadow-title"style={{
-  top: "413%",
+  paddingTop: "137%",
   left: "50%",
   display: "block",
   fontSize: "100px",
@@ -171,7 +171,8 @@ const AboutPage = ({  onNavigateDesignBook, onNavigateDesignAlbum }: AboutPagePr
   transform: "translate(-50%, -50%)",
   fontFamily: '"Pacifico", cursive',
   color: "rgba(34, 34, 34, 0.05)",
-  paddingLeft: "0rem"
+  paddingLeft: "0rem",
+  
 }}
 >Choose</span>
             <p className="mx-auto max-w-8xl text-[#6b7f7a] leading-relaxed text-flex-wrap sm:text-base px-2"style={{marginTop:"12px"}}>

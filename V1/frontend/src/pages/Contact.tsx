@@ -74,7 +74,7 @@ const ContactPage = () => {
 }}>
         <div className="grid gap-10 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <div className="rounded-3xl bg-white p-6 sm:p-8 lg:p-10 shadow-xl shadow-[#133a27]/10">
+            <div className="rounded-2xl bg-white p-6 sm:p-8 lg:p-10 shadow-xl shadow-[#133a27]/10">
               <h2
                 className="text-xl sm:text-2xl font-semibold text-[#133a27]"
                 style={{
@@ -226,7 +226,10 @@ const ContactPage = () => {
                 boxShadow: "0 0 40px 5px rgb(0 0 0 / 5%)",
               }}
             >
-              <h3 className="text-lg font-semibold text-[#133a27]">Follow Us</h3>
+              <h3 className="\n text-lg font-semibold text-[#133a27]">Follow Us</h3>
+              
+              
+              
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 {[
                   { Icon: Facebook, href: "https://www.facebook.com" },
