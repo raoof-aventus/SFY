@@ -1,12 +1,23 @@
-import { ImageType, OrderData, RecipientType } from '../types';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  defaultSubtitlePosition,
+  defaultTitlePosition,
+  ImageType,
+  OrderData,
+  RecipientType,
+  TextPosition,
+} from '../types';
 import adultAnim from '../../../assets/design-your-story/Adultanim.png';
 import adultOriginal from '../../../assets/design-your-story/Adult.png';
 import childAnim from '../../../assets/design-your-story/Childanim.png';
 import childOriginal from '../../../assets/design-your-story/Child.png';
 
+type EditableTextKey = 'title' | 'subtitle';
+
 type BookPreviewProps = {
   orderData: OrderData;
   currentStep: number;
+  onUpdateTextPosition?: (target: EditableTextKey, position: TextPosition) => void;
 };
 
 const bookFontFamilyMap: Record<string, string> = {
@@ -30,11 +41,30 @@ const getPreviewImage = (recipientType: RecipientType, imageType: ImageType) => 
   return undefined;
 };
 
-export function BookPreview({ orderData, currentStep }: BookPreviewProps) {
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+
+export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: BookPreviewProps) {
+  const textContainerRef = useRef<HTMLDivElement>(null);
+  const [activeDrag, setActiveDrag] = useState<EditableTextKey | null>(null);
+  const allowTextDrag = currentStep === 6 && Boolean(onUpdateTextPosition);
   const displayRecipientPreview = currentStep === 1;
   const coverColor = orderData.coverColor || '#0d3b2e';
   const displayTitle = orderData.customTitle || 'Stories For Your';
   const displaySubtitle = orderData.customSubtitle || '2025';
+  const titlePosition = useMemo<TextPosition>(
+    () => ({
+      top: orderData.titlePosition?.top ?? defaultTitlePosition.top,
+      left: orderData.titlePosition?.left ?? defaultTitlePosition.left,
+    }),
+    [orderData.titlePosition],
+  );
+  const subtitlePosition = useMemo<TextPosition>(
+    () => ({
+      top: orderData.subtitlePosition?.top ?? defaultSubtitlePosition.top,
+      left: orderData.subtitlePosition?.left ?? defaultSubtitlePosition.left,
+    }),
+    [orderData.subtitlePosition],
+  );
   const recipientLabel =
     orderData.recipientType === 'CHILD'
       ? 'Child'
@@ -56,6 +86,76 @@ export function BookPreview({ orderData, currentStep }: BookPreviewProps) {
       ? 20
       : 20;
   const previewHeightRem = (previewWidthRem * 9) / 16;
+
+  useEffect(() => {
+    if (!allowTextDrag && activeDrag) {
+      setActiveDrag(null);
+    }
+  }, [activeDrag, allowTextDrag]);
+
+  useEffect(() => {
+    if (!allowTextDrag || !activeDrag || !onUpdateTextPosition) {
+      return;
+    }
+    const handlePointerMove = (event: MouseEvent | TouchEvent) => {
+      const container = textContainerRef.current;
+      if (!container) {
+        return;
+      }
+      const rect = container.getBoundingClientRect();
+      if (!rect.width || !rect.height) {
+        return;
+      }
+      const isTouch = 'touches' in event;
+      const point = isTouch ? event.touches[0] : (event as MouseEvent);
+      if (!point) {
+        return;
+      }
+      if (isTouch) {
+        event.preventDefault();
+      }
+      const relativeX = point.clientX - rect.left;
+      const relativeY = point.clientY - rect.top;
+      const leftPercent = clamp((relativeX / rect.width) * 100, 5, 95);
+      const topPercent = clamp((relativeY / rect.height) * 100, 5, 95);
+      onUpdateTextPosition(activeDrag, { top: topPercent, left: leftPercent });
+    };
+    const stopDragging = () => {
+      setActiveDrag(null);
+    };
+    window.addEventListener('mousemove', handlePointerMove);
+    window.addEventListener('touchmove', handlePointerMove, { passive: false });
+    window.addEventListener('mouseup', stopDragging);
+    window.addEventListener('touchend', stopDragging);
+    window.addEventListener('touchcancel', stopDragging);
+    return () => {
+      window.removeEventListener('mousemove', handlePointerMove);
+      window.removeEventListener('touchmove', handlePointerMove);
+      window.removeEventListener('mouseup', stopDragging);
+      window.removeEventListener('touchend', stopDragging);
+      window.removeEventListener('touchcancel', stopDragging);
+    };
+  }, [activeDrag, allowTextDrag, onUpdateTextPosition]);
+
+  const handlePointerDown =
+    (target: EditableTextKey) => (event: React.MouseEvent<HTMLParagraphElement> | React.TouchEvent<HTMLParagraphElement>) => {
+      if (!allowTextDrag) {
+        return;
+      }
+      event.preventDefault();
+      setActiveDrag(target);
+    };
+
+  const getTextStyle = (target: EditableTextKey, position: TextPosition) => ({
+    position: 'absolute' as const,
+    top: `${position.top}%`,
+    left: `${position.left}%`,
+    transform: 'translate(-50%, -50%)',
+    width: '90%',
+    cursor: allowTextDrag ? (activeDrag === target ? 'grabbing' : 'grab') : undefined,
+    userSelect: allowTextDrag ? 'none' : undefined,
+    transition: allowTextDrag ? 'none' : 'transform 150ms ease, top 150ms ease, left 150ms ease',
+  });
 
   return (
     <aside
@@ -79,24 +179,42 @@ export function BookPreview({ orderData, currentStep }: BookPreviewProps) {
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-[11px] text-white/80">
-                Cover preview
+                
               </div>
             )}
           </div>
-          <div className="px-6 py-6 text-center text-white" style={{ fontFamily: 'cursive' }}>
+          <div
+            ref={textContainerRef}
+            className="relative px-6 py-10 text-center text-white"
+            style={{ fontFamily: 'cursive', minHeight: '12rem' }}
+          >
             <p
               className="text-2xl italic font-semibold drop-shadow-md"
-              style={{ fontFamily: getFontFamily(orderData.font) }}
+              style={{ ...getTextStyle('title', titlePosition), fontFamily: getFontFamily(orderData.font) }}
+              onMouseDown={handlePointerDown('title')}
+              onTouchStart={handlePointerDown('title')}
             >
               {displayTitle}
             </p>
-            <p className="text-sm mt-1 drop-shadow-sm">{displaySubtitle}</p>
             <p
-              className="text-xs mt-3 opacity-90"
-              style={{ fontFamily: "Sarabun, sans-serif !important", fontSize: "14px"  }}
+              className="text-sm mt-1 drop-shadow-sm"
+              style={getTextStyle('subtitle', subtitlePosition)}
+              onMouseDown={handlePointerDown('subtitle')}
+              onTouchStart={handlePointerDown('subtitle')}
+            >
+              {displaySubtitle}
+            </p>
+            <p
+              className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs opacity-90"
+              style={{ fontFamily: 'Sarabun, sans-serif', fontSize: '14px' }}
             >
               Storiesforyou
             </p>
+            {allowTextDrag && (
+              <div className="absolute inset-x-6 top-2 text-[10px] uppercase tracking-[0.25em] text-white/80 pointer-events-none">
+                Drag to align text
+              </div>
+            )}
           </div>
         </div>
         <div className="text-center text-gray-600 text-sm max-w-md px-1">

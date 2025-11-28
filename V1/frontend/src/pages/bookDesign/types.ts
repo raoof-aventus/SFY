@@ -8,6 +8,21 @@ export type PaymentMethod = 'COD' | 'ONLINE' | '';
 export type UploadedPhoto = UploadAsset;
 export type SerializedPhoto = SerializableAsset;
 
+export type TextPosition = {
+  top: number;
+  left: number;
+};
+
+export const defaultTitlePosition: TextPosition = {
+  top: 36,
+  left: 50,
+};
+
+export const defaultSubtitlePosition: TextPosition = {
+  top: 58,
+  left: 50,
+};
+
 export interface OrderData {
   recipientType: RecipientType;
   imageType: ImageType;
@@ -20,6 +35,8 @@ export interface OrderData {
   storyDescription: string;
   customTitle: string;
   customSubtitle: string;
+  titlePosition: TextPosition;
+  subtitlePosition: TextPosition;
   photos: UploadedPhoto[];
   fullName: string;
   phone: string;
@@ -51,6 +68,8 @@ export const createInitialOrderData = (): OrderData => ({
   storyDescription: '',
   customTitle: '',
   customSubtitle: '',
+  titlePosition: { ...defaultTitlePosition },
+  subtitlePosition: { ...defaultSubtitlePosition },
   photos: [],
   fullName: '',
   phone: '',

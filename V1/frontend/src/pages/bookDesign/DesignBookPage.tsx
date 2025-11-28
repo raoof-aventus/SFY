@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import BookPreview from './components/BookPreview';
 import StepIndicator from './components/StepIndicator';
-import { createInitialOrderData, OrderData, TOTAL_STEPS } from './types';
+import { createInitialOrderData, OrderData, TOTAL_STEPS, TextPosition } from './types';
 import { Step1 } from './steps/Step1';
 import { Step2 } from './steps/Step2';
 import { Step3 } from './steps/Step3';
@@ -102,6 +102,16 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
       return { ...previous, ...patch };
     });
   }, []);
+  const handleTextPositionChange = useCallback(
+    (target: 'title' | 'subtitle', position: TextPosition) => {
+      if (target === 'title') {
+        updateOrderData({ titlePosition: position });
+      } else {
+        updateOrderData({ subtitlePosition: position });
+      }
+    },
+    [updateOrderData],
+  );
 
   const goNext = useCallback(() => {
     setCurrentStep((previous) => {
@@ -317,7 +327,11 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
 
           {!isFinalStep && (
             <div className="w-full lg:basis-[20%] flex justify-center">
-          <BookPreview orderData={orderData} currentStep={currentStep} />
+          <BookPreview
+            orderData={orderData}
+            currentStep={currentStep}
+            onUpdateTextPosition={handleTextPositionChange}
+          />
             </div>
           )}
         </div>
