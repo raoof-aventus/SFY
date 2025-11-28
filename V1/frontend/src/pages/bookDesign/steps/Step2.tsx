@@ -43,7 +43,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
       </div>
 
       <div className="mb-6">
-        <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'cursive' }}>
+        <label className="block text-lg mb-3 semibold text-gray-700" style={{fontFamily: "'Caveat', cursive" }}>
           Select number of pages*
         </label>
         <div className="flex flex-col sm:flex-row gap-4"style={{ width: "20rem" }}>
@@ -56,7 +56,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
                 orderData.pages === count ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
               }`}
             >
-              <p className="text-center" style={{ fontFamily: 'cursive' }}>
+              <p className="text-center" style={{fontFamily: "'Caveat', cursive" }}>
                 {count} pages
               </p>
             </button>
