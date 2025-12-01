@@ -1,4 +1,4 @@
-import { cloneElement, isValidElement, ReactElement, useEffect, useState, CSSProperties } from 'react';
+import { cloneElement, isValidElement, ReactElement, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Sparkles, UploadCloud } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 type StepCard = {
@@ -52,11 +52,7 @@ const defaultIcons: ReactElement[] = [
   <BookOpen key="book" size={20} />,
 ];
 
-const cardSpacingStyles: CSSProperties[] = [
-  { marginTop: '5rem' },
-  { marginBottom: '5rem' },
-  { marginTop: '5rem' },
-];
+const cardSpacingClasses = ['lg:mt-20', 'lg:mb-20', 'lg:mt-20'];
 
 export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: OccasionLayoutProps) => {
   const navigate = useNavigate();
@@ -91,66 +87,77 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
 
   return (
     <main className="bg-[#ffffff] pb-20 text-[#133a27]">
-      <section className="relative overflow-hidden ">
+      <section className="relative isolate overflow-hidden">
         <img
           src={hero.backgroundImage}
           alt=""
-          className="absolute inset-0 h-full w-full object-cover opacity-60"
+          className="absolute inset-0 -z-10 h-full w-full object-cover opacity-60"
         />
-        <div className="absolute inset-0 " style={{ position: "absolute",
-  top: 0,
-  left: 0,
-  width: "100%",
-  height: "100%",
-  background: "rgba(2, 1, 1, 0.7)",
-  zIndex: 0 }} />
-        <div className="relative mx-auto flex max-w-6xl flex-col gap-8 px-4 py-20 sm:px-6 lg:py-24">
-          
-          <h1 className="max-w-3xl text-3xl font-serif text-white sm:text-4xl lg:text-5xl"style={{marginLeft:"-13%"}}>
+        <div className="absolute inset-0 -z-10 bg-[#020101]/70" />
+        <div className="relative mx-auto flex min-h-[420px] w-full max-w-6xl flex-col items-center justify-center gap-6 px-4 py-16 text-center sm:px-6 sm:py-20 lg:min-h-[520px] lg:items-start lg:px-8 lg:py-24 lg:text-left">
+          {hero.eyebrow ? (
+            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-100">
+              {hero.eyebrow}
+            </span>
+          ) : null}
+          <h1 className="w-full text-3xl font-serif text-white sm:text-4xl lg:text-5xl">
             {hero.bannerTitle || hero.title}
           </h1>
-          <p className="max-w-2xl text-sm text-slate-100 sm:text-base"style={{marginLeft:"-13%"}}>{hero.description}</p>
-          <div className="flex flex-wrap gap-3">
+          <p className="max-w-2xl text-sm text-slate-100 sm:text-base">{hero.description}</p>
+          <div className="flex w-full flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
             <button
               type="button"
               onClick={onPrimaryCta}
-              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#133a27] shadow transition hover:-translate-y-0.5 hover:bg-[#f4efdc]" style={{
-  fontSize: "16px",
-    color: "#ffffff",
-    fontWeight: 500,
-    padding: "15px 20px 15px 25px",
-    transition: "all 0.5s",
-    textTransform: "capitalize",
-    position: "relative",
-    cursor: "pointer",
-    textAlign: "center",
-    border: "none",
-    borderRadius: "50px",
-    background: "#23231e",
-    boxShadow: "0 3px 24px rgb(0 0 0 / 10%)",
-}}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-transparent bg-[#23231e] px-6 py-3 text-base font-medium capitalize text-white shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#2f2f29] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#23231e] sm:w-auto sm:px-8 sm:py-3.5"
             >
               {hero.primaryCtaLabel}
               <ArrowRight size={18} />
             </button>
-            
           </div>
         </div>
       </section>
 
-      <section className="mx-auto mt-6 max-w-[100rem] px-4 sm:px-6"style={{marginTop: "0rem", paddingLeft: "0rem", paddingRight: "0rem"}}>
-        <div className="rounded-1xl bg-white shadow-xl shadow-[#133a27]/10">
-          <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-center"style={{marginLeft: "2rem",
-    marginRight: "0rem"}}>
-            <div className="rounded-3xl bg-white p-6 lg:p-8">
-              <div className="flex gap-6">
-                <div className="flex w-32 flex-col gap-4">
+      <section className="mx-auto mt-10 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="rounded-[32px] bg-white shadow-xl shadow-[#133a27]/10">
+          <div className="flex flex-col gap-10 lg:grid lg:grid-cols-2 lg:items-center">
+            <div className="order-1 flex flex-col items-center gap-4 px-4 pt-10 text-center sm:px-6 lg:order-2 lg:items-start lg:px-8 lg:pb-0 lg:pt-0 lg:text-left">
+              <div className="flex items-center justify-center gap-2 lg:justify-start">
+                <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-[#6b7f7a] sm:text-base">
+                  {feature.eyebrow || 'Crafted With Love'}
+                </h3>
+              </div>
+              <h2 className="text-3xl font-serif text-[#133a27] sm:text-4xl">{feature.title}</h2>
+              <p className="text-base leading-relaxed text-[#6b7f7a] sm:text-lg">{feature.description}</p>
+              <div className="flex w-full flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
+                <button
+                  type="button"
+                  onClick={onPrimaryCta}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#133a27] px-6 py-3 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5 hover:bg-[#0f2a20] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#133a27] sm:w-auto"
+                >
+                  Design Your Story
+                  <ArrowRight size={16} />
+                </button>
+                {onSecondaryCta && (
+                  <button
+                    type="button"
+                    onClick={onSecondaryCta}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#133a27] px-6 py-3 text-sm font-semibold text-[#133a27] transition hover:-translate-y-0.5 hover:bg-[#f4f8f4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#133a27] sm:w-auto"
+                  >
+                    Design Your Album
+                    <ArrowRight size={16} />
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="order-2 rounded-3xl bg-white p-4 sm:p-6 lg:order-1 lg:p-8">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                <div className="order-2 flex w-full gap-3 overflow-x-auto pb-2 snap-x snap-mandatory sm:order-1 sm:w-24 sm:flex-col sm:gap-4 sm:overflow-visible sm:snap-none">
                   {gallerySlides.map((slide, index) => (
                     <button
                       key={slide.id}
                       type="button"
                       onClick={() => setActiveGalleryIndex(index)}
-                      className={`h-24 w-full overflow-hidden rounded-2xl border transition focus-visible:outline focus-visible:outline-2 ${
+                      className={`h-20 min-w-[5.5rem] snap-start overflow-hidden rounded-2xl border transition focus-visible:outline focus-visible:outline-2 sm:h-24 sm:min-w-0 sm:w-full ${
                         index === activeGalleryIndex
                           ? 'border-[#133a27] shadow'
                           : 'border-[#e0eadf] hover:border-[#133a27]'
@@ -160,7 +167,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
                     </button>
                   ))}
                 </div>
-                <div className="relative flex-1 overflow-hidden rounded-3xl" style={{marginBottom: "-1rem"}}>
+                <div className="order-1 relative aspect-[4/3] w-full overflow-hidden rounded-2xl sm:order-2 sm:aspect-auto sm:flex-1 sm:rounded-3xl">
                   <img
                     src={activeSlide?.image ?? feature.mainImage}
                     alt={activeSlide?.alt ?? feature.title}
@@ -170,7 +177,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
                     type="button"
                     onClick={handlePrevSlide}
                     aria-label="Previous slide"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-[#133a27] p-3 text-white shadow hover:bg-[#0f2a20]"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-[#133a27] p-2 text-white shadow transition hover:bg-[#0f2a20] sm:p-3"
                   >
                     <ArrowLeft size={22} />
                   </button>
@@ -178,156 +185,83 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
                     type="button"
                     onClick={handleNextSlide}
                     aria-label="Next slide"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-[#133a27] p-3 text-white shadow hover:bg-[#0f2a20]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-[#133a27] p-2 text-white shadow transition hover:bg-[#0f2a20] sm:p-3"
                   >
                     <ArrowRight size={22} />
                   </button>
                 </div>
               </div>
             </div>
-            <div className="flex flex-col justify-center gap-4  lg:px-8" style={{marginTop:"3rem", paddingLeft:"0rem", paddingRight:"7rem"}} >
-              <div className="flex items-center gap-2">
-                
-                <h3 className="text-xs font-semiitalic uppercase tracking-[0.3em] text-[#6b7f7a]"style={{
-  textTransform: "capitalize",
-  letterSpacing: "2px",
-  fontSize: "22px",
-  color: "#23231e",
-  position: "relative",
-  fontFamily: "Pacifico, cursive"
-}}>Crafted With Love</h3>
-              </div>
-              <h2 className="text-4xl font-serif text-[#133a27]"style={{
-  fontWeight: 500,
-  textTransform: "capitalize",
-  fontSize: "36px",
-  color: "#133a27",
-  marginTop: "3px",
-  marginBottom: "0",
-  letterSpacing: "1.5px",
-}}>{feature.title}</h2>
-              <p className="text-sm text-[#6b7f7a]"style={{ fontSize: "1rem", lineHeight: "1.5rem"}}>{feature.description}</p>
-              <div className="flex flex-wrap gap-4 pt-2"style={{paddingBottom:"3rem"}}>
-                <button
-                  type="button"
-                  onClick={onPrimaryCta}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#133a27] px-6 py-3 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5 hover:bg-[#0f2a20]"
-                >
-                  Design Your Story
-                  <ArrowRight size={16} />
-                </button>
-                {onSecondaryCta && (
-                  <button
-                    type="button"
-                    onClick={onSecondaryCta}
-                    className="inline-flex items-center gap-2 rounded-full border border-[#133a27] px-6 py-3 text-sm font-semibold text-[#133a27] transition hover:-translate-y-0.5 hover:bg-[#f4f8f4]"
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#f5eedc] py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,7fr)] lg:items-start">
+            <div className="space-y-6 text-center lg:text-left">
+              <h3
+                className="text-base font-semibold uppercase tracking-[0.3em] text-[#23231e] sm:text-lg lg:text-xl"
+                style={{ fontFamily: 'Pacifico, cursive' }}
+              >
+                How Love Flows
+              </h3>
+
+              <h3 className="text-3xl font-serif font-medium capitalize text-[#133a27] sm:text-4xl lg:text-5xl">
+                How It Works
+              </h3>
+
+              <p className="mx-auto max-w-xl text-base leading-relaxed text-[#5b6861] sm:text-lg lg:mx-0">
+                Simply share your photos, words, and special memories with us, and our team will thoughtfully design
+                them into a storybook or album.
+              </p>
+            </div>
+
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {steps.map((step, index) => {
+                const iconElement = step.icon ?? defaultIcons[index % defaultIcons.length];
+                const spacingClass = cardSpacingClasses[index] ?? '';
+
+                return (
+                  <article
+                    key={step.title}
+                    className={`flex flex-col justify-between rounded-[28px] p-6 text-white shadow-xl transition-all hover:-translate-y-2 ${spacingClass}`}
+                    style={{
+                      backgroundColor: step.accentColor,
+                      boxShadow: `0 20px 40px -15px ${step.accentColor}60`,
+                    }}
                   >
-                    Design Your Album
-                    <ArrowRight size={16} />
-                  </button>
-                )}
-              </div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-[#133a27] shadow">
+                        <span className="text-xl">
+                          {isValidElement(iconElement) ? cloneElement(iconElement, {}) : iconElement}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-6 space-y-3">
+                      <h4 className="text-xl font-semibold">{step.title}</h4>
+                      <p className="text-sm leading-relaxed text-white/90">{step.description}</p>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </div>
       </section>
 
-        
-
-<section className="bg-[#f5eedc] pt-20 pb-10"style={{paddingTop:"4rem", paddingBottom:"0rem"}}>
-  <div className="mx-auto max-w-7xl px-4 sm:px-6">
-    <div className="grid gap-12 lg:grid-cols-[3fr_7fr] lg:items-start"style={{marginLeft:"-6%", marginRight:"-7%"}}>
-
-      {/* LEFT SIDE TEXT */}
-      <div className="space-y-6">
-        <h3
-          className="text-lg font-semiitalic uppercase tracking-[0.4em]"
-          style={{
-            textTransform: "capitalize",
-            letterSpacing: "2px",
-            fontSize: "22px",
-            color: "#23231e",
-            fontFamily: "Pacifico, cursive",
-          }}
-        >
-          How Love Flows
-        </h3>
-
-        <h3
-          className="text-4xl font-serif text-[#133a27] sm:text-5xl"
-          style={{
-            fontWeight: 500,
-            textTransform: "capitalize",
-            fontSize: "36px",
-            color: "#133a27",
-            letterSpacing: "1.5px",
-          }}
-        >
-          How It Works
-        </h3>
-
-        <p className="max-w-lg text-base leading-relaxed text-[#5b6861]">
-          Simply share your photos, words, and special memories with us, and our team will thoughtfully design them into a storybook or album.
-        </p>
-      </div>
-
-      {/* RIGHT SIDE BOXES */}
-      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {steps.map((step, index) => {
-          const iconElement = step.icon ?? defaultIcons[index % defaultIcons.length];
-          const spacingStyle = cardSpacingStyles[index] ?? {};
-
-          return (
-            <article
-              key={step.title}
-              className="flex flex-col justify-between rounded-[28px] p-6 text-white shadow-xl transition-all hover:-translate-y-2"
-              style={{
-                ...spacingStyle,
-                backgroundColor: step.accentColor,
-                boxShadow: `0 20px 40px -15px ${step.accentColor}60`,
-              }}
-            >
-              <div className="flex items-center justify-between">
-                <div
-                  className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-[#133a27] shadow"
-                >
-                  <span className="text-xl">
-                    {isValidElement(iconElement)
-                      ? cloneElement(iconElement, {  })
-                      : iconElement}
-                  </span>
-                </div>
-
-              </div>
-
-              <div className="mt-6 space-y-3">
-                <h4 className="text-xl font-semibold">{step.title}</h4>
-                <p className="text-sm leading-relaxed text-white/90">
-                  {step.description}
-                </p>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-
-    </div>
-  </div>
-</section>
-
 
       {faqs?.length ? (
-        <section className="mx-auto mt-16 max-w-5xl px-4 sm:px-6"style={{marginTop: "4rem"}}>
-          <header className="text-center mb-8">
-            <h3 className="text-xs font-semiitalic uppercase tracking-[0.3em] text-[#6b7f7a]" style={{
-    textTransform: "capitalize",
-    letterSpacing: "2px",
-    fontSize: "22px",
-    color: "#23231e",
-    position: "relative",
-    fontFamily: '"Pacifico", cursive',
-  }}>Faq's</h3>
-            <h3 className="mt-3 text-3xl font-serif text-[#133a27]">Your Questions, Answered With Love</h3>
+        <section className="mx-auto mt-16 w-full max-w-5xl px-4 sm:px-6 lg:px-0">
+          <header className="mb-8 text-center">
+            <h3
+              className="text-base font-semibold uppercase tracking-[0.3em] text-[#6b7f7a] sm:text-lg"
+              style={{ fontFamily: '"Pacifico", cursive' }}
+            >
+              Faq's
+            </h3>
+            <h3 className="mt-3 text-3xl font-serif text-[#133a27] sm:text-4xl">Your Questions, Answered With Love</h3>
           </header>
           <div className="space-y-4">
             {faqs.map((faq, index) => {
@@ -336,7 +270,9 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
               return (
                 <div
                   key={faq.id}
-                  className={`rounded-3xl border border-[#e0eadf] bg-white px-5 py-4 shadow transition ${isActive ? 'shadow-lg' : ''}`}
+                  className={`rounded-3xl border border-[#e0eadf] bg-white px-5 py-4 shadow transition ${
+                    isActive ? 'shadow-lg' : ''
+                  }`}
                 >
                   <button
                     type="button"
@@ -362,18 +298,17 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
               );
             })}
           </div>
-         <div className="text-center mt-10">
-              <button
-                type="button"
-                onClick={() => navigate('/contact')}
-                className="inline-flex items-center gap-2 rounded-full border border-black bg-black px-6 py-3 text-sm font-semibold text-white transition hover:bg-black/80"
-              >
-                Ask Your Question
-                <ArrowRight size={18} />
-              </button>
-            </div> 
+          <div className="mt-10 text-center">
+            <button
+              type="button"
+              onClick={() => navigate('/contact')}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-black bg-black px-6 py-3 text-sm font-semibold text-white transition hover:bg-black/80 sm:w-auto"
+            >
+              Ask Your Question
+              <ArrowRight size={18} />
+            </button>
+          </div>
         </section>
-        
       ) : null}
     </main>
   );
