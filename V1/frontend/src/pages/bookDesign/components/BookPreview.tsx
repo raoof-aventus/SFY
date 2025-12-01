@@ -206,7 +206,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
                 <p
                   className="text-2xl italic font-semibold drop-shadow-md"
                   style={{ ...getTextStyle('title', titlePosition), fontFamily: selectedFontFamily,     position: "absolute",
-    top: "-50%",
+    top: "-90%",
     left: "50%",
     transform: "translate(-50%, -50%)",
     width: "90%",
@@ -219,7 +219,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
                 <p
                   className="text-sm mt-1 drop-shadow-sm"
                   style={{ ...getTextStyle('subtitle', subtitlePosition), fontFamily: selectedFontFamily,     position: "absolute",
-    top: "-20%",
+    top: "0%",
     left: "50%",
     transform: "translate(-50%, -50%)",
     width: "90%",
@@ -239,7 +239,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
             </p>
             {allowTextDrag && (
               <div className="absolute inset-x-6 top-2 text-[10px] uppercase tracking-[0.25em] text-white/80 pointer-events-none">
-                Drag to align text
+              
               </div>
             )}
           </div>
