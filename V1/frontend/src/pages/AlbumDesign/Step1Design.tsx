@@ -90,7 +90,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   className="group flex items-center justify-center gap-2 rounded-lg border border-dashed border-[#9ab0a8] bg-[#ffffff] px-4 py-3 text-sm font-medium text-[#133a27] transition hover:border-[#133a27] hover:bg-[#f1ede4] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27]"
                 >
                   <UploadCloud size={18} className="text-[#133a27]" />
-                  <span>Upload Cover Photo</span>
+                  <span style={{fontSize:"24px"}}>Upload Cover Photo</span>
                 </button>
                 <input
                   ref={fileInputRef}
@@ -124,7 +124,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   value={coverInfo.albumTitle}
                   onChange={(event) => updateCoverInfo({ albumTitle: event.target.value })}
                   placeholder="Stories For You"
-                  className="rounded-lg border border-[#d7e3db] px-4 py-2 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/40"
+                  className="rounded-lg border border-[#d7e3db] px-4 py-2 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/40"style={{fontSize:"24px"}}
                 />
                 {!trimmedTitle && <p className="text-xs font-semibold text-red-600">Album title is required.</p>}
               </label>
@@ -140,7 +140,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   value={coverInfo.albumSubtitle}
                   onChange={(event) => updateCoverInfo({ albumSubtitle: event.target.value })}
                   placeholder="2025 - Family Edition"
-                  className="rounded-lg border border-[#d7e3db] px-4 py-2 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/40"
+                  className="rounded-lg border border-[#d7e3db] px-4 py-2 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/40"style={{fontSize:"24px"}}
                 />
                 {!trimmedSubtitle && (
                   <p className="text-xs font-normal text-[#6b7f7a]">Optional</p>
@@ -214,7 +214,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   value={specialNotes}
                   onChange={(event) => setSpecialNotes(event.target.value)}
                   placeholder="Add any special instructions or notes..."
-                  className="rounded-lg border border-[#d7e3db] px-4 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/40"
+                  className="rounded-lg border border-[#d7e3db] px-4 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/40"style={{fontSize:"24px"}}
                 />
               </label>
               <p className="mt-1 text-xs text-[#6b7f7a]">{specialNotes.length} / 500</p>
