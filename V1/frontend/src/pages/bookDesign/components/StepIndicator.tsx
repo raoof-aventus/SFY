@@ -16,25 +16,38 @@ type StepIndicatorProps = {
 
 export function StepIndicator({ currentStep, maxEnabledStep, onStepClick }: StepIndicatorProps) {
   return (
-    <nav className="w-full rounded-1xl bg-[#1a4d3f] shadow-xl shadow-[#1a4d3f]/20 overflow-hidden" style={{ width: '13rem' }}>
+    <nav className="w-full rounded-1xl bg-[#000000] shadow-xl shadow-[#000000]/20 overflow-hidden" style={{ width: '13rem' }}>
       {steps.map((step, index) => {
         const stepNumber = index + 1;
         const isActive = currentStep === stepNumber;
         const isEnabled = stepNumber <= maxEnabledStep;
+        const isCompleted = stepNumber < currentStep;
 
         return (
-          <button
-            key={step}
-            type="button"
-            onClick={() => (isEnabled ? onStepClick(stepNumber) : undefined)}
-            disabled={!isEnabled}
-            className={`w-full px-5 py-4 text-left transition-colors border-b border-[#2a5d4f] last:border-b-0 ${
-              isActive ? 'bg-[#2a5d4f]' : 'bg-[#1a4d3f] hover:bg-[#234a3d]'
-            } ${isEnabled ? 'text-white' : 'text-white/60 cursor-not-allowed'}`}
-            style={{ fontFamily: 'caveat, cursive ', fontWeight: '700',}}
-          >
-            {step}
-          </button>
+          <button 
+  key={step}
+  type="button"
+  onClick={() => (isEnabled ? onStepClick(stepNumber) : undefined)}
+  disabled={!isEnabled}
+  className={`
+    w-full px-5 py-4 text-left transition-colors border-b border-[#333333] last:border-b-0
+    ${isActive 
+        ? 'bg-[#133a27]' 
+        : isCompleted 
+            ? 'bg-[#133a27]' 
+            : 'bg-[#000000] hover:bg-[#111111]'
+    }
+    text-white
+    ${isEnabled ? '' : 'cursor-not-allowed opacity-80'}
+  `}
+  style={{ 
+    fontFamily: 'caveat, cursive',
+    fontWeight: '700',
+  }}
+>
+  {step}
+</button>
+
         );
       })}
     </nav>

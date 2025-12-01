@@ -49,6 +49,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
   const [activeDrag, setActiveDrag] = useState<EditableTextKey | null>(null);
   const allowTextDrag = currentStep === 6 && Boolean(onUpdateTextPosition);
   const displayRecipientPreview = currentStep === 1;
+  const displayCoverText = currentStep > 1;
   const coverColor = orderData.coverColor || '#0d3b2e';
   const displayTitle = orderData.customTitle || 'Stories For Your';
   const displaySubtitle = orderData.customSubtitle || '2025';
@@ -199,32 +200,36 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
             className="relative px-6 py-10 text-center text-white"
             style={{ fontFamily: selectedFontFamily, minHeight: '7rem' }}
           >
-            <p
-              className="text-2xl italic font-semibold drop-shadow-md"
-              style={{ ...getTextStyle('title', titlePosition), fontFamily: selectedFontFamily,     position: "absolute",
+            {displayCoverText && (
+              <>
+                <p
+                  className="text-2xl italic font-semibold drop-shadow-md"
+                  style={{ ...getTextStyle('title', titlePosition), fontFamily: selectedFontFamily,     position: "absolute",
     top: "-50%",
     left: "50%",
     transform: "translate(-50%, -50%)",
     width: "90%",
     transition: "transform 150ms, top 150ms, left 150ms" }}
-              onMouseDown={handlePointerDown('title')}
-              onTouchStart={handlePointerDown('title')}
-            >
-              {displayTitle}
-            </p>
-            <p
-              className="text-sm mt-1 drop-shadow-sm"
-              style={{ ...getTextStyle('subtitle', subtitlePosition), fontFamily: selectedFontFamily,     position: "absolute",
+                  onMouseDown={handlePointerDown('title')}
+                  onTouchStart={handlePointerDown('title')}
+                >
+                  {displayTitle}
+                </p>
+                <p
+                  className="text-sm mt-1 drop-shadow-sm"
+                  style={{ ...getTextStyle('subtitle', subtitlePosition), fontFamily: selectedFontFamily,     position: "absolute",
     top: "-20%",
     left: "50%",
     transform: "translate(-50%, -50%)",
     width: "90%",
     transition: "transform 150ms, top 150ms, left 150ms" }}
-              onMouseDown={handlePointerDown('subtitle')}
-              onTouchStart={handlePointerDown('subtitle')}
-            >
-              {displaySubtitle}
-            </p>
+                  onMouseDown={handlePointerDown('subtitle')}
+                  onTouchStart={handlePointerDown('subtitle')}
+                >
+                  {displaySubtitle}
+                </p>
+              </>
+            )}
             <p
               className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs opacity-90"
               style={{ fontFamily: 'Sarabun, sans-serif', fontSize: '14px' }}
