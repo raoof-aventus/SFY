@@ -1,4 +1,4 @@
-import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChangeEvent, DragEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, X } from 'lucide-react';
 import {
 
@@ -87,6 +87,8 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const [livePreviewUrl, setLivePreviewUrl] = useState<string | null>(null);
+  const [draggedPhotoIndex, setDraggedPhotoIndex] = useState<number | null>(null);
+  const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
   
 
   const selectedPages = orderData.pages ?? 20;
@@ -300,6 +302,49 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
   };
 
   const remainingRequired = Math.max(0, imageRequirement.min - totalPhotos);
+  const handlePhotoDragStart = useCallback(
+    (event: DragEvent<HTMLDivElement>, index: number) => {
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('application/x-photo-index', String(index));
+      }
+      setDraggedPhotoIndex(index);
+      setDropTargetIndex(index);
+    },
+    []
+  );
+
+  const handlePhotoDragOver = useCallback((event: DragEvent<HTMLDivElement>, index: number) => {
+    event.preventDefault();
+    setDropTargetIndex((current) => (current === index ? current : index));
+  }, []);
+
+  const handlePhotoDrop = useCallback(
+    (event: DragEvent<HTMLDivElement>, index: number) => {
+      event.preventDefault();
+      const sourceValue = event.dataTransfer.getData('application/x-photo-index');
+      const sourceIndex = draggedPhotoIndex ?? (sourceValue ? Number(sourceValue) : null);
+      if (sourceIndex === null || Number.isNaN(sourceIndex) || sourceIndex === index) {
+        setDropTargetIndex(null);
+        setDraggedPhotoIndex(null);
+        return;
+      }
+      updateOrderData((previous) => {
+        const nextPhotos = [...previous.photos];
+        const [moved] = nextPhotos.splice(sourceIndex, 1);
+        nextPhotos.splice(index, 0, moved);
+        return { photos: nextPhotos };
+      });
+      setDropTargetIndex(null);
+      setDraggedPhotoIndex(null);
+    },
+    [draggedPhotoIndex, updateOrderData]
+  );
+
+  const handlePhotoDragEnd = useCallback(() => {
+    setDraggedPhotoIndex(null);
+    setDropTargetIndex(null);
+  }, []);
   
 
   return (
@@ -339,39 +384,60 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
           <h3 className="text-lg mb-3" style={{ fontFamily: 'cursive' }}>
             Selected Photos
           </h3>
+          <p className="text-sm text-gray-600 mb-3" style={{ fontFamily: 'cursive' }}>
+            Drag photos to reorder them. The order shown here will be used for the page sequence in your book.
+          </p>
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 max-h-64 overflow-y-auto">
-            {existingPhotos.map((photo, index) => (
-              <div key={photo.id} className="relative group">
-                <img
-                  src={photo.url}
-                  alt={photo.originalFileName || 'Uploaded photo'}
-                  className="w-full h-24 object-cover rounded-lg"
-                />
-                <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/25 opacity-0 transition group-hover:opacity-100 pointer-events-none">
+            {existingPhotos.map((photo, index) => {
+              const canDragPhoto = photo.status !== 'error';
+              const isDragging = draggedPhotoIndex === index;
+              const isDropTarget = dropTargetIndex === index && draggedPhotoIndex !== null;
+              return (
+                <div
+                  key={photo.id}
+                  className={`relative group transition ${isDragging ? 'opacity-60' : ''} ${
+                    isDropTarget ? 'ring-2 ring-[#1a4d3f] ring-offset-2' : ''
+                  }`}
+                  draggable={canDragPhoto}
+                  onDragStart={(event) => canDragPhoto && handlePhotoDragStart(event, index)}
+                  onDragOver={(event) => handlePhotoDragOver(event, index)}
+                  onDrop={(event) => handlePhotoDrop(event, index)}
+                  onDragEnd={handlePhotoDragEnd}
+                >
+                  <span className="absolute top-1 left-1 z-10 rounded-full bg-[#1a4d3f] px-2 py-0.5 text-[10px] font-semibold text-white shadow">
+                    Page {index + 1}
+                  </span>
+                  <img
+                    src={photo.url}
+                    alt={photo.originalFileName || 'Uploaded photo'}
+                    className="w-full h-24 object-cover rounded-lg"
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/25 opacity-0 transition group-hover:opacity-100 pointer-events-none">
+                    <button
+                      type="button"
+                      onClick={() => startCropping(photo.id)}
+                      className="pointer-events-auto text-xs px-3 py-1 bg-white/90 text-[#1a4d3f] font-semibold rounded-full border border-[#1a4d3f] hover:bg-[#1a4d3f] hover:text-white transition"
+                      aria-label={`Crop and zoom ${photo.originalFileName ?? 'photo'}`}
+                    >
+                      Crop & Zoom
+                    </button>
+                  </div>
+                  {photo.status !== 'uploaded' && (
+                    <div className="absolute inset-0 bg-black/50 text-white text-[11px] flex items-center justify-center rounded-lg">
+                      {photo.status === 'uploading' ? 'Uploading...' : 'Upload failed'}
+                    </div>
+                  )}
                   <button
                     type="button"
-                    onClick={() => startCropping(photo.id)}
-                    className="pointer-events-auto text-xs px-3 py-1 bg-white/90 text-[#1a4d3f] font-semibold rounded-full border border-[#1a4d3f] hover:bg-[#1a4d3f] hover:text-white transition"
-                    aria-label={`Crop and zoom ${photo.originalFileName ?? 'photo'}`}
+                    onClick={() => removePhoto(index)}
+                    className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                    aria-label="Remove photo"
                   >
-                    Crop & Zoom
+                    <X className="w-4 h-4" />
                   </button>
                 </div>
-                {photo.status !== 'uploaded' && (
-                  <div className="absolute inset-0 bg-black/50 text-white text-[11px] flex items-center justify-center rounded-lg">
-                    {photo.status === 'uploading' ? 'Uploading…' : 'Upload failed'}
-                  </div>
-                )}
-                <button
-                  type="button"
-                  onClick={() => removePhoto(index)}
-                  className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                  aria-label="Remove photo"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
           {hasPendingUploads && (
             <p className="mt-2 text-xs text-[#6b7f7a]">Please wait for pending uploads to finish.</p>
@@ -494,7 +560,6 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
           Please upload at least {remainingRequired} more photo{remainingRequired > 1 ? 's' : ''}.
         </p>
       )}
-
       <div className="flex flex-col sm:flex-row justify-between gap-4 mt-8">
         <button
           type="button"
