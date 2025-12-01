@@ -51,6 +51,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
   const displayRecipientPreview = currentStep === 1;
   const displayCoverText = currentStep > 1;
   const coverColor = orderData.coverColor || '#0d3b2e';
+  const previewCoverColor = currentStep <= 2 ? '#ecebd5' : coverColor;
   const displayTitle = orderData.customTitle || 'Stories For Your';
   const displaySubtitle = orderData.customSubtitle || '2025';
   const selectedFontFamily = useMemo(() => getFontFamily(orderData.font), [orderData.font]);
@@ -180,7 +181,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
       <div className="flex flex-col items-center gap-6">
         <div
           className="relative overflow-hidden rounded-1xl shadow-2xl border border-black/5 transition-all duration-300 "
-          style={{ backgroundColor: coverColor, width: `${previewWidthRem}rem`, borderRadius: "2px 25px 25px 2px" }}
+          style={{ backgroundColor: previewCoverColor, width: `${previewWidthRem}rem`, borderRadius: "2px 25px 25px 2px" }}
         >
           <div style={{ height: `${previewHeightRem}rem`, width: '65%', margin: '2px auto' }}>
             {displayRecipientPreview && previewImage ? (

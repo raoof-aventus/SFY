@@ -33,7 +33,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
                 orderData.bookSize === size ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
               }`}
             >
-                <div className={`w-full ${heightClass} bg-[#e8dcc4] rounded-lg mb-3`} />
+                <div className={`w-full ${heightClass} bg-[#ecebd5] rounded-lg mb-3`} />
                 <p className="text-center" style={{ fontFamily: 'cursive' }}>
                   {label}
                 </p>
@@ -43,7 +43,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
       </div>
 
       <div className="mb-6">
-        <label className="block text-lg mb-3 semibold text-gray-700" style={{fontFamily: "'Caveat', cursive" }}>
+        <label className="block text-lg mb-3 semibold text-gray-700" style={{fontFamily: "'Caveat', cursive", fontSize:"26px" }}>
           Select number of pages*
         </label>
         <div className="flex flex-col sm:flex-row gap-4"style={{ width: "20rem" }}>
