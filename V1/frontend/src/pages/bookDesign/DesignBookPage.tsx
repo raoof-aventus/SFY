@@ -14,6 +14,7 @@ import { useProjectDraftPersist, DraftRecord } from '../../hooks/useProjectDraft
 import { loadUserSession, StoredUserSession } from '../../utils/userSession';
 import { projectDraftsBaseUrl } from '../dashboardHelpers';
 import { hydrateAssets, serializeAsset } from '../../types/media';
+import { style } from 'framer-motion/client';
 
 type DesignBookPageProps = {
   onNavigateHome?: () => void;
@@ -323,10 +324,10 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
             </div>
           )}
 
-          <div className={`w-full${isFinalStep ? '' : ' lg:basis-[60%] flex justify-center'}`}>{stepContent}</div>
+          <div className={`w-full${isFinalStep ? '' : ' lg:basis-[60%] flex justify-center'}`} style={{marginLeft:"3.5rem"}}>{stepContent}</div>
 
           {!isFinalStep && (
-            <div className="w-full lg:basis-[20%] flex justify-center">
+            <div className="w-full lg:basis-[20%] flex justify-center"style={{marginRight:"3rem"}}>
           <BookPreview
             orderData={orderData}
             currentStep={currentStep}

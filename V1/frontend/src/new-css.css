@@ -1,0 +1,629 @@
+
+
+
+/* Home Banner slide code start here */
+
+.hero-section {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-single {
+  background: #133a27;
+  padding-top: 50px;
+  padding-bottom: 50px;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.hero-single::before {
+  content: "";
+  position: absolute;
+  width: 50%;
+  height: 100%;
+  right: 0;
+  top: 0;
+  background: #f4efdc;
+  z-index: -1;
+}
+
+.hero-single .hero-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+.hero-single .hero-content .hero-title {
+  color: #fff;
+  font-size: 40px;
+  font-weight: 600;
+  margin: 20px 0;
+  text-transform: capitalize;
+    font-family: 'Playfair Display', serif;
+  line-height: 1.2;
+   letter-spacing: 1.5px;
+}
+
+.hero-single .hero-content .hero-sub-title {
+  color: #f4efdc;
+  font-size: 25px;
+  position: relative;
+  text-transform: capitalize;
+  font-family: "Pacifico", cursive;
+  margin: 0px;
+    font-weight: 600;
+line-height: 1.2;
+    letter-spacing: 1.5px;
+}
+
+.hero-single .hero-content p {
+  color: #fff;
+  line-height: 30px;
+  font-weight: 400;
+  margin-bottom: 20px;
+
+   font-family: "Kanit", sans-serif;
+ 
+  font-size: 16px;
+  
+}
+
+.hero-single .hero-content .hero-btn {
+  gap: 2rem;
+  display: flex;
+  margin-top: 1rem;
+  justify-content: start;
+}
+
+.hero-single .hero-content .theme-btn:hover{
+  background: #fff;
+  color: #133a27;
+}
+/* home banner slider code end here */
+#aboutUs{
+
+    ul li{
+        margin-top:10px
+    }
+}
+.akuSection{
+
+p{
+font-family: "Kanit", sans-serif;
+    font-style: normal;
+    font-size: 16px;
+    font-weight: normal;
+    color: #757F95;
+    line-height: 1.8;
+    font-weight:300;
+
+}
+
+
+.about-left {
+    position: relative;
+    display: block;
+}
+.about-img {
+    position: relative;
+    z-index: 1;
+}
+.about-img::before {
+    content: "";
+    position: absolute;
+    border: 3px solid #f4efdc;
+    left: -20px;
+    right: 0px;
+    top: 20px;
+    bottom: 20px;
+    border-radius: 10px;
+    z-index: -1;
+    border: 3px solid #dfd7b7;
+}
+.about-img img {
+    width: 100%;
+    border-radius: 10px;
+}
+}
+
+/* features section css */
+
+.proccessbox {
+    padding: 20px;
+    text-align: center;
+}
+.proccessbox .proccessBoxImg img {
+    width: 100%;
+    max-width: 120px;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto;
+    border-radius: 50%;
+}
+.proccessbox .proccessBoxContent {
+    text-align: center;
+}
+.proccessbox .proccessBoxContent h3 {
+    margin-bottom: 5px;
+}
+.proccessbox .proccessBoxContent h3 {
+    margin: 15px 0;
+    font-size: 20px;
+color: #133a27;
+font-weight: 600;
+    /* font-family: "Rubik", sans-serif; */
+    font-family: 'Playfair Display', serif;
+    line-height: 1.2;
+    letter-spacing: 1.5px;
+}
+.proccessbox .proccessBoxContent p {
+    line-height: 24px;
+    font-weight: 300;
+    font-family: "Kanit", sans-serif;
+    font-style: normal;
+    font-size: 16px;
+    /* font-weight: normal; */
+    color: #757F95;
+    /* line-height: 1.8; */
+}
+.site-heading {
+    margin-bottom: 50px;
+}
+.proccessbox .proccessBoxContent h3 {
+    margin-bottom: 5px;
+}
+/* featured section css end here */
+
+.py-120 {
+    padding: 50px 0;
+}
+
+  
+
+/* home about us area */
+
+#homeaboutarea{
+position: relative;
+background-color:#ffffff;
+.about-left {
+    position: relative;
+    display: block;
+}
+.about-img {
+    position: relative;
+    z-index: 1;
+}
+.about-img::before {
+    content: "";
+    position: absolute;
+    border: 3px solid #f4efdc;
+    left: 0px;
+    right: -20px;
+    top: 20px;
+    bottom: 20px;
+    border-radius: 10px;
+    z-index: -1;
+}
+.about-img img {
+    width: 100%;
+    border-radius: 10px;
+}
+.about-list-wrapper {
+  position: relative;
+  display: block;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+.about-right {
+  position: relative;
+  display: block;
+  padding-left: 30px;
+}
+.about-list {
+  position: relative;
+  display: block;
+}
+
+.about-list li {
+  position: relative;
+  padding-left: 25px;
+  margin-top: 10px;
+ font-family: "Kanit", sans-serif;
+    font-style: normal;
+    font-size: 16px;
+    font-weight: 250;
+    color: #757F95;
+    line-height: 1.8;
+}
+
+.about-list li::before {
+  content: "\f058";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Font Awesome 6 free";
+  /*color: #f4efdc;*/
+}
+
+}
+
+/* home about us area end here */
+             
+         .cp-case-study-img {
+  -webkit-border-radius: 20px;
+  -moz-border-radius: 20px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.cp-case-study-img:hover img {
+  -webkit-transform: scale(1.06);
+  -moz-transform: scale(1.06);
+  -ms-transform: scale(1.06);
+  transform: scale(1.06);
+}
+
+.cp-case-study-item .tp-hover-wrapper {
+  background-color:#fff;
+  border-radius: 10px;
+  display: inline-block;
+  padding: 20px;
+}
+.cp-case-study-item .tp-hover-wrapper .tp-hover-title {
+  font-size: 20px;
+}
+.cp-case-study-item .tp-hover-wrapper p {
+  margin-bottom: 0;
+}
+
+.cp-case-study3-img img {
+  width: 100%;
+  border-radius: 6px;
+}
+
+
+
+.cp-case-study3-content {
+  /*min-width: 300px;*/
+  bottom: 20px;
+  position: absolute;
+background-color: #fff;
+  left: 0px;
+  padding:15px;
+  opacity: 0;
+  visibility: hidden;
+  -webkit-transition: all 0.3s ease-out 0s;
+  -moz-transition: all 0.3s ease-out 0s;
+  -ms-transition: all 0.3s ease-out 0s;
+  -o-transition: all 0.3s ease-out 0s;
+  transition: all 0.3s ease-out 0s;
+  
+  transform: translateX(-101%);
+  background: #133a27;
+}
+
+.cp-case-study3-item {
+  position: relative;
+}
+.cp-case-study3-item:hover .cp-case-study3-content {
+  bottom: 20px;
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+    transition: all 0.7s ease;
+    transition-delay: 0ms;
+    transition-duration: 0.5s;
+}
+
+
+.cp-case-study3-content p {
+  margin-bottom: 0;
+  color:#fff;
+}
+
+
+.cp-case-study3-title a {
+    font-size: 18px;
+    color: #f4efdc;
+    margin-bottom: 10px;
+    font-weight: 600;
+    font-family: 'Playfair Display', serif;
+    line-height: 1.2;
+    letter-spacing: 1.5px;
+}
+
+
+.cp-case-study3-title a {
+  -webkit-transition: all 0.3s ease-out 0s;
+  -moz-transition: all 0.3s ease-out 0s;
+  -ms-transition: all 0.3s ease-out 0s;
+  -o-transition: all 0.3s ease-out 0s;
+  transition: all 0.3s ease-out 0s;
+}
+
+.cp-case-study4-active {
+  margin-inline-end: 50px;
+}
+
+
+     /* hilight section code start here */
+
+      .newsection{
+                
+                .brandHighlights .desktopContent .brandHighlightsSection .brandImage {
+    margin-bottom: 0;
+}
+
+
+
+         .brandHighlights {
+    background: rgb(255, 136, 255);
+    background: #f8f8f8cc;
+}        
+                
+.brandHighlights .desktopContent .brandHighlightsSection{
+    text-align: center;
+    margin-top:0;
+  
+   
+}
+
+    .brandHighlights .desktopContent .brandHighlightsSection.first-right{
+   
+    border-right: 1px solid #8e949f;
+    padding-right:10px;
+}
+.brandHighlights i {
+    color: #133a27;
+    font-size: 38px;
+}
+.brandHighlights .desktopContent .brandHighlightsSection .brandTitle {
+       
+        color: #133a27;
+        font-size: 22px;
+        line-height: 22px;
+        font-weight: 400;
+        font-family: "Kanit", sans-serif;
+        margin: 7px 0;
+    }
+
+
+
+.brandHighlights .desktopContent .brandHighlightsSection .brandDescription {
+    font-weight: 400;
+   
+    font-size: 15px;
+    line-height: 24px;
+    font-family: "Kanit", sans-serif;
+    color: #757F95;
+}
+      }
+
+
+
+      /* footer brand hilight section  */
+
+
+   
+.brandHighlights .desktopContent .brandHighlightsSection{
+    text-align: center;
+    margin-top:20px;
+}
+    .brandHighlights .desktopContent .brandHighlightsSection.first-right{
+   
+    border-right: 1px solid #8e949f;
+    padding-right:10px;
+}
+.brandHighlights .desktopContent .brandHighlightsSection .brandImage {
+    margin-bottom: 1.1429rem;
+}
+.brandHighlights   picture img {
+    max-width: 84px;
+  
+    height: auto;
+    margin:0 auto;
+}
+.brandHighlights .desktopContent .brandHighlightsSection .brandTitle {
+  
+    /* line-height: 2rem; */
+    margin-bottom: 0.5715rem;
+    /* font-size: 1.3333rem; */
+color: #133a27;
+    font-size: 18px;
+    line-height: 22px;
+    font-weight:500;
+}
+.brandHighlights .desktopContent .brandHighlightsSection .brandDescription {
+    font-weight: 400;
+    line-height: 1.5rem;
+    font-size: 1rem;
+}
+.brandHighlights .desktopContent .brandHighlightsSection .brandDescription {
+    font-weight: 400;
+   
+    font-size: 15px;
+    line-height: 24px;
+}
+
+.brandHighlights .desktopContent .brandHighlightsSection .brandTitle {
+       
+        color: #133a27;
+        font-size: 22px;
+        line-height: 22px;
+        font-weight: 400;
+        font-family: "Kanit", sans-serif;
+        margin: 7px 0;
+        color: #133a27;
+    font-size: 18px;
+    line-height: 22px;
+    font-weight: 500;
+    }
+
+
+
+.brandHighlights .desktopContent .brandHighlightsSection .brandDescription {
+    font-weight: 400;
+   
+    font-size: 15px;
+    line-height: 24px;
+    font-family: "Kanit", sans-serif;
+    color: #757F95;
+}
+      
+
+/* about us page code start here */
+.aboutPage-about-area-white{
+  background-color:#fff !important;
+}
+
+.aboutPage-about-area{
+  background-color:#f4efdc !important;
+}
+
+#mainabout{
+  .brandHighlights i {
+    color: #133a27;
+    font-size: 38px;
+}
+
+.brandHighlights .desktopContent .brandHighlightsSection .brandTitle {
+    /* line-height: 2rem; */
+    margin-bottom: 5px;
+    /* font-size: 1.3333rem; */
+    color: #133a27;
+    font-size: 22px;
+    line-height: 22px;
+    font-weight: 400;
+}
+a.theme-btn.theme-btn-one {
+    margin-left: 5px;
+}
+}
+
+/* privacy policy page code start here */
+
+.privacypoliy h2,
+.privacypoliy h3,
+.privacypoliy h4,
+.privacypoliy h5 {
+  color: #133a27;
+  margin:  10px 0;
+  font-weight: 600;
+  font-family: 'Playfair Display', serif;
+  line-height: 1.2;
+  letter-spacing: 1.5px;
+}
+
+
+
+.privacypoliy h2 {
+  font-size: 35px;
+}
+
+.privacypoliy h3 {
+  font-size: 24;
+}
+
+.privacypoliy h4 {
+  font-size: 20px;
+}
+
+.privacypoliy h5 {
+  font-size: 18px;
+}
+
+.privacypoliy .list-unstyled {
+  padding-left: 2rem;
+}
+
+.privacypoliy .list-unstyled li {
+  list-style: disc;
+}
+
+
+
+
+/* end here */
+
+/* media query code start here */
+
+  @media (max-width: 800px) {
+
+.hero-single::before {
+  
+   
+    background: #133a27 !important;
+   
+}
+[class*="col-"] {
+    flex: 0 0 auto;
+    width: 100%;
+}
+.hero-img{
+  display: none;
+}
+
+
+ .hero-single .hero-content .hero-sub-title {
+    font-size: 18px;
+  }
+.hero-single .hero-content .hero-title{
+        font-size:32px;
+    }    
+        .hero-single .hero-content .hero-title br{
+            display: none;
+        }
+        .hero-single{
+            padding:40px 0;
+        }
+        .hero-single .hero-content p{
+        /* min-height:90px; */
+        margin-bottom:0;
+    }
+    .about-img::before{
+        display:none;
+    }
+    .about-img {
+        margin: 0;
+        margin-bottom:10px;
+    }
+
+   #homeaboutarea .about-right {
+        margin-top: 7px;
+        padding-left: 0;
+    }
+    
+    .brandHighlights .desktopContent .brandHighlightsSection.first-right {
+    border-right: 0 !important;
+    padding-right: 0 !important;
+}
+.brandHighlights .desktopContent .brandHighlightsSection {
+    text-align: center;
+    margin-top: 0 !important;
+    margin-bottom: 30px !important;
+}
+
+.newsection {
+    .brandHighlights i {
+        color: #133a27;
+        font-size: 38px;
+    }
+}
+
+#mainabout {
+    a.theme-btn.theme-btn-one {
+        margin-left: 0;
+        margin-top: 10px;
+    }
+}
+}
+
+
+/* media query code e/nd here */

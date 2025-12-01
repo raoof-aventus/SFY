@@ -92,7 +92,7 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRecipientSelect }: N
           : 'relative bg-[#f4efdc] dark:bg-slate-900'
       }`}
     >
-      <div className="py-3 px-3 sm:px-6 max-w-9xl mx-auto flex items-center justify-between gap-8" style={{ paddingLeft: "3.5rem", paddingRight: "3.5rem" }}>
+      <div className="container  flex items-center justify-between gap-8 pt-2 pb-2 akuHeader" >
         {/* Logo */}
         <div className="flex items-center gap-2">
           <button
@@ -155,7 +155,9 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRecipientSelect }: N
               <ChevronDown size={16} />
             </button>
             {openMenu === 'occasions' && (
-              <div className="absolute left-0 mt-0 w-36 rounded-xl bg-[#f4efdc] shadow-xl border border-[#d7e3db] py-3 z-50 dark:bg-slate-900 dark:border-slate-700 dark:shadow-slate-900/70">
+              <div className="absolute left-0 mt-0 w-40 
+               bg-[#f4efdc] shadow-xl  border-[#d7e3db] 
+               z-50 dark:bg-slate-900 dark:shadow-slate-900/70  dropdownlsubmenu pt-3 ">
                 {occasionLinks.map(({ title, slug }) => (
                   <button
                     key={slug}
@@ -165,7 +167,9 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRecipientSelect }: N
                       setOpenMenu(null);
                       setMobileOpen(false);
                     }}
-                    className="block w-full px-4 py-2 text-left text-sm text-[#133a27] hover:bg-[#133a27] hover:text-[#f4efdc] dark:text-slate-100 dark:hover:bg-slate-800"style={{fontSize:"16px"}}
+                    className="block w-full text-left
+                     text-[#133a27] hover:bg-[#133a27] hover:text-[#f4efdc]
+                      dark:text-slate-100 dark:hover:bg-slate-800"style={{fontSize:"14px"}}
                   >
                     {title}
                   </button>
@@ -190,7 +194,9 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRecipientSelect }: N
               <ChevronDown size={16} />
             </button>
             {openMenu === 'recipients' && (
-              <div className="absolute left-0 mt-0 w-36 rounded-xl bg-[#f4efdc] shadow-xl border border-[#d7e3db] py-3 z-50 dark:bg-slate-900 dark:border-slate-700 dark:shadow-slate-900/70">
+              <div className="absolute left-0 mt-0 w-40 
+               bg-[#f4efdc] shadow-xl  border-[#d7e3db] 
+               z-50 dark:bg-slate-900 dark:shadow-slate-900/70  dropdownlsubmenu pt-3">
                 {recipientOptions.map((item) => (
                   <button
                     key={item}
@@ -199,8 +205,10 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRecipientSelect }: N
                       onRecipientSelect?.(item);
                       setOpenMenu(null);
                     }}
-                    className="block w-full px-4 py-2 text-left text-sm text-[#133a27] hover:bg-[#133a27] hover:text-[#f4efdc] dark:text-slate-100 dark:hover:bg-slate-800"style={{fontSize:"16px"}}
-                  >
+                     className="block w-full text-left
+                     text-[#133a27] hover:bg-[#133a27] hover:text-[#f4efdc]
+                      dark:text-slate-100 dark:hover:bg-slate-800"style={{fontSize:"14px"}}
+                 >
                     {item}
                   </button>
                 ))}
