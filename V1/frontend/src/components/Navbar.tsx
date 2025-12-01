@@ -40,6 +40,23 @@ const defaultOccasionLinks = [
 
 const recipientOptions = ['Mother', 'Children', 'Girlfriend', 'For Her', 'For Him', 'Friends', 'Grandparents', 'Father'];
 
+const primaryLinks: { label: string; page: StaticNavbarPage }[] = [
+  { label: 'Home', page: 'home' },
+  { label: 'About Us', page: 'about' },
+  { label: 'Contact Us', page: 'contact' },
+];
+
+const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
+  { label: 'Design Your Book', page: 'design-book' },
+  { label: 'Design Your Album', page: 'design' },
+];
+
+const desktopPrimaryLeading = primaryLinks.slice(0, 2);
+const desktopPrimaryTrailing = primaryLinks.slice(2);
+
+const mobileLinkBase =
+  'block w-full px-4 py-2 text-left text-[#133a27] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white';
+
 const Navbar = ({ activePage, onNavigate, onNavigatePath, onRecipientSelect }: NavbarProps) => {
   const [openMenu, setOpenMenu] = useState<'occasions' | 'recipients' | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -47,7 +64,36 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRecipientSelect }: N
   const [occasionLinks, setOccasionLinks] = useState(defaultOccasionLinks);
   const isOccasionActive = activePage === 'occasion';
 
-  // ✅ Detect scroll (desktop)
+  const closeMobileMenu = () => {
+    setMobileOpen(false);
+    setOpenMenu(null);
+  };
+
+  const handleNavigate = (page: StaticNavbarPage) => {
+    onNavigate(page);
+    closeMobileMenu();
+  };
+
+  const handlePathNavigate = (path: string) => {
+    onNavigatePath(path);
+    closeMobileMenu();
+  };
+
+  const handleRecipientClick = (recipient: string) => {
+    onRecipientSelect?.(recipient);
+    closeMobileMenu();
+  };
+
+  const toggleMobileMenu = () =>
+    setMobileOpen((prev) => {
+      const next = !prev;
+      if (!next) {
+        setOpenMenu(null);
+      }
+      return next;
+    });
+
+  // Detect scroll (desktop)
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 80);
@@ -86,18 +132,18 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRecipientSelect }: N
 
   return (
     <nav
-      className={`z-50 w-full border-b border-gray-200 transition-all duration-300 dark:border-slate-800 ${
+      className={`relative z-50 w-full border-b border-gray-200 transition-all duration-300 dark:border-slate-800 ${
         isScrolled
           ? 'md:fixed md:top-0 md:left-0 md:right-0 md:bg-[#f4efdc]/95 md:backdrop-blur-md md:shadow-lg dark:md:bg-slate-900/85'
-          : 'relative bg-[#f4efdc] dark:bg-slate-900'
+          : 'bg-[#f4efdc] dark:bg-slate-900'
       }`}
     >
-      <div className="container  flex items-center justify-between gap-8 pt-2 pb-2 akuHeader" >
+      <div className="container flex items-center justify-between gap-6 py-2 akuHeader">
         {/* Logo */}
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => onNavigate('home')}
+            onClick={() => handleNavigate('home')}
             className="text-left"
             aria-label="Stories For You Home"
           >
@@ -109,35 +155,26 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRecipientSelect }: N
         <button
           type="button"
           className="md:hidden inline-flex items-center justify-center rounded-md border border-[#d7e3db] p-2 text-[#133a27] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] dark:border-slate-700 dark:text-slate-100 dark:focus-visible:ring-slate-200 dark:focus-visible:ring-offset-slate-900"
-          onClick={() =>
-            setMobileOpen((prev) => {
-              const next = !prev;
-              if (!next) setOpenMenu(null);
-              return next;
-            })
-          }
+          onClick={toggleMobileMenu}
           aria-label="Toggle navigation menu"
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav"
         >
           {mobileOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
 
         {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-5 lg:gap-2" style={{gap:"1.5rem"}}>
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
-            className={`nav-link nav-home ${linkBase} ${activePage === 'home' ? 'text-[#0f2a20]' : ''}`}
-          >
-            HOME
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('about')}
-            className={`nav-link nav-about ${linkBase} ${activePage === 'about' ? 'text-[#0f2a20]' : ''}`}
-          >
-            ABOUT US
-          </button>
-          
+        <div className="hidden md:flex items-center gap-6 lg:gap-8">
+          {desktopPrimaryLeading.map(({ label, page }) => (
+            <button
+              key={page}
+              type="button"
+              onClick={() => handleNavigate(page)}
+              className={`nav-link nav-${page} ${linkBase} ${activePage === page ? 'text-[#0f2a20]' : ''}`}
+            >
+              {label.toUpperCase()}
+            </button>
+          ))}
 
           {/* Occasions Dropdown */}
           <div
@@ -155,21 +192,13 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRecipientSelect }: N
               <ChevronDown size={16} />
             </button>
             {openMenu === 'occasions' && (
-              <div className="absolute left-0 mt-0 w-40 
-               bg-[#f4efdc] shadow-xl  border-[#d7e3db] 
-               z-50 dark:bg-slate-900 dark:shadow-slate-900/70  dropdownlsubmenu pt-3 ">
+              <div className="absolute left-0 mt-0 w-48 rounded-lg border border-[#d7e3db] bg-[#f4efdc] pt-3 shadow-xl z-50 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-900/70 dropdownlsubmenu">
                 {occasionLinks.map(({ title, slug }) => (
                   <button
                     key={slug}
                     type="button"
-                    onClick={() => {
-                      onNavigatePath(`/occasions/${slug}`);
-                      setOpenMenu(null);
-                      setMobileOpen(false);
-                    }}
-                    className="block w-full text-left
-                     text-[#133a27] hover:bg-[#133a27] hover:text-[#f4efdc]
-                      dark:text-slate-100 dark:hover:bg-slate-800"style={{fontSize:"14px"}}
+                    onClick={() => handlePathNavigate(`/occasions/${slug}`)}
+                    className="block w-full px-4 py-2 text-left text-sm text-[#133a27] hover:bg-[#133a27] hover:text-[#f4efdc] dark:text-slate-100 dark:hover:bg-slate-800"
                   >
                     {title}
                   </button>
@@ -194,21 +223,14 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRecipientSelect }: N
               <ChevronDown size={16} />
             </button>
             {openMenu === 'recipients' && (
-              <div className="absolute left-0 mt-0 w-40 
-               bg-[#f4efdc] shadow-xl  border-[#d7e3db] 
-               z-50 dark:bg-slate-900 dark:shadow-slate-900/70  dropdownlsubmenu pt-3">
+              <div className="absolute left-0 mt-0 w-48 rounded-lg border border-[#d7e3db] bg-[#f4efdc] pt-3 shadow-xl z-50 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-900/70 dropdownlsubmenu">
                 {recipientOptions.map((item) => (
                   <button
                     key={item}
                     type="button"
-                    onClick={() => {
-                      onRecipientSelect?.(item);
-                      setOpenMenu(null);
-                    }}
-                     className="block w-full text-left
-                     text-[#133a27] hover:bg-[#133a27] hover:text-[#f4efdc]
-                      dark:text-slate-100 dark:hover:bg-slate-800"style={{fontSize:"14px"}}
-                 >
+                    onClick={() => handleRecipientClick(item)}
+                    className="block w-full px-4 py-2 text-left text-sm text-[#133a27] hover:bg-[#133a27] hover:text-[#f4efdc] dark:text-slate-100 dark:hover:bg-slate-800"
+                  >
                     {item}
                   </button>
                 ))}
@@ -216,96 +238,53 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRecipientSelect }: N
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('contact')}
-            className={`nav-link nav-contact ${linkBase} ${activePage === 'contact' ? 'text-[#0f2a20]' : ''}`}
-          >
-            CONTACT US
-          </button>
+          {desktopPrimaryTrailing.map(({ label, page }) => (
+            <button
+              key={page}
+              type="button"
+              onClick={() => handleNavigate(page)}
+              className={`nav-link nav-${page} ${linkBase} ${activePage === page ? 'text-[#0f2a20]' : ''}`}
+            >
+              {label.toUpperCase()}
+            </button>
+          ))}
 
           {/* CTAs */}
-          <button
-            type="button"
-            onClick={() => onNavigate('design-book')}
-            className={`bg-[#2d3b35] text-white px-4 py-3 rounded-full font-semibold transition-colors flex items-center gap-1 ${
-              activePage === 'design-book'
-                ? 'ring-2 ring-offset-2 ring-[#133a27] dark:ring-emerald-400 dark:ring-offset-slate-900'
-                : 'hover:bg-[#133a27] dark:hover:bg-emerald-500'
-            }`}
-          >
-            Design Your Book
-            <ArrowRight size={18} />
-          </button>
-
-          <button
-            className="bg-[#2d3b35] text-white px-5 py-3 rounded-full font-semibold hover:bg-[#2d6b4e] transition-colors flex items-center gap-1 dark:bg-emerald-500 dark:text-slate-900 dark:hover:bg-emerald-400"
-            onClick={() => onNavigate('design')}
-            type="button"
-          >
-            Design Your Album
-            <ArrowRight size={18} />
-          </button>
+          {ctaLinks.map(({ label, page }) => (
+            <button
+              key={page}
+              type="button"
+              onClick={() => handleNavigate(page)}
+              className={`flex items-center gap-1 rounded-full bg-[#2d3b35] px-5 py-3 font-semibold text-white transition-colors dark:bg-emerald-500 dark:text-slate-900 ${
+                activePage === page
+                  ? 'ring-2 ring-offset-2 ring-[#133a27] dark:ring-emerald-400 dark:ring-offset-slate-900'
+                  : 'hover:bg-[#133a27] dark:hover:bg-emerald-400'
+              }`}
+            >
+              {label}
+              <ArrowRight size={18} />
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* ✅ Mobile Menu (Visible & Scrollable) */}
+      {/* Mobile Menu (Visible & Scrollable) */}
       {mobileOpen && (
-        <div className="md:hidden absolute top-full left-0 w-full bg-[#f4efdc] border-t border-[#d7e3db] pt-4 pb-6 space-y-3 text-sm shadow-lg z-40 dark:bg-slate-900 dark:border-slate-800 dark:shadow-slate-900/70">
-          <button
-            type="button"
-            onClick={() => {
-              onNavigate('home');
-              setMobileOpen(false);
-            }}
-            className="block w-full px-4 py-2 text-left text-[#133a27] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
-          >
-            Home
-          </button>
+        <div
+          id="mobile-nav"
+          className="absolute left-0 top-full z-40 w-full space-y-3 border-t border-[#d7e3db] bg-[#f4efdc] pt-4 pb-6 text-sm shadow-lg md:hidden dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-900/70"
+        >
+          {primaryLinks.map(({ label, page }) => (
+            <button key={page} type="button" onClick={() => handleNavigate(page)} className={mobileLinkBase}>
+              {label}
+            </button>
+          ))}
 
-          <button
-            type="button"
-            onClick={() => {
-              onNavigate('about');
-              setMobileOpen(false);
-            }}
-            className="block w-full px-4 py-2 text-left text-[#133a27] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
-          >
-            About Us
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onNavigate('design-book');
-              setMobileOpen(false);
-            }}
-            className="block w-full px-4 py-2 text-left text-[#133a27] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
-          >
-            Design Your Book
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onNavigate('design');
-              setMobileOpen(false);
-            }}
-            className="block w-full px-4 py-2 text-left text-[#133a27] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
-          >
-            Design Your Album
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onNavigate('contact');
-              setMobileOpen(false);
-            }}
-            className="block w-full px-4 py-2 text-left text-[#133a27] font-semibold hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
-          >
-            Contact
-          </button>
+          {ctaLinks.map(({ label, page }) => (
+            <button key={page} type="button" onClick={() => handleNavigate(page)} className={mobileLinkBase}>
+              {label}
+            </button>
+          ))}
 
           <div className="border-t border-[#d7e3db] pt-3 dark:border-slate-800">
             <p className="px-4 text-xs font-semibold uppercase tracking-wide text-[#6b7f7a] dark:text-slate-400">Occasions</p>
@@ -313,14 +292,19 @@ const Navbar = ({ activePage, onNavigate, onNavigatePath, onRecipientSelect }: N
               <button
                 key={slug}
                 type="button"
-                onClick={() => {
-                  onNavigatePath(`/occasions/${slug}`);
-                  setMobileOpen(false);
-                  setOpenMenu(null);
-                }}
-                className="block w-full px-4 py-2 text-left text-[#133a27] hover:text-[#0f2a20] dark:text-slate-100 dark:hover:text-white"
+                onClick={() => handlePathNavigate(`/occasions/${slug}`)}
+                className={`${mobileLinkBase} font-normal`}
               >
                 {title}
+              </button>
+            ))}
+          </div>
+
+          <div className="border-t border-[#d7e3db] pt-3 dark:border-slate-800">
+            <p className="px-4 text-xs font-semibold uppercase tracking-wide text-[#6b7f7a] dark:text-slate-400">Recipients</p>
+            {recipientOptions.map((recipient) => (
+              <button key={recipient} type="button" onClick={() => handleRecipientClick(recipient)} className={`${mobileLinkBase} font-normal`}>
+                {recipient}
               </button>
             ))}
           </div>
