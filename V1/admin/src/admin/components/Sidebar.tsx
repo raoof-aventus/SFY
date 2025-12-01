@@ -1,5 +1,6 @@
 import { Activity, DollarSign, FileText, Home, LayoutDashboard, LucideIcon, Megaphone, MessageSquare, Package, Settings as SettingsIcon, Shield, ShoppingCart, Star, TrendingUp, Users } from 'lucide-react';
 import type { AdminFeatureAccess } from '../../lib/api';
+import logo from '../../assets/logo.png';
 
 interface SidebarProps {
   activeTab: string;
@@ -28,8 +29,9 @@ const resolveIcon = (name?: string) => ICON_MAP[name || ''] || LayoutDashboard;
 export default function Sidebar({ activeTab, onTabChange, allowedFeatures }: SidebarProps) {
   return (
     <aside className="w-64 bg-white border-r border-gray-200 h-screen fixed left-0 top-0 overflow-y-auto dark:bg-slate-900 dark:border-slate-800">
-      <div className="p-6 border-b border-gray-200">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Admin Panel</h1>
+      <div className="p-6 border-b border-gray-200 flex items-center gap-3">
+        <img src={logo} alt="Stories For You" className="h-20 w-auto" />
+
       </div>
 
       <nav className="p-4 space-y-1">

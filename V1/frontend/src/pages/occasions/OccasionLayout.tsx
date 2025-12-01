@@ -1,5 +1,6 @@
 import { cloneElement, isValidElement, ReactElement, useEffect, useState, CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Sparkles, UploadCloud } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 type StepCard = {
   title: string;
   description: string;
@@ -58,6 +59,7 @@ const cardSpacingStyles: CSSProperties[] = [
 ];
 
 export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: OccasionLayoutProps) => {
+  const navigate = useNavigate();
   const { hero, feature, steps, faqs } = content;
   const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(faqs?.length ? 0 : null);
   const gallerySlides = feature.gallery;
@@ -104,28 +106,28 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
   zIndex: 0 }} />
         <div className="relative mx-auto flex max-w-6xl flex-col gap-8 px-4 py-20 sm:px-6 lg:py-24">
           
-          <h1 className="max-w-3xl text-3xl font-serif text-white sm:text-4xl lg:text-5xl">
+          <h1 className="max-w-3xl text-3xl font-serif text-white sm:text-4xl lg:text-5xl"style={{marginLeft:"-13%"}}>
             {hero.bannerTitle || hero.title}
           </h1>
-          <p className="max-w-2xl text-sm text-slate-100 sm:text-base">{hero.description}</p>
+          <p className="max-w-2xl text-sm text-slate-100 sm:text-base"style={{marginLeft:"-13%"}}>{hero.description}</p>
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
               onClick={onPrimaryCta}
               className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#133a27] shadow transition hover:-translate-y-0.5 hover:bg-[#f4efdc]" style={{
   fontSize: "16px",
-  color: "#ffffff",
-  fontWeight: 500,
-  padding: "6px 6px 6px 25px",
-  transition: "all 0.5s",
-  textTransform: "capitalize",
-  position: "relative",
-  cursor: "pointer",
-  textAlign: "center",
-  border: "none",
-  borderRadius: "50px",
-  background: "#23231e",
-  boxShadow: "0 3px 24px rgba(0, 0, 0, 0.1)",
+    color: "#ffffff",
+    fontWeight: 500,
+    padding: "15px 20px 15px 25px",
+    transition: "all 0.5s",
+    textTransform: "capitalize",
+    position: "relative",
+    cursor: "pointer",
+    textAlign: "center",
+    border: "none",
+    borderRadius: "50px",
+    background: "#23231e",
+    boxShadow: "0 3px 24px rgb(0 0 0 / 10%)",
 }}
             >
               {hero.primaryCtaLabel}
@@ -138,7 +140,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
 
       <section className="mx-auto mt-6 max-w-[100rem] px-4 sm:px-6"style={{marginTop: "0rem", paddingLeft: "0rem", paddingRight: "0rem"}}>
         <div className="rounded-1xl bg-white shadow-xl shadow-[#133a27]/10">
-          <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-center"style={{marginLeft: "5rem",
+          <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-center"style={{marginLeft: "2rem",
     marginRight: "0rem"}}>
             <div className="rounded-3xl bg-white p-6 lg:p-8">
               <div className="flex gap-6">
@@ -234,7 +236,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
 
 <section className="bg-[#f5eedc] pt-20 pb-10"style={{paddingTop:"4rem", paddingBottom:"0rem"}}>
   <div className="mx-auto max-w-7xl px-4 sm:px-6">
-    <div className="grid gap-12 lg:grid-cols-[3fr_7fr] lg:items-start">
+    <div className="grid gap-12 lg:grid-cols-[3fr_7fr] lg:items-start"style={{marginLeft:"-6%", marginRight:"-7%"}}>
 
       {/* LEFT SIDE TEXT */}
       <div className="space-y-6">
@@ -291,7 +293,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
                 >
                   <span className="text-xl">
                     {isValidElement(iconElement)
-                      ? cloneElement(iconElement, { size: 18 })
+                      ? cloneElement(iconElement, {  })
                       : iconElement}
                   </span>
                 </div>
@@ -360,7 +362,18 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
               );
             })}
           </div>
+         <div className="text-center mt-10">
+              <button
+                type="button"
+                onClick={() => navigate('/contact')}
+                className="inline-flex items-center gap-2 rounded-full border border-black bg-black px-6 py-3 text-sm font-semibold text-white transition hover:bg-black/80"
+              >
+                Ask Your Question
+                <ArrowRight size={18} />
+              </button>
+            </div> 
         </section>
+        
       ) : null}
     </main>
   );

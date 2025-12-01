@@ -226,11 +226,11 @@ const ContactPage = () => {
                 boxShadow: "0 0 40px 5px rgb(0 0 0 / 5%)",
               }}
             >
-              <h3 className="\n text-lg font-semibold text-[#133a27]">Follow Us</h3>
+              <h3 className="text-lg font-semibold text-[#133a27]">Follow Us</h3>
               
               
               
-              <div className="mt-4 flex flex-wrap items-center gap-3">
+              <div className="\n mt-4 flex flex-wrap items-center gap-3">
                 {[
                   { Icon: Facebook, href: "https://www.facebook.com" },
                   { Icon: Twitter, href: "https://www.twitter.com" },

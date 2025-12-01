@@ -1,8 +1,7 @@
 import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, X } from 'lucide-react';
 import {
-  defaultSubtitlePosition,
-  defaultTitlePosition,
+
   OrderData,
   UpdateOrderDataFn,
   UploadedPhoto,
@@ -88,13 +87,7 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const [livePreviewUrl, setLivePreviewUrl] = useState<string | null>(null);
-  const hasCustomTextLayout = useMemo(() => {
-    const currentTitle = orderData.titlePosition ?? defaultTitlePosition;
-    const currentSubtitle = orderData.subtitlePosition ?? defaultSubtitlePosition;
-    const isDifferent = (current: typeof currentTitle, reference: typeof currentTitle) =>
-      Math.abs(current.top - reference.top) > 0.1 || Math.abs(current.left - reference.left) > 0.1;
-    return isDifferent(currentTitle, defaultTitlePosition) || isDifferent(currentSubtitle, defaultSubtitlePosition);
-  }, [orderData.subtitlePosition, orderData.titlePosition]);
+  
 
   const selectedPages = orderData.pages ?? 20;
   const imageRequirement = IMAGE_REQUIREMENTS[selectedPages] ?? {
@@ -307,31 +300,14 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
   };
 
   const remainingRequired = Math.max(0, imageRequirement.min - totalPhotos);
-  const handleResetTextLayout = useCallback(() => {
-    updateOrderData({
-      titlePosition: { ...defaultTitlePosition },
-      subtitlePosition: { ...defaultSubtitlePosition },
-    });
-  }, [updateOrderData]);
+  
 
   return (
     <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
       <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive' }}>
         Step 6: Upload Photos
       </h2>
-      <div className="mb-6 rounded-2xl border border-dashed border-[#1a4d3f]/40 bg-[#f7f5ef] p-4 text-sm text-[#1a4d3f] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex-1" style={{ fontFamily: 'cursive' }}>
-          Drag the title and subtitle in the live preview to fine-tune their top/bottom and left/right margins.
-        </p>
-        <button
-          type="button"
-          onClick={handleResetTextLayout}
-          disabled={!hasCustomTextLayout}
-          className="rounded-full border border-[#1a4d3f] px-4 py-2 text-xs font-semibold text-[#1a4d3f] disabled:border-gray-300 disabled:text-gray-400"
-        >
-          Reset Alignment
-        </button>
-      </div>
+      
 
       <div className="mb-6">
         <p className="text-lg mb-4 text-gray-700" style={{ fontFamily: 'cursive' }}>

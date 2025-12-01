@@ -18,9 +18,11 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
   const totalPages = getTotalPages(coverInfo.selectedPages);
   const trimmedTitle = coverInfo.albumTitle.trim();
   const trimmedSubtitle = coverInfo.albumSubtitle.trim();
+  const selectedFont = coverInfo.selectedFont ?? fontOptions[0];
+  const selectedFontFamily = selectedFont.fontFamily;
   const isCoverPhotoCustom = Boolean(coverInfo.coverPhoto) && coverInfo.coverPhoto !== defaultCover;
   const hasCoverColor = Boolean(coverInfo.coverColor);
-  const hasFontSelection = Boolean(coverInfo.selectedFont?.label);
+  const hasFontSelection = Boolean(selectedFont?.label);
   const isFormValid = isCoverPhotoCustom && trimmedTitle.length > 0 && hasCoverColor && hasFontSelection;
   
   const openFilePicker = () => {
@@ -61,7 +63,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
 
   return (
     <main className="bg-[#f8f8f8] py-14 px-4 sm:px-6">
-      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[2fr_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[2fr_1fr]"style={{maxWidth:"87rem"}}>
         <section className="rounded-3xl border border-[#e0eadf] bg-[#f8f8f8] px-6 py-8 shadow-2xl shadow-[#133a27]/10 sm:px-8 lg:px-10">
           <header className="mb-8 text-center sm:text-left">
             <h1 className="text-2xl sm:text-3xl font-semibold text-[#133a27] caveat-font"style={{
@@ -187,7 +189,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                     type="button"
                     onClick={() => updateCoverInfo({ selectedFont: font })}
                     className={`min-w-[92px] rounded-md border px-4 py-2 text-sm font-semibold shadow transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] ${
-                      coverInfo.selectedFont.label === font.label
+                      selectedFont.label === font.label
                         ? 'border-[#133a27] bg-[#133a27] text-white shadow-lg shadow-[#133a27]/30'
                         : 'border-[#d7e3db] bg-white text-[#133a27] hover:-translate-y-1'
                     }`}
@@ -289,12 +291,12 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
 
   <div
     className="mt-4 text-center"
-    style={{ fontFamily: coverInfo.selectedFont.fontFamily }}
+    style={{ fontFamily: selectedFontFamily }}
   >
-    <p className="text-2xl italic font-semibold text-white">
+    <p className="text-2xl italic font-semibold text-white"style={{ fontFamily: selectedFontFamily, fontSize: '14px' }}>
       {coverInfo.albumTitle || 'Stories For Your'}
     </p>
-    <p className="text-sm text-white mt-1">
+    <p className="text-sm text-white mt-1"style={{ fontFamily: selectedFontFamily, fontSize: '14px'}}>
       {coverInfo.albumSubtitle || '2025'}
     </p>
     <p

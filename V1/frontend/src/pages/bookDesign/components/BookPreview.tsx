@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
 import {
   defaultSubtitlePosition,
   defaultTitlePosition,
@@ -51,6 +52,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
   const coverColor = orderData.coverColor || '#0d3b2e';
   const displayTitle = orderData.customTitle || 'Stories For Your';
   const displaySubtitle = orderData.customSubtitle || '2025';
+  const selectedFontFamily = useMemo(() => getFontFamily(orderData.font), [orderData.font]);
   const titlePosition = useMemo<TextPosition>(
     () => ({
       top: orderData.titlePosition?.top ?? defaultTitlePosition.top,
@@ -138,7 +140,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
   }, [activeDrag, allowTextDrag, onUpdateTextPosition]);
 
   const handlePointerDown =
-    (target: EditableTextKey) => (event: React.MouseEvent<HTMLParagraphElement> | React.TouchEvent<HTMLParagraphElement>) => {
+    (target: EditableTextKey) => (event: ReactMouseEvent<HTMLParagraphElement> | ReactTouchEvent<HTMLParagraphElement>) => {
       if (!allowTextDrag) {
         return;
       }
@@ -146,23 +148,32 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
       setActiveDrag(target);
     };
 
-  const getTextStyle = (target: EditableTextKey, position: TextPosition) => ({
-    position: 'absolute' as const,
-    top: `${position.top}%`,
-    left: `${position.left}%`,
-    transform: 'translate(-50%, -50%)',
-    width: '90%',
-    cursor: allowTextDrag ? (activeDrag === target ? 'grabbing' : 'grab') : undefined,
-    userSelect: allowTextDrag ? 'none' : undefined,
-    transition: allowTextDrag ? 'none' : 'transform 150ms ease, top 150ms ease, left 150ms ease',
-  });
+  const getTextStyle = (target: EditableTextKey, position: TextPosition) => {
+    const cursorValue: CSSProperties['cursor'] | undefined = allowTextDrag
+      ? activeDrag === target
+        ? 'grabbing'
+        : 'grab'
+      : undefined;
+    const userSelectValue: CSSProperties['userSelect'] | undefined = allowTextDrag ? 'none' : undefined;
+
+    return {
+      position: 'absolute' as const,
+      top: `${position.top}%`,
+      left: `${position.left}%`,
+      transform: 'translate(-50%, -50%)',
+      width: '90%',
+      cursor: cursorValue,
+      userSelect: userSelectValue,
+      transition: allowTextDrag ? 'none' : 'transform 150ms ease, top 150ms ease, left 150ms ease',
+    };
+  };
 
   return (
     <aside
       className="w-full rounded-1xl bg-white/50 p-2 shadow-lg shadow-[#1a4d3f]/5 backdrop-blur"
-      style={{ height: '34rem' }}
+      style={{ height: '28rem' }}
     >
-      <h2 className="text-lg font-semibold text-[#1a4d3f] mb-4" style={{ fontFamily: 'cursive' }}>
+      <h2 className="text-lg font-semibold text-[#1a4d3f] mb-4">
         Live Preview
       </h2>
       <div className="flex flex-col items-center gap-6">
@@ -186,11 +197,16 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
           <div
             ref={textContainerRef}
             className="relative px-6 py-10 text-center text-white"
-            style={{ fontFamily: 'cursive', minHeight: '12rem' }}
+            style={{ fontFamily: selectedFontFamily, minHeight: '7rem' }}
           >
             <p
               className="text-2xl italic font-semibold drop-shadow-md"
-              style={{ ...getTextStyle('title', titlePosition), fontFamily: getFontFamily(orderData.font) }}
+              style={{ ...getTextStyle('title', titlePosition), fontFamily: selectedFontFamily,     position: "absolute",
+    top: "-50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+    width: "90%",
+    transition: "transform 150ms, top 150ms, left 150ms" }}
               onMouseDown={handlePointerDown('title')}
               onTouchStart={handlePointerDown('title')}
             >
@@ -198,7 +214,12 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
             </p>
             <p
               className="text-sm mt-1 drop-shadow-sm"
-              style={getTextStyle('subtitle', subtitlePosition)}
+              style={{ ...getTextStyle('subtitle', subtitlePosition), fontFamily: selectedFontFamily,     position: "absolute",
+    top: "-20%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+    width: "90%",
+    transition: "transform 150ms, top 150ms, left 150ms" }}
               onMouseDown={handlePointerDown('subtitle')}
               onTouchStart={handlePointerDown('subtitle')}
             >
@@ -219,8 +240,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
         </div>
         <div className="text-center text-gray-600 text-sm max-w-md px-1">
           <p style={{ fontFamily: 'cursive' }}>
-            Disclaimer: The image above is a conceptual preview. Your storybook will be fully customised according to
-            the details you share once the order is confirmed.
+            Disclaimer: The image above is a conceptual preview.
           </p>
         </div>
         

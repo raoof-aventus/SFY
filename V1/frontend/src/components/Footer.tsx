@@ -1,7 +1,7 @@
 import {
   ArrowRight,
   Facebook,
-  Instagram,
+  
   Linkedin,
   Mail,
   MapPin,
@@ -39,13 +39,13 @@ const Footer = ({ onNavigate }: FooterProps) => {
   paddingTop: "1.5rem",
   paddingBottom: "1.5rem",
   marginLeft: "3rem",
-  marginRight: "3rem"
-,
+  marginRight: "3rem",
+  marginBottom: "-1%",
 }}
 >
         <div>
           <img src={logo} alt="Stories For You logo" className="h-16 w-auto" />
-          <p className="mt-6 text-sm leading-relaxed text-[#d9e7d9]">
+          <p className="mt-2 text-sm font-medium text-white leading-relaxed text-[#ffffff]">
             At Stories for You, we believe that photographs and words aren&apos;t just keepsakes - they are living memories that tell the tale of who you are, where you&apos;ve been, and what you hold dear.
           </p>
           <div className="flex items-center gap-3 mt-8">
@@ -82,9 +82,9 @@ const Footer = ({ onNavigate }: FooterProps) => {
         </div>
 
         <div className="text-center sm:text-left">
-          <h3 className="text-xl font-semibold">Quick Links</h3>
+          <h3 className="text-xl font-semibold "style={{paddingTop:"3%"}}>Quick Links</h3>
           <span className="block w-12 h-0.5 bg-[#f5c454] mt-2 mb-6" />
-          <ul className="space-y-3 text-sm text-[#d9e7d9]">
+          <ul className="space-y-3 text-sm font-medium text-white">
             <li>
               {onNavigate ? (
                 <button type="button" onClick={() => onNavigate('home')} className={linkClass}>
@@ -114,8 +114,8 @@ const Footer = ({ onNavigate }: FooterProps) => {
                   <span aria-hidden>{''}</span> FAQs
                 </button>
               ) : (
-                <a href="#faqs" className="flex items-center gap-2 hover:text-white transition-colors">
-                  <span aria-hidden>{''}</span> FAQs
+                <a href="#faqs" className="flex items-center  gap-2 hover:text-white transition-colors ">
+                  <span aria-hidden font-medium text-white>{''}</span> FAQs
                 </a>
               )}
             </li>
@@ -134,7 +134,7 @@ const Footer = ({ onNavigate }: FooterProps) => {
           </ul>
         </div>
 
-        <div className="text-center sm:text-left">
+        <div className="text-center sm:text-left"style={{paddingTop:"2%"}}>
           <h3 className="text-xl font-semibold">Contact Us</h3>
           <span className="block w-12 h-0.5 bg-[#f5c454] mt-2 mb-6" />
           <ul className="space-y-5 text-sm text-[#d9e7d9]">
@@ -151,16 +151,16 @@ const Footer = ({ onNavigate }: FooterProps) => {
                 <MapPin size={40} />
               </span>
               <div>
-                <p>2nd floor, Aparna astute, Jubilee Hills Road No: 79, Hyderabad - 500033</p>
+                <p className="font-medium text-white"style={{fontSize:"15px"}}>2nd floor, Aparna astute, Jubilee Hills Road No: 79, Hyderabad - 500033</p>
                 
               </div>
             </li>
             <li className="flex items-start gap-3">
-              <span className="w-9 h-9 rounded-lg bg-[#225641] flex items-center justify-center mt-0.5">
+              <span className="w-9 h-9 rounded-lg bg-[#225641] flex items-center justify-center mt-0.5"style={{marginTop:"-2%"}}>
                 <Mail size={18} />
               </span>
               <div>
-                <a href="mailto:info@storiesforu.com" className="hover:text-white transition-colors">
+                <a href="mailto:info@storiesforu.com" className="hover:text-white transition-colors font-medium text-white">
                   info@storiesforu.com
                 </a>
               </div>
@@ -169,9 +169,9 @@ const Footer = ({ onNavigate }: FooterProps) => {
         </div>
 
         <div className="text-center sm:text-left">
-          <h3 className="text-xl font-semibold">Subscribe Newsletter</h3>
+          <h3 className="text-xl font-medium text-white">Subscribe Newsletter</h3>
           <span className="block w-12 h-0.5 bg-[#f5c454] mt-2 mb-6" />
-          <p className="text-sm text-[#d9e7d9] leading-relaxed">
+          <p className="text-sm text-[#d9e7d9] leading-relaxed font-medium text-white">
             Subscribe our newsletter to get latest updates and news.
           </p>
           <form className="mt-6">
@@ -179,7 +179,7 @@ const Footer = ({ onNavigate }: FooterProps) => {
               <input
                 type="email"
                 placeholder="Your Email"
-                className="flex-1 bg-transparent px-4 py-3 text-sm outline-none placeholder:text-[#b6c8c0]"
+                className="flex-1 bg-transparent font-medium text-white px-4 py-3 text-sm outline-none placeholder:text-[#ffffff]"
               />
               <button
                 type="submit"
@@ -193,8 +193,8 @@ const Footer = ({ onNavigate }: FooterProps) => {
       </div>
 
       <div className="bg-[#0b2a1f]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between text-xs sm:text-sm text-[#d9e7d9]">
-          <p>Copyright 2025 Stories For You. All rights reserved.</p>
+        <div className="max-w-7xl font-medium text-white mx-auto px-4 sm:px-6 py-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between text-xs sm:text-sm text-[#d9e7d9]">
+          <p className='font-medium text-white'>Copyright 2025 Stories For You. All rights reserved.</p>
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="payment-image-wrapper flex flex-wrap items-center justify-center gap-3 md:justify-start">
             <div className="payment-image flex items-center justify-center rounded-lg bg-white px-2 py-1 shadow-sm">
@@ -339,7 +339,7 @@ const Footer = ({ onNavigate }: FooterProps) => {
                 <button
                   type="button"
                   onClick={() => onNavigate('privacy')}
-                  className="hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454] rounded-md px-1"
+                  className="hover:text-white font-medium text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454] rounded-md px-1"
                 >
                   Privacy Policy
                 </button>
@@ -352,7 +352,7 @@ const Footer = ({ onNavigate }: FooterProps) => {
                 <button
                   type="button"
                   onClick={() => onNavigate('terms')}
-                  className="hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454] rounded-md px-1"
+                  className="hover:text-white font-medium text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454] rounded-md px-1"
                 >
                   Terms &amp; Conditions
                 </button>
@@ -365,12 +365,12 @@ const Footer = ({ onNavigate }: FooterProps) => {
                 <button
                   type="button"
                   onClick={() => onNavigate('returns')}
-                  className="hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454] rounded-md px-1"
+                  className="hover:text-white font-medium text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454] rounded-md px-1"
                 >
                   Return Policy
                 </button>
               ) : (
-                <a href="#return" className="hover:text-white transition-colors">
+                <a href="#return" className="hover:text-white  transition-colors">
                   Return &amp; Replacement Policy
                 </a>
               )}

@@ -17,9 +17,9 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
       </h2>
 
       <div className="mb-8">
-        <label className="block text-lg mb-3 font-bold text-gray-700" style={{ fontFamily: "'Caveat', cursive" }}>
+        <h2 className="block text-lg mb-3 font-bold text-gray-700" style={{ fontFamily: "'Caveat', cursive", }}>
           Book Size*
-        </label>
+        </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"style={{ width: "20rem", }}>
           {[
             { size: '8x8' as const, label: '(8" x 8")', heightClass: 'h-20', },

@@ -65,8 +65,27 @@ const STATUS_STYLES: Record<string, { label: string; className: string }> = {
 };
 
 const notificationChannels = ['email', 'sms', 'push'];
+const PASSWORD_FIELD_IDS = new Set(['newPassword', 'confirmPassword']);
 
-const settingsModules = settingsBlueprint as SettingsModuleBlueprint[];
+const settingsModules: SettingsModuleBlueprint[] = (settingsBlueprint as SettingsModuleBlueprint[])
+  .filter((module) => module.id === 'profile')
+  .map((module) => {
+    const filteredSections = module.sections
+      .map((section) => ({
+        ...section,
+        fields: section.fields.filter((field) => PASSWORD_FIELD_IDS.has(field.id)),
+      }))
+      .filter((section) => section.fields.length > 0);
+
+    return {
+      ...module,
+      title: 'Change Password',
+      description: 'Only administrators can update their password from this screen.',
+      sections: filteredSections,
+      actions: [] as SettingsModuleBlueprint['actions'],
+      endpoints: module.endpoints?.filter((endpoint) => endpoint.path?.includes('password')) ?? [],
+    };
+  });
 
 export default function Settings() {
   const [activeModuleId, setActiveModuleId] = useState(settingsModules[0]?.id ?? '');
@@ -252,8 +271,7 @@ export default function Settings() {
       <div>
         <h2 className="text-2xl font-bold text-gray-900">Settings Studio</h2>
         <p className="text-gray-600 mt-1">
-          Configure each domain from brand basics through developer integrations. Select a module to view its wireframe
-          and recommended schema.
+          Administrators can update their password from this screen. All other settings have been disabled.
         </p>
       </div>
 
