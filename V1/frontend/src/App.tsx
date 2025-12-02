@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  AlertCircle,
-  ArrowRight,
-  Calendar,
-  ChevronDown,
-  User,
-} from "lucide-react";
+import { AlertCircle, ChevronDown } from "lucide-react";
 import Header from "./components/Header";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -85,7 +79,11 @@ type StaticAppPage =
 
 type AppPage = StaticAppPage | "occasion";
 
-const relationshipSlides = [
+const relationshipSlides: Array<{
+  src: string;
+  label: string;
+  desc?: string;
+}> = [
   { src: designBookPreviewImage08, label: "For Mentor" },
   { src: designBookPreviewImage09, label: "For Father" },
   { src: designBookPreviewImage10, label: "For Friends" },
@@ -900,22 +898,8 @@ function AppContent() {
             </main>
           }
         />
-        <Route
-          path="/about"
-          element={
-            <AboutPage
-              onNavigateHome={() => handleNavigate("home")}
-              onNavigateDesignBook={() => handleNavigate("design-book")}
-              onNavigateDesignAlbum={() => handleNavigate("design")}
-            />
-          }
-        />
-        <Route
-          path="/contact"
-          element={
-            <ContactPage onNavigateHome={() => handleNavigate("home")} />
-          }
-        />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/contact" element={<ContactPage />} />
         <Route
           path="/design"
           element={
@@ -1035,7 +1019,7 @@ function AppContent() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      {isChromeVisible && <Footer onNavigate={handleNavigate} />}
+      {isChromeVisible && <Footer />}
     </div>
   );
 }
