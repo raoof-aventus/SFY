@@ -1,4 +1,28 @@
 import { request } from './apiClient';
+import type {
+  ActiveUserRecord,
+  AdminUserRecord,
+  BannerPayload,
+  BannerRecord,
+  BlogPostPayload,
+  BlogPostRecord,
+  CampaignRecord,
+  CouponRecord,
+  DashboardOverview,
+  OccasionPayload,
+  OccasionRecord,
+  OrderDetails,
+  OrderStatusHistoryEntry,
+  OrderSummary,
+  PaymentRecord,
+  RefundRecord,
+  SalesDataPoint,
+  SupportMessage,
+  SupportTicketRecord,
+  TrafficSource,
+  UserActivityEntry,
+} from '../types/admin';
+import type { SettingsModuleResponse, SettingsModuleSummary } from '../admin/pages/settings/types';
 
 export type Period = 'daily' | 'weekly' | 'monthly';
 
@@ -73,7 +97,7 @@ const withFilters = (filters?: Record<string, string | number | boolean | undefi
 const defaultAdminScopes =
   (import.meta.env.VITE_ADMIN_SCOPES || '')
     .split(',')
-    .map((scope) => scope.trim())
+    .map((scope: string) => scope.trim())
     .filter(Boolean);
 
 const scopeHeaders = (scopes: string[]) => {
@@ -86,13 +110,13 @@ const scopeHeaders = (scopes: string[]) => {
 
 export const dashboardApi = {
   getOverview() {
-    return request('/dashboard/overview');
+    return request<DashboardOverview>('/dashboard/overview');
   },
   getSalesData(period: Period) {
-    return request('/dashboard/sales', { params: { period } });
+    return request<SalesDataPoint[]>('/dashboard/sales', { params: { period } });
   },
   getTrafficSources() {
-    return request('/dashboard/traffic-sources');
+    return request<TrafficSource[]>('/dashboard/traffic-sources');
   },
 };
 
@@ -101,19 +125,19 @@ export const dataApi = {
     return request('/data/users', { params: withFilters(filters) });
   },
   listAdminUsers(filters?: { status?: string; search?: string; limit?: number }) {
-    return request('/data/admin/users', {
+    return request<AdminUserRecord[]>('/data/admin/users', {
       params: withFilters(filters),
       headers: scopeHeaders(['data:read']),
     });
   },
   listOrders(filters?: { status?: string; search?: string; limit?: number }) {
-    return request('/data/admin/orders', {
+    return request<OrderSummary[]>('/data/admin/orders', {
       params: withFilters(filters),
       headers: scopeHeaders(['data:orders']),
     });
   },
   getUserActivity(userId: string, options?: { limit?: number }) {
-    return request(`/data/admin/users/${userId}/activity`, {
+    return request<UserActivityEntry[]>(`/data/admin/users/${userId}/activity`, {
       params: withFilters({ limit: options?.limit }),
       headers: scopeHeaders(['data:activity']),
     });
@@ -125,7 +149,7 @@ export const userApi = {
     return request('/users', { params: withFilters(filters) });
   },
   getActiveUsers() {
-    return request('/users/active');
+    return request<ActiveUserRecord[]>('/users/active');
   },
   async updateUserStatus(userId: string, status: string) {
     await request(`/users/${userId}/status`, { method: 'PATCH', body: { status } });
@@ -142,26 +166,26 @@ export const userApi = {
 
 export const orderApi = {
   getOrders(filters?: { status?: string; search?: string }) {
-    return request('/orders', { params: withFilters(filters) });
+    return request<OrderSummary[]>('/orders', { params: withFilters(filters) });
   },
   getOrderDetails(orderId: string) {
-    return request(`/orders/${orderId}`);
+    return request<OrderDetails>(`/orders/${orderId}`);
   },
   async updateOrderStatus(orderId: string, status: string, notes?: string, adminId?: string) {
     await request(`/orders/${orderId}/status`, { method: 'PATCH', body: { status, notes, adminId } });
     return true;
   },
   getOrderStatusHistory(orderId: string) {
-    return request(`/orders/${orderId}/status-history`);
+    return request<OrderStatusHistoryEntry[]>(`/orders/${orderId}/status-history`);
   },
 };
 
 export const paymentApi = {
   getPayments(filters?: { status?: string }) {
-    return request('/payments', { params: withFilters(filters) });
+    return request<PaymentRecord[]>('/payments', { params: withFilters(filters) });
   },
   getRefunds(filters?: { status?: string }) {
-    return request('/payments/refunds', { params: withFilters(filters) });
+    return request<RefundRecord[]>('/payments/refunds', { params: withFilters(filters) });
   },
   async processRefund(refundId: string, status: string, adminId: string) {
     await request(`/payments/refunds/${refundId}/status`, { method: 'PATCH', body: { status, adminId } });
@@ -173,10 +197,10 @@ export const productApi = {
   getProducts(filters?: { category?: string; search?: string }) {
     return request('/products', { params: withFilters(filters) });
   },
-  createProduct(product: any) {
+  createProduct(product: Record<string, unknown>) {
     return request('/products', { method: 'POST', body: product });
   },
-  async updateProduct(productId: string, updates: any) {
+  async updateProduct(productId: string, updates: Record<string, unknown>) {
     await request(`/products/${productId}`, { method: 'PUT', body: updates });
     return true;
   },
@@ -195,10 +219,10 @@ export const productApi = {
 
 export const supportApi = {
   getTickets(filters?: { status?: string; category?: string }) {
-    return request('/support/tickets', { params: withFilters(filters) });
+    return request<SupportTicketRecord[]>('/support/tickets', { params: withFilters(filters) });
   },
   getTicketMessages(ticketId: string) {
-    return request(`/support/tickets/${ticketId}/messages`);
+    return request<SupportMessage[]>(`/support/tickets/${ticketId}/messages`);
   },
   async sendMessage(ticketId: string, senderId: string, message: string, senderType: 'user' | 'admin') {
     await request(`/support/tickets/${ticketId}/messages`, { method: 'POST', body: { senderId, senderType, message } });
@@ -214,39 +238,29 @@ export const supportApi = {
   },
 };
 
-export const reviewApi = {
-  getReviews(filters?: { status?: string; productId?: string }) {
-    return request('/reviews', { params: withFilters(filters) });
-  },
-  async updateReviewStatus(reviewId: string, status: string, adminId: string) {
-    await request(`/reviews/${reviewId}/status`, { method: 'PATCH', body: { status, adminId } });
-    return true;
-  },
-};
-
 export const marketingApi = {
   getCampaigns(filters?: { type?: string; status?: string }) {
-    return request('/marketing/campaigns', { params: withFilters(filters) });
+    return request<CampaignRecord[]>('/marketing/campaigns', { params: withFilters(filters) });
   },
-  createCampaign(campaign: any) {
+  createCampaign(campaign: Record<string, unknown>) {
     return request('/marketing/campaigns', { method: 'POST', body: campaign });
   },
   getCoupons() {
-    return request('/marketing/coupons');
+    return request<CouponRecord[]>('/marketing/coupons');
   },
-  createCoupon(coupon: any) {
+  createCoupon(coupon: Record<string, unknown>) {
     return request('/marketing/coupons', { method: 'POST', body: coupon });
   },
 };
 
 export const cmsApi = {
   getBanners() {
-    return request('/cms/banners');
+    return request<BannerRecord[]>('/cms/banners');
   },
-  createBanner(banner: any) {
+  createBanner(banner: BannerPayload) {
     return request('/cms/banners', { method: 'POST', body: banner });
   },
-  async updateBanner(bannerId: string, updates: any) {
+  async updateBanner(bannerId: string, updates: BannerPayload) {
     await request(`/cms/banners/${bannerId}`, { method: 'PUT', body: updates });
     return true;
   },
@@ -258,12 +272,12 @@ export const cmsApi = {
     return request('/cms/pages');
   },
   getBlogPosts() {
-    return request('/cms/blog-posts');
+    return request<BlogPostRecord[]>('/cms/blog-posts');
   },
-  createBlogPost(post: any) {
+  createBlogPost(post: BlogPostPayload) {
     return request('/cms/blog-posts', { method: 'POST', body: post });
   },
-  updateBlogPost(postId: number | string, post: any) {
+  updateBlogPost(postId: number | string, post: BlogPostPayload) {
     return request(`/cms/blog-posts/${postId}`, { method: 'PUT', body: post });
   },
   async deleteBlogPost(postId: number | string) {
@@ -271,15 +285,15 @@ export const cmsApi = {
     return true;
   },
   getOccasions() {
-    return request('/cms/occasions');
+    return request<OccasionRecord[]>('/cms/occasions');
   },
   getOccasionBySlug(slug: string) {
-    return request(`/cms/occasions/${slug}`);
+    return request<OccasionRecord>(`/cms/occasions/${slug}`);
   },
-  createOccasion(payload: any) {
+  createOccasion(payload: OccasionPayload) {
     return request('/cms/occasions', { method: 'POST', body: payload });
   },
-  updateOccasion(occasionId: number | string, payload: any) {
+  updateOccasion(occasionId: number | string, payload: OccasionPayload) {
     return request(`/cms/occasions/${occasionId}`, { method: 'PUT', body: payload });
   },
   async deleteOccasion(occasionId: number | string) {
@@ -287,7 +301,7 @@ export const cmsApi = {
     return true;
   },
   uploadOccasionAsset(payload: { fileName: string; data: string }) {
-    return request('/cms/occasions/uploads', { method: 'POST', body: payload });
+    return request<{ url?: string }>('/cms/occasions/uploads', { method: 'POST', body: payload });
   },
 };
 
@@ -309,13 +323,13 @@ export const adminApi = {
 
 export const settingsApi = {
   listModules() {
-    return request('/settings/modules', { headers: scopeHeaders(['settings:read']) });
+    return request<SettingsModuleSummary[]>('/settings/modules', { headers: scopeHeaders(['settings:read']) });
   },
   getModule(moduleKey: string) {
-    return request(`/settings/${moduleKey}`, { headers: scopeHeaders(['settings:read']) });
+    return request<SettingsModuleResponse>(`/settings/${moduleKey}`, { headers: scopeHeaders(['settings:read']) });
   },
   updateModule(moduleKey: string, payload: Record<string, unknown>) {
-    return request(`/settings/${moduleKey}`, {
+    return request<SettingsModuleResponse>(`/settings/${moduleKey}`, {
       method: 'PUT',
       body: { payload },
       headers: scopeHeaders(['settings:write']),

@@ -1,21 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Megaphone, Mail, Bell, Plus } from 'lucide-react';
-import Table from '../components/Table';
+import Table, { TableColumn } from '../components/Table';
 import Badge from '../components/Badge';
+import type { BadgeVariant } from '../components/Badge';
 import StatCard from '../components/StatCard';
 import { marketingApi } from '../../lib/api';
+import type { CampaignRecord, CouponRecord } from '../../types/admin';
 
 export default function Marketing() {
-  const [campaigns, setCampaigns] = useState<any[]>([]);
-  const [coupons, setCoupons] = useState<any[]>([]);
+  const [campaigns, setCampaigns] = useState<CampaignRecord[]>([]);
+  const [coupons, setCoupons] = useState<CouponRecord[]>([]);
   const [activeTab, setActiveTab] = useState<'campaigns' | 'coupons'>('campaigns');
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadData();
-  }, [activeTab]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       if (activeTab === 'campaigns') {
@@ -30,10 +28,14 @@ export default function Marketing() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeTab]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   const getStatusBadge = (status: string) => {
-    const variants: any = {
+    const variants: Record<string, BadgeVariant> = {
       draft: 'default',
       scheduled: 'warning',
       active: 'success',
@@ -43,10 +45,10 @@ export default function Marketing() {
     return <Badge text={status.toUpperCase()} variant={variants[status] || 'default'} />;
   };
 
-  const campaignColumns = [
+  const campaignColumns: TableColumn<CampaignRecord>[] = [
     {
       header: 'Campaign Name',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <div>
           <p className="font-medium text-gray-900">{row.name}</p>
           <p className="text-sm text-gray-500">{row.type}</p>
@@ -55,23 +57,23 @@ export default function Marketing() {
     },
     {
       header: 'Status',
-      accessor: (row: any) => getStatusBadge(row.status),
+      accessor: (row) => getStatusBadge(row.status),
     },
     {
       header: 'Sent',
-      accessor: (row: any) => <span className="text-sm text-gray-700">{row.sent_count || 0}</span>,
+      accessor: (row) => <span className="text-sm text-gray-700">{row.sent_count || 0}</span>,
     },
     {
       header: 'Opened',
-      accessor: (row: any) => <span className="text-sm text-gray-700">{row.open_count || 0}</span>,
+      accessor: (row) => <span className="text-sm text-gray-700">{row.open_count || 0}</span>,
     },
     {
       header: 'Clicked',
-      accessor: (row: any) => <span className="text-sm text-gray-700">{row.click_count || 0}</span>,
+      accessor: (row) => <span className="text-sm text-gray-700">{row.click_count || 0}</span>,
     },
     {
       header: 'Created',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="text-sm text-gray-700">
           {new Date(row.created_at).toLocaleDateString()}
         </span>
@@ -79,22 +81,22 @@ export default function Marketing() {
     },
   ];
 
-  const couponColumns = [
+  const couponColumns: TableColumn<CouponRecord>[] = [
     {
       header: 'Coupon Code',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="font-mono font-medium text-gray-900">{row.code}</span>
       ),
     },
     {
       header: 'Type',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="text-sm text-gray-700 capitalize">{row.discount_type}</span>
       ),
     },
     {
       header: 'Discount',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="font-medium text-gray-900">
           {row.discount_type === 'percentage' ? `${row.discount_value}%` : `$${row.discount_value}`}
         </span>
@@ -102,15 +104,15 @@ export default function Marketing() {
     },
     {
       header: 'Usage',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="text-sm text-gray-700">
-          {row.usage_count}/{row.usage_limit || '∞'}
+          {row.usage_count}/{row.usage_limit || 'Unlimited'}
         </span>
       ),
     },
     {
       header: 'Valid Until',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="text-sm text-gray-700">
           {new Date(row.valid_until).toLocaleDateString()}
         </span>
@@ -118,7 +120,7 @@ export default function Marketing() {
     },
     {
       header: 'Status',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <Badge text={row.is_active ? 'ACTIVE' : 'INACTIVE'} variant={row.is_active ? 'success' : 'default'} />
       ),
     },
@@ -140,21 +142,21 @@ export default function Marketing() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard
           title="Active Campaigns"
-          value={campaigns.filter(c => c.status === 'active').length}
+          value={campaigns.filter((campaign) => campaign.status === 'active').length}
           icon={Megaphone}
           iconBgColor="bg-purple-100"
           iconColor="text-purple-600"
         />
         <StatCard
           title="Total Emails Sent"
-          value={campaigns.reduce((sum, c) => sum + (c.sent_count || 0), 0)}
+          value={campaigns.reduce((sum, campaign) => sum + (campaign.sent_count || 0), 0)}
           icon={Mail}
           iconBgColor="bg-blue-100"
           iconColor="text-blue-600"
         />
         <StatCard
           title="Active Coupons"
-          value={coupons.filter(c => c.is_active).length}
+          value={coupons.filter((coupon) => coupon.is_active).length}
           icon={Bell}
           iconBgColor="bg-green-100"
           iconColor="text-green-600"
@@ -190,11 +192,10 @@ export default function Marketing() {
         <div className="p-6">
           {loading ? (
             <div className="text-center py-12 text-gray-500">Loading data...</div>
+          ) : activeTab === 'campaigns' ? (
+            <Table columns={campaignColumns} data={campaigns} />
           ) : (
-            <Table
-              columns={activeTab === 'campaigns' ? campaignColumns : couponColumns}
-              data={activeTab === 'campaigns' ? campaigns : coupons}
-            />
+            <Table columns={couponColumns} data={coupons} />
           )}
         </div>
       </div>

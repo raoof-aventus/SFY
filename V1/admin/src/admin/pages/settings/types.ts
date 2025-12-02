@@ -6,7 +6,7 @@ export type SettingsFieldOption = {
 export type SettingsField = {
   id: string;
   label: string;
-  type: "text" | "textarea" | "select" | "multiselect" | "toggle" | "number" | "password" | "matrix";
+  type: 'text' | 'textarea' | 'select' | 'multiselect' | 'toggle' | 'number' | 'password' | 'matrix';
   placeholder?: string;
   description?: string;
   options?: SettingsFieldOption[];
@@ -16,7 +16,7 @@ export type SettingsSection = {
   id: string;
   title: string;
   description?: string;
-  layout?: "single" | "two-column";
+  layout?: 'single' | 'two-column';
   fields: SettingsField[];
 };
 
@@ -36,7 +36,7 @@ export type SettingsEndpoint = {
 export type SettingsAction = {
   id: string;
   label: string;
-  kind?: "primary" | "secondary";
+  kind?: 'primary' | 'secondary';
 };
 
 export type SettingsModuleBlueprint = {
@@ -61,12 +61,12 @@ export type SettingsAuditEntry = {
 };
 
 export type SettingsModuleState = {
-  payload: Record<string, any>;
+  payload: Record<string, unknown>;
   status: string;
   lastUpdated: string | null;
   updatedBy: string | null;
   auditLog: SettingsAuditEntry[];
-  extras?: Record<string, any>;
+  extras?: SettingsExtras;
 };
 
 export type SettingsModuleSummary = {
@@ -76,4 +76,38 @@ export type SettingsModuleSummary = {
   status: string;
   updatedAt: string | null;
   updatedBy: string | null;
+};
+
+export type SettingsSession = {
+  id: string | number;
+  device: string;
+  location?: string | null;
+  ip_address?: string | null;
+  last_active?: string | null;
+};
+
+export type SettingsSecurityEvent = {
+  id: string | number;
+  event_type: string;
+  created_at: string;
+  severity: string;
+};
+
+export type SettingsBackupEntry = {
+  id: string | number;
+  status: string;
+  run_at: string;
+  size_mb?: number | null;
+};
+
+export type SettingsExtras = Record<string, unknown> & {
+  sessions?: SettingsSession[];
+  securityEvents?: SettingsSecurityEvent[];
+  backupHistory?: SettingsBackupEntry[];
+};
+
+export type SettingsModuleResponse = SettingsModuleState & {
+  moduleKey: string;
+  title: string;
+  description: string;
 };

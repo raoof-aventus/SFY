@@ -1,13 +1,13 @@
 import { ReactNode } from 'react';
 
-interface Column<T> {
+export interface TableColumn<T> {
   header: string;
   accessor: keyof T | ((row: T) => ReactNode);
   className?: string;
 }
 
 interface TableProps<T> {
-  columns: Column<T>[];
+  columns: TableColumn<T>[];
   data: T[];
   onRowClick?: (row: T) => void;
   emptyMessage?: string;
@@ -19,7 +19,7 @@ export default function Table<T extends { id?: string | number }>({
   onRowClick,
   emptyMessage = 'No data available',
 }: TableProps<T>) {
-  const getCellValue = (row: T, column: Column<T>) => {
+  const getCellValue = (row: T, column: TableColumn<T>) => {
     if (typeof column.accessor === 'function') {
       return column.accessor(row);
     }

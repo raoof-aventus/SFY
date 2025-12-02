@@ -1,19 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Users, ShoppingCart, IndianRupee, AlertTriangle, TrendingUp, UserCheck } from 'lucide-react';
 import StatCard from '../components/StatCard';
 import Chart from '../components/Chart';
 import { dashboardApi } from '../../lib/api';
+import type { ChartDatum, DashboardOverview, LowStockProduct } from '../../types/admin';
 
-interface DashboardData {
-  totalUsers: number;
-  activeUsers: number;
-  newUsersToday: number;
-  totalOrders: number;
-  revenueToday: number;
-  pendingOrders: number;
-  lowStockAlerts: number;
-  lowStockProducts: any[];
-}
+const DEFAULT_DASHBOARD_DATA: DashboardOverview = {
+  totalUsers: 0,
+  activeUsers: 0,
+  newUsersToday: 0,
+  totalOrders: 0,
+  revenueToday: 0,
+  pendingOrders: 0,
+  lowStockAlerts: 0,
+  lowStockProducts: [],
+};
 
 const formatCurrency = (amount: number) =>
   new Intl.NumberFormat('en-IN', {
@@ -23,50 +24,37 @@ const formatCurrency = (amount: number) =>
   }).format(amount);
 
 export default function Dashboard() {
-  const defaultData: DashboardData = {
-    totalUsers: 0,
-    activeUsers: 0,
-    newUsersToday: 0,
-    totalOrders: 0,
-    revenueToday: 0,
-    pendingOrders: 0,
-    lowStockAlerts: 0,
-    lowStockProducts: [],
-  };
-
-  const [data, setData] = useState<DashboardData | null>(null);
-  const [salesData, setSalesData] = useState<any[]>([]);
-  const [trafficData, setTrafficData] = useState<any[]>([]);
+  const [data, setData] = useState<DashboardOverview | null>(null);
+  const [salesData, setSalesData] = useState<ChartDatum[]>([]);
+  const [trafficData, setTrafficData] = useState<ChartDatum[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadDashboardData();
-  }, []);
-
-  const loadDashboardData = async () => {
+  const loadDashboardData = useCallback(async () => {
     setLoading(true);
     try {
       setErrorMessage(null);
-      const [overview, sales, traffic] = (await Promise.all([
+      const [overview, sales, traffic] = await Promise.all([
         dashboardApi.getOverview(),
         dashboardApi.getSalesData('daily'),
         dashboardApi.getTrafficSources(),
-      ])) as [DashboardData, any[], any[]];
+      ]);
 
       setData(overview);
-      setSalesData(sales.map((s: any) => ({ label: s.date, value: s.total_revenue || 0 })));
-      setTrafficData(traffic.map((t: any) => ({ label: t.source, value: t.visits })));
+      setSalesData(sales.map((entry) => ({ label: entry.date, value: entry.total_revenue || 0 })));
+      setTrafficData(traffic.map((entry) => ({ label: entry.source, value: entry.visits })));
     } catch (error) {
       console.error('Failed to load dashboard data:', error);
       setErrorMessage('Unable to load dashboard data. Showing the last known values.');
-      if (!data) {
-        setData(defaultData);
-      }
+      setData((previous) => previous ?? DEFAULT_DASHBOARD_DATA);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    loadDashboardData();
+  }, [loadDashboardData]);
 
   if (loading) {
     return (
@@ -76,7 +64,7 @@ export default function Dashboard() {
     );
   }
 
-  const currentData = data ?? defaultData;
+  const currentData = data ?? DEFAULT_DASHBOARD_DATA;
 
   return (
     <div className="space-y-6">
@@ -177,7 +165,7 @@ export default function Dashboard() {
             Low Stock Alerts
           </h3>
           <div className="space-y-2">
-            {currentData.lowStockProducts.slice(0, 5).map((item: any) => (
+            {currentData.lowStockProducts.slice(0, 5).map((item: LowStockProduct) => (
               <div key={item.product_id} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
                 <span className="text-sm text-gray-700">{item.products?.name}</span>
                 <span className="text-sm font-medium text-red-600">{item.stock_quantity} units left</span>

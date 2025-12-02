@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
   AlertTriangle,
@@ -24,8 +24,10 @@ import {
   UserCog,
 } from 'lucide-react';
 import type {
+  SettingsExtras,
   SettingsField,
   SettingsModuleBlueprint,
+  SettingsModuleResponse,
   SettingsModuleState,
   SettingsModuleSummary,
 } from './settings/types';
@@ -48,12 +50,6 @@ const iconRegistry: Record<string, LucideIcon> = {
   BarChart3,
   Database,
   Code2,
-};
-
-type SettingsModuleResponse = SettingsModuleState & {
-  moduleKey: string;
-  title: string;
-  description: string;
 };
 
 type Feedback = { type: 'success' | 'error'; message: string } | null;
@@ -101,20 +97,11 @@ export default function Settings() {
     [activeModuleId]
   );
 
-  useEffect(() => {
-    refreshSummaries();
-  }, []);
-
-  useEffect(() => {
-    if (activeModuleId) {
-      loadModule(activeModuleId);
-    }
-  }, [activeModuleId]);
-
-  const refreshSummaries = async () => {
+  const refreshSummaries = useCallback(async () => {
     try {
       const data = await settingsApi.listModules();
-      const map = (data || []).reduce(
+      const modules = Array.isArray(data) ? data : [];
+      const map = modules.reduce(
         (acc: Record<string, SettingsModuleSummary>, summary: SettingsModuleSummary) => {
           acc[summary.moduleKey] = summary;
           return acc;
@@ -125,35 +112,48 @@ export default function Settings() {
     } catch (error) {
       console.error('Failed to load settings summaries', error);
     }
-  };
+  }, []);
 
-  const loadModule = async (moduleId: string) => {
-    if (!moduleId || moduleStates[moduleId]) {
-      return;
-    }
+  useEffect(() => {
+    refreshSummaries();
+  }, [refreshSummaries]);
 
-    setLoadingModule(true);
-    setFeedback(null);
-    try {
-      const response = (await settingsApi.getModule(moduleId)) as SettingsModuleResponse;
-      setModuleStates((prev) => ({
-        ...prev,
-        [moduleId]: {
-          payload: response.payload,
-          status: response.status,
-          lastUpdated: response.lastUpdated,
-          updatedBy: response.updatedBy,
-          auditLog: response.auditLog,
-          extras: response.extras,
-        },
-      }));
-    } catch (error) {
-      console.error('Failed to load module', error);
-      setFeedback({ type: 'error', message: 'Unable to load settings. Please try again.' });
-    } finally {
-      setLoadingModule(false);
+  const loadModule = useCallback(
+    async (moduleId: string) => {
+      if (!moduleId || moduleStates[moduleId]) {
+        return;
+      }
+
+      setLoadingModule(true);
+      setFeedback(null);
+      try {
+        const response = (await settingsApi.getModule(moduleId)) as SettingsModuleResponse;
+        setModuleStates((prev) => ({
+          ...prev,
+          [moduleId]: {
+            payload: response.payload,
+            status: response.status,
+            lastUpdated: response.lastUpdated,
+            updatedBy: response.updatedBy,
+            auditLog: response.auditLog,
+            extras: response.extras,
+          },
+        }));
+      } catch (error) {
+        console.error('Failed to load module', error);
+        setFeedback({ type: 'error', message: 'Unable to load settings. Please try again.' });
+      } finally {
+        setLoadingModule(false);
+      }
+    },
+    [moduleStates]
+  );
+
+  useEffect(() => {
+    if (activeModuleId) {
+      loadModule(activeModuleId);
     }
-  };
+  }, [activeModuleId, loadModule]);
 
   const handleFieldChange = (fieldId: string, value: unknown) => {
     if (!activeModule) return;
@@ -182,10 +182,9 @@ export default function Settings() {
 
   const handleMatrixToggle = (fieldId: string, eventKey: string, channel: string) => {
     if (!activeModule) return;
-    const currentMatrix =
-      (moduleStates[activeModule.id]?.payload[fieldId] as Record<string, string[]>) ||
-      (activeModule.defaults[fieldId] as Record<string, string[]>) ||
-      {};
+    const matrixSource =
+      moduleStates[activeModule.id]?.payload[fieldId] ?? activeModule.defaults[fieldId];
+    const currentMatrix = normalizeMatrixValue(matrixSource);
     const nextMatrix: Record<string, string[]> = { ...currentMatrix };
     const currentChannels = new Set(nextMatrix[eventKey] || []);
     if (currentChannels.has(channel)) {
@@ -217,8 +216,8 @@ export default function Settings() {
       }));
       await refreshSummaries();
       setFeedback({ type: 'success', message: `${activeModule.title} saved successfully.` });
-    } catch (error: any) {
-      setFeedback({ type: 'error', message: error?.message || 'Failed to save settings.' });
+    } catch (error) {
+      setFeedback({ type: 'error', message: error instanceof Error ? error.message : 'Failed to save settings.' });
     } finally {
       setSaving(false);
     }
@@ -247,8 +246,8 @@ export default function Settings() {
     try {
       await settingsApi.triggerAction(activeModule.id, actionId, moduleStates[activeModule.id]?.payload);
       setFeedback({ type: 'success', message: 'Action executed successfully.' });
-    } catch (error: any) {
-      setFeedback({ type: 'error', message: error?.message || 'Action failed. Please retry.' });
+    } catch (error) {
+      setFeedback({ type: 'error', message: error instanceof Error ? error.message : 'Action failed. Please retry.' });
     } finally {
       setActionState(null);
     }
@@ -256,7 +255,7 @@ export default function Settings() {
 
   const activeState = activeModule ? moduleStates[activeModule.id] : null;
   const payload = activeState?.payload || activeModule?.defaults || {};
-  const extras = activeState?.extras || {};
+  const extras: SettingsExtras = activeState?.extras || {};
 
   if (!settingsModules.length) {
     return (
@@ -521,54 +520,97 @@ export default function Settings() {
   );
 }
 
+const toStringArray = (value: unknown): string[] => (Array.isArray(value) ? value.map((item) => String(item)) : []);
+
+const toStringValue = (value: unknown) =>
+  typeof value === 'string' ? value : value === null || value === undefined ? '' : String(value);
+
+const toNumberValue = (value: unknown): number | '' => {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value;
+  }
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : '';
+  }
+  return '';
+};
+
+const normalizeMatrixValue = (value: unknown): Record<string, string[]> => {
+  if (!value || typeof value !== 'object') {
+    return {};
+  }
+  return Object.entries(value as Record<string, unknown>).reduce<Record<string, string[]>>((acc, [key, entry]) => {
+    if (Array.isArray(entry)) {
+      acc[key] = entry.map((item) => String(item));
+    }
+    return acc;
+  }, {});
+};
+
 function renderField(
   field: SettingsField,
-  value: any,
+  value: unknown,
   onChange: (fieldId: string, value: unknown) => void,
   onMatrixToggle: (fieldId: string, eventKey: string, channel: string) => void
 ) {
   switch (field.type) {
     case 'text':
-    case 'password':
-    case 'number':
+    case 'password': {
+      const stringValue = toStringValue(value);
       return (
         <input
-          type={field.type === 'number' ? 'number' : field.type}
+          type={field.type}
           className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           placeholder={field.placeholder}
-          value={value ?? ''}
-          onChange={(event) =>
-            onChange(field.id, field.type === 'number' ? Number(event.target.value) : event.target.value)
-          }
+          value={stringValue}
+          onChange={(event) => onChange(field.id, event.target.value)}
         />
       );
+    }
+    case 'number': {
+      const numberValue = toNumberValue(value);
+      return (
+        <input
+          type="number"
+          className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          placeholder={field.placeholder}
+          value={numberValue}
+          onChange={(event) => onChange(field.id, event.target.value === '' ? '' : Number(event.target.value))}
+        />
+      );
+    }
     case 'textarea':
+      const textareaValue = toStringValue(value);
       return (
         <textarea
           rows={3}
           className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           placeholder={field.placeholder}
-          value={value ?? ''}
+          value={textareaValue}
           onChange={(event) => onChange(field.id, event.target.value)}
         />
       );
-    case 'toggle':
+    case 'toggle': {
+      const isEnabled = Boolean(value);
       return (
         <label className="inline-flex items-center gap-2 cursor-pointer">
           <input
             type="checkbox"
             className="h-4 w-4 text-blue-600 rounded border-gray-300"
-            checked={Boolean(value)}
+            checked={isEnabled}
             onChange={(event) => onChange(field.id, event.target.checked)}
           />
-          <span className="text-sm text-gray-600">{Boolean(value) ? 'Enabled' : 'Disabled'}</span>
+          <span className="text-sm text-gray-600">{isEnabled ? 'Enabled' : 'Disabled'}</span>
         </label>
       );
+    }
     case 'select':
+      const selectValue = toStringValue(value);
       return (
         <select
           className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-          value={value ?? ''}
+          value={selectValue}
           onChange={(event) => onChange(field.id, event.target.value)}
         >
           <option value="">Select option</option>
@@ -579,12 +621,13 @@ function renderField(
           ))}
         </select>
       );
-    case 'multiselect':
+    case 'multiselect': {
+      const selectedValues = toStringArray(value);
       return (
         <select
           multiple
           className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-h-[90px]"
-          value={(value as string[]) ?? []}
+          value={selectedValues}
           onChange={(event) => {
             const selected = Array.from(event.target.selectedOptions).map((option) => option.value);
             onChange(field.id, selected);
@@ -597,8 +640,9 @@ function renderField(
           ))}
         </select>
       );
+    }
     case 'matrix': {
-      const matrixValue: Record<string, string[]> = value || {};
+      const matrixValue = normalizeMatrixValue(value);
       const events = Object.keys(matrixValue);
       if (!events.length) {
         return <p className="text-sm text-gray-500">No events configured yet.</p>;
@@ -642,7 +686,7 @@ function renderField(
   }
 }
 
-function renderExtras(extras: Record<string, any>) {
+function renderExtras(extras: SettingsExtras) {
   const hasSessions = Array.isArray(extras.sessions) && extras.sessions.length > 0;
   const hasSecurity = Array.isArray(extras.securityEvents) && extras.securityEvents.length > 0;
   const hasBackups = Array.isArray(extras.backupHistory) && extras.backupHistory.length > 0;
@@ -657,7 +701,7 @@ function renderExtras(extras: Record<string, any>) {
         <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
           <p className="font-semibold text-gray-900">Login Devices</p>
           <div className="space-y-3">
-            {extras.sessions.map((session: any) => (
+            {extras.sessions?.map((session) => (
               <div key={session.id} className="border border-gray-100 rounded-md px-3 py-2 text-sm">
                 <p className="font-medium text-gray-900">{session.device}</p>
                 <p className="text-gray-600">{session.location || session.ip_address}</p>
@@ -674,7 +718,7 @@ function renderExtras(extras: Record<string, any>) {
         <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
           <p className="font-semibold text-gray-900">Security Events</p>
           <div className="space-y-3 text-sm">
-            {extras.securityEvents.map((event: any) => (
+            {extras.securityEvents?.map((event) => (
               <div key={event.id} className="flex items-center justify-between border border-gray-100 rounded-md px-3 py-2">
                 <div>
                   <p className="font-medium text-gray-900">{event.event_type}</p>
@@ -693,7 +737,7 @@ function renderExtras(extras: Record<string, any>) {
         <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
           <p className="font-semibold text-gray-900">Backup History</p>
           <div className="space-y-3 text-sm">
-            {extras.backupHistory.map((backup: any) => (
+            {extras.backupHistory?.map((backup) => (
               <div key={backup.id} className="border border-gray-100 rounded-md px-3 py-2">
                 <p className="font-medium text-gray-900">{backup.status}</p>
                 <p className="text-xs text-gray-500">{new Date(backup.run_at).toLocaleString()}</p>

@@ -1,42 +1,22 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { AdminFeatureAccess, AdminPermission, AdminRoleSummary, AdminSessionPayload } from './api';
+import type { AdminSessionPayload } from './api';
 import { adminAuthApi } from './api';
 import { setAuthToken } from './apiClient';
+import type { AdminProfile, AuthContextValue } from './authContext';
+import { AuthContext } from './authContext';
 
 const STORAGE_KEY = 'sfy-admin-session';
-
-export interface AdminProfile {
-  id: number;
-  name: string;
-  email: string;
-  isActive: boolean;
-  lastLogin?: string | null;
-}
-
-interface AuthContextValue {
-  admin: AdminProfile | null;
-  loading: boolean;
-  roles: AdminRoleSummary[];
-  permissions: AdminPermission[];
-  features: AdminFeatureAccess[];
-  login: (email: string, password: string) => Promise<string | null>;
-  logout: () => Promise<void>;
-  hasFeature: (featureId: string) => boolean;
-  firstFeature: string | null;
-}
 
 interface StoredSession {
   token: string;
 }
 
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [admin, setAdmin] = useState<AdminProfile | null>(null);
-  const [roles, setRoles] = useState<AdminRoleSummary[]>([]);
-  const [permissions, setPermissions] = useState<AdminPermission[]>([]);
-  const [features, setFeatures] = useState<AdminFeatureAccess[]>([]);
+  const [roles, setRoles] = useState<AuthContextValue['roles']>([]);
+  const [permissions, setPermissions] = useState<AuthContextValue['permissions']>([]);
+  const [features, setFeatures] = useState<AuthContextValue['features']>([]);
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState<string | null>(null);
 
@@ -71,7 +51,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     restoreSession();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const applySession = (session: AdminSessionPayload, overrideToken?: string) => {
@@ -131,11 +110,3 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     </AuthContext.Provider>
   );
 }
-
-export const useAuth = () => {
-  const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return ctx;
-};

@@ -1,29 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Search, Ban, Check, Circle } from 'lucide-react';
-import Table from '../components/Table';
+import Table, { TableColumn } from '../components/Table';
 import Badge from '../components/Badge';
+import type { BadgeVariant } from '../components/Badge';
 import Modal from '../components/Modal';
 import { dataApi, userApi } from '../../lib/api';
+import type { ActiveUserRecord, AdminUserRecord, UserActivityEntry } from '../../types/admin';
 
 export default function UserManagement() {
-  const [users, setUsers] = useState<any[]>([]);
-  const [activeUsers, setActiveUsers] = useState<any[]>([]);
+  const [users, setUsers] = useState<AdminUserRecord[]>([]);
+  const [activeUsers, setActiveUsers] = useState<ActiveUserRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [selectedUser, setSelectedUser] = useState<AdminUserRecord | null>(null);
   const [showUserModal, setShowUserModal] = useState(false);
-  const [userActivity, setUserActivity] = useState<any[]>([]);
+  const [userActivity, setUserActivity] = useState<UserActivityEntry[]>([]);
   const [showActiveUsers, setShowActiveUsers] = useState(false);
 
-  useEffect(() => {
-    loadUsers();
-    loadActiveUsers();
-    const interval = setInterval(loadActiveUsers, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const loadUsers = async (filters?: { status?: string; search?: string }) => {
+  const loadUsers = useCallback(async (filters?: { status?: string; search?: string }) => {
     setLoading(true);
     try {
       const nextStatus = filters?.status ?? statusFilter;
@@ -38,18 +33,25 @@ export default function UserManagement() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [searchTerm, statusFilter]);
 
-  const loadActiveUsers = async () => {
+  const loadActiveUsers = useCallback(async () => {
     try {
       const data = await userApi.getActiveUsers();
       setActiveUsers(data);
     } catch (error) {
       console.error('Failed to load active users:', error);
     }
-  };
+  }, []);
 
-  const handleViewUser = async (user: any) => {
+  useEffect(() => {
+    loadUsers();
+    loadActiveUsers();
+    const interval = setInterval(loadActiveUsers, 30000);
+    return () => clearInterval(interval);
+  }, [loadActiveUsers, loadUsers]);
+
+  const handleViewUser = async (user: AdminUserRecord) => {
     setSelectedUser(user);
     try {
       const activity = await dataApi.getUserActivity(String(user.id));
@@ -61,14 +63,14 @@ export default function UserManagement() {
     setShowUserModal(true);
   };
 
-  const handleUpdateStatus = async (userId: string, newStatus: string) => {
-    await userApi.updateUserStatus(userId, newStatus);
+  const handleUpdateStatus = async (userId: string | number, newStatus: string) => {
+    await userApi.updateUserStatus(String(userId), newStatus);
     loadUsers();
     setShowUserModal(false);
   };
 
   const getStatusBadge = (status: string) => {
-    const variants: any = {
+    const variants: Record<string, BadgeVariant> = {
       active: 'success',
       inactive: 'warning',
       blocked: 'error',
@@ -76,10 +78,10 @@ export default function UserManagement() {
     return <Badge text={status.toUpperCase()} variant={variants[status] || 'default'} />;
   };
 
-  const columns = [
+  const columns: TableColumn<AdminUserRecord>[] = [
     {
       header: 'User',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-medium">
             {row.full_name?.charAt(0) || 'U'}
@@ -93,7 +95,7 @@ export default function UserManagement() {
     },
     {
       header: 'Status',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <div className="flex items-center gap-2">
           {getStatusBadge(row.status)}
           {row.is_online && (
@@ -107,7 +109,7 @@ export default function UserManagement() {
     },
     {
       header: 'Location',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="text-sm text-gray-700">
           {row.location_city ? `${row.location_city}, ${row.location_state}` : 'N/A'}
         </span>
@@ -115,11 +117,11 @@ export default function UserManagement() {
     },
     {
       header: 'Device',
-      accessor: (row: any) => <span className="text-sm text-gray-700">{row.device_type || 'N/A'}</span>,
+      accessor: (row) => <span className="text-sm text-gray-700">{row.device_type || 'N/A'}</span>,
     },
     {
       header: 'Joined',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="text-sm text-gray-700">
           {new Date(row.created_at).toLocaleDateString()}
         </span>
@@ -127,7 +129,7 @@ export default function UserManagement() {
     },
     {
       header: 'Actions',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -188,7 +190,11 @@ export default function UserManagement() {
                 placeholder="Search users by name or email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && loadUsers()}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    loadUsers();
+                  }
+                }}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
@@ -207,7 +213,9 @@ export default function UserManagement() {
             <option value="blocked">Blocked</option>
           </select>
           <button
-            onClick={loadUsers}
+            onClick={() => {
+              loadUsers();
+            }}
             className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
             Search
@@ -274,7 +282,10 @@ export default function UserManagement() {
                     <div key={activity.id} className="border-l-2 border-blue-500 pl-4 py-2">
                       <p className="text-sm font-medium text-gray-900">{activity.activity || activity.activity_type}</p>
                       <p className="text-xs text-gray-500">
-                        {new Date(activity.createdAt || activity.created_at).toLocaleString()}
+                        {(() => {
+                          const timestamp = activity.createdAt ?? activity.created_at;
+                          return timestamp ? new Date(timestamp).toLocaleString() : 'Unknown';
+                        })()}
                       </p>
                       {activity.metadata && (
                         <p className="text-xs text-gray-600 truncate">

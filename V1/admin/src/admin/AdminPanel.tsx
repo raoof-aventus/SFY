@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
-import { useAuth } from '../lib/auth';
+import { useAuth } from '../lib/authContext';
 
 export default function AdminPanel() {
   const { admin, logout, features } = useAuth();

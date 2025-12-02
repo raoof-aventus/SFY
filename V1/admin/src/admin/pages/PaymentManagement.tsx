@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { IndianRupee, RefreshCw, CheckCircle, XCircle } from 'lucide-react';
-import Table from '../components/Table';
+import Table, { TableColumn } from '../components/Table';
 import Badge from '../components/Badge';
+import type { BadgeVariant } from '../components/Badge';
 import StatCard from '../components/StatCard';
 import { paymentApi } from '../../lib/api';
+import type { PaymentRecord, RefundRecord } from '../../types/admin';
 
 const formatCurrency = (amount: number | string) =>
   new Intl.NumberFormat('en-IN', {
@@ -14,17 +16,13 @@ const formatCurrency = (amount: number | string) =>
   }).format(Number(amount) || 0);
 
 export default function PaymentManagement() {
-  const [payments, setPayments] = useState<any[]>([]);
-  const [refunds, setRefunds] = useState<any[]>([]);
+  const [payments, setPayments] = useState<PaymentRecord[]>([]);
+  const [refunds, setRefunds] = useState<RefundRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'payments' | 'refunds'>('payments');
   const [statusFilter, setStatusFilter] = useState('');
 
-  useEffect(() => {
-    loadData();
-  }, [activeTab, statusFilter]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       if (activeTab === 'payments') {
@@ -39,15 +37,19 @@ export default function PaymentManagement() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeTab, statusFilter]);
 
-  const handleProcessRefund = async (refundId: string, status: string) => {
-    await paymentApi.processRefund(refundId, status, 'admin-id');
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleProcessRefund = async (refundId: string | number, status: string) => {
+    await paymentApi.processRefund(String(refundId), status, 'admin-id');
     loadData();
   };
 
   const getStatusBadge = (status: string) => {
-    const variants: any = {
+    const variants: Record<string, BadgeVariant> = {
       success: 'success',
       pending: 'warning',
       failed: 'error',
@@ -59,48 +61,50 @@ export default function PaymentManagement() {
     return <Badge text={status.toUpperCase()} variant={variants[status] || 'default'} />;
   };
 
-  const successPayments = payments.filter(p => p.status === 'success').length;
-  const failedPayments = payments.filter(p => p.status === 'failed').length;
-  const totalRevenue = payments.filter(p => p.status === 'success').reduce((sum, p) => sum + parseFloat(p.amount), 0);
+  const successPayments = payments.filter((payment) => payment.status === 'success').length;
+  const failedPayments = payments.filter((payment) => payment.status === 'failed').length;
+  const totalRevenue = payments
+    .filter((payment) => payment.status === 'success')
+    .reduce((sum, payment) => sum + Number(payment.amount), 0);
 
-  const paymentColumns = [
+  const paymentColumns: TableColumn<PaymentRecord>[] = [
     {
       header: 'Transaction ID',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="font-medium text-gray-900">{row.transaction_id || 'N/A'}</span>
       ),
     },
     {
       header: 'Order',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="text-sm text-gray-700">{row.orders?.order_number}</span>
       ),
     },
     {
       header: 'Customer',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="text-sm text-gray-700">{row.orders?.users?.full_name}</span>
       ),
     },
     {
       header: 'Gateway',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="text-sm text-gray-700">{row.payment_gateway}</span>
       ),
     },
     {
       header: 'Amount',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="font-medium text-gray-900">{formatCurrency(row.amount)}</span>
       ),
     },
     {
       header: 'Status',
-      accessor: (row: any) => getStatusBadge(row.status),
+      accessor: (row) => getStatusBadge(row.status),
     },
     {
       header: 'Date',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="text-sm text-gray-700">
           {new Date(row.created_at).toLocaleDateString()}
         </span>
@@ -108,38 +112,38 @@ export default function PaymentManagement() {
     },
   ];
 
-  const refundColumns = [
+  const refundColumns: TableColumn<RefundRecord>[] = [
     {
       header: 'Order Number',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="font-medium text-gray-900">{row.orders?.order_number}</span>
       ),
     },
     {
       header: 'Transaction ID',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="text-sm text-gray-700">{row.payments?.transaction_id || 'N/A'}</span>
       ),
     },
     {
       header: 'Amount',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="font-medium text-gray-900">{formatCurrency(row.amount)}</span>
       ),
     },
     {
       header: 'Reason',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="text-sm text-gray-700">{row.reason || 'N/A'}</span>
       ),
     },
     {
       header: 'Status',
-      accessor: (row: any) => getStatusBadge(row.status),
+      accessor: (row) => getStatusBadge(row.status),
     },
     {
       header: 'Date',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="text-sm text-gray-700">
           {new Date(row.created_at).toLocaleDateString()}
         </span>
@@ -147,12 +151,12 @@ export default function PaymentManagement() {
     },
     {
       header: 'Actions',
-      accessor: (row: any) => (
+      accessor: (row) =>
         row.status === 'pending' ? (
           <div className="flex gap-2">
             <button
-              onClick={(e) => {
-                e.stopPropagation();
+              onClick={(event) => {
+                event.stopPropagation();
                 handleProcessRefund(row.id, 'completed');
               }}
               className="text-green-600 hover:text-green-700 font-medium text-sm"
@@ -160,8 +164,8 @@ export default function PaymentManagement() {
               Approve
             </button>
             <button
-              onClick={(e) => {
-                e.stopPropagation();
+              onClick={(event) => {
+                event.stopPropagation();
                 handleProcessRefund(row.id, 'rejected');
               }}
               className="text-red-600 hover:text-red-700 font-medium text-sm"
@@ -169,8 +173,7 @@ export default function PaymentManagement() {
               Reject
             </button>
           </div>
-        ) : null
-      ),
+        ) : null,
     },
   ];
 

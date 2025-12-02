@@ -1,6 +1,19 @@
 const DEFAULT_BASE_URL = 'http://localhost:5000/api';
 let authToken: string | null = null;
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const resolveErrorMessage = (payload: unknown) => {
+  if (typeof payload === 'string') {
+    return payload;
+  }
+  if (isRecord(payload) && typeof payload.message === 'string') {
+    return payload.message;
+  }
+  return 'API request failed';
+};
+
 export class ApiError extends Error {
   status: number;
   details: Record<string, unknown> | null;
@@ -16,7 +29,7 @@ export class ApiError extends Error {
 export type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   params?: Record<string, string | number | boolean | undefined>;
-  body?: Record<string, unknown> | unknown[];
+  body?: unknown;
   headers?: Record<string, string>;
   signal?: AbortSignal;
 };
@@ -41,7 +54,7 @@ export const setAuthToken = (token: string | null) => {
   authToken = token;
 };
 
-export async function request<T = any>(path: string, options: RequestOptions = {}): Promise<T> {
+export async function request<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', params, body, headers, signal } = options;
   const url = buildUrl(path, params);
   const init: RequestInit = {
@@ -60,7 +73,7 @@ export async function request<T = any>(path: string, options: RequestOptions = {
 
   const response = await fetch(url, init);
 
-  let payload: any = null;
+  let payload: unknown = null;
   const rawText = await response.text();
   if (rawText) {
     try {
@@ -71,7 +84,9 @@ export async function request<T = any>(path: string, options: RequestOptions = {
   }
 
   if (!response.ok) {
-    throw new ApiError(payload?.message || 'API request failed', response.status, typeof payload === 'object' ? payload : null);
+    const errorMessage = resolveErrorMessage(payload);
+    const details = isRecord(payload) ? payload : null;
+    throw new ApiError(errorMessage, response.status, details);
   }
 
   return payload as T;

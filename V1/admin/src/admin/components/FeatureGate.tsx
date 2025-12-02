@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../../lib/auth';
+import { useAuth } from '../../lib/authContext';
 
 interface FeatureGateProps extends PropsWithChildren {
   feature: string;

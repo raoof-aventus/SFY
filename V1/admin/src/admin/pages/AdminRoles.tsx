@@ -155,9 +155,6 @@ export default function AdminRoles() {
     { title: 'Permissions', value: permissions.length, icon: Lock, iconBgColor: 'bg-green-100', iconColor: 'text-green-600' },
   ];
 
-  const currentColumns = activeTab === 'users' ? adminUserColumns : activeTab === 'roles' ? roleColumns : permissionColumns;
-  const currentData = activeTab === 'users' ? adminUsers : activeTab === 'roles' ? roles : permissions;
-
   return (
     <div className="space-y-6">
       <div>
@@ -191,8 +188,12 @@ export default function AdminRoles() {
         <div className="p-6">
           {loading ? (
             <div className="text-center py-12 text-gray-500">Loading access data...</div>
+          ) : activeTab === 'users' ? (
+            <Table columns={adminUserColumns} data={adminUsers} />
+          ) : activeTab === 'roles' ? (
+            <Table columns={roleColumns} data={roles} />
           ) : (
-            <Table columns={currentColumns} data={currentData} />
+            <Table columns={permissionColumns} data={permissions} />
           )}
         </div>
       </div>

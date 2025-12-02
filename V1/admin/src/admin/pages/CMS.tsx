@@ -1,48 +1,11 @@
-import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
+import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from 'react';
 import { Edit2, FileText, Image, Loader2, Plus, Sparkles, Trash2, Upload } from 'lucide-react';
-import Table from '../components/Table';
+import Table, { TableColumn } from '../components/Table';
 import Badge from '../components/Badge';
+import type { BadgeVariant } from '../components/Badge';
 import { cmsApi } from '../../lib/api';
 import Modal from '../components/Modal';
-
-type OccasionRecord = {
-  id: number;
-  title: string;
-  slug: string;
-  banner_heading: string;
-  banner_content: string;
-  banner_image_url: string;
-  about_heading: string;
-  about_content: string;
-  meta_title?: string | null;
-  primary_cta_label?: string | null;
-  gallery_images: { id: number; image_url: string; display_order: number }[];
-  faqs: { id: number; question: string; answer: string; display_order: number }[];
-  created_at?: string;
-  updated_at?: string;
-};
-
-type BannerRecord = {
-  id: number;
-  title: string;
-  image_url: string;
-  link_url?: string | null;
-  display_order: number;
-  is_active: number | boolean;
-  position?: string;
-  valid_until?: string | null;
-};
-
-type BlogPostRecord = {
-  id: number;
-  title: string;
-  content: string;
-  status: 'draft' | 'published' | 'archived';
-  author_id?: number | null;
-  admin_users?: { full_name: string } | null;
-  created_at?: string;
-  updated_at?: string;
-};
+import type { BannerRecord, BlogPostPayload, BlogPostRecord, BlogPostStatus, OccasionRecord } from '../../types/admin';
 
 type BannerFormState = {
   title: string;
@@ -74,6 +37,12 @@ const emptyBlogForm = (): BlogFormState => ({
   authorId: '',
 });
 
+const BLOG_STATUS_VARIANTS: Record<BlogPostStatus, BadgeVariant> = {
+  draft: 'default',
+  published: 'success',
+  archived: 'warning',
+};
+
 export default function CMS() {
   const [banners, setBanners] = useState<BannerRecord[]>([]);
   const [blogPosts, setBlogPosts] = useState<BlogPostRecord[]>([]);
@@ -91,11 +60,7 @@ export default function CMS() {
   const [blogSubmitting, setBlogSubmitting] = useState(false);
   const [blogModalError, setBlogModalError] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadData();
-  }, [activeTab]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       if (activeTab === 'banners') {
@@ -113,7 +78,11 @@ export default function CMS() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeTab]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   const openBannerModal = (banner?: BannerRecord) => {
     if (banner) {
@@ -186,6 +155,7 @@ export default function CMS() {
       await cmsApi.deleteBanner(String(banner.id));
       await loadData();
     } catch (error) {
+      console.error('Failed to delete banner', error);
       window.alert('Failed to delete banner. Please try again.');
     }
   };
@@ -234,7 +204,7 @@ export default function CMS() {
     setBlogSubmitting(true);
     setBlogModalError(null);
     const authorIdTrimmed = blogForm.authorId.trim();
-    const payload: Record<string, unknown> = {
+    const payload: BlogPostPayload = {
       title: blogForm.title.trim(),
       content: blogForm.content.trim(),
       status: blogForm.status,
@@ -267,11 +237,12 @@ export default function CMS() {
       await cmsApi.deleteBlogPost(blogPost.id);
       await loadData();
     } catch (error) {
+      console.error('Failed to delete blog post', error);
       window.alert('Failed to delete blog post. Please try again.');
     }
   };
 
-  const bannerColumns = [
+  const bannerColumns: TableColumn<BannerRecord>[] = [
     {
       header: 'Banner',
       accessor: (row: BannerRecord) => (
@@ -334,7 +305,7 @@ export default function CMS() {
     },
   ];
 
-  const blogColumns = [
+  const blogColumns: TableColumn<BlogPostRecord>[] = [
     {
       header: 'Title',
       accessor: (row: BlogPostRecord) => (
@@ -352,10 +323,9 @@ export default function CMS() {
     },
     {
       header: 'Status',
-      accessor: (row: BlogPostRecord) => {
-        const variants: any = { draft: 'default', published: 'success', archived: 'warning' };
-        return <Badge text={row.status.toUpperCase()} variant={variants[row.status]} />;
-      },
+      accessor: (row: BlogPostRecord) => (
+        <Badge text={row.status.toUpperCase()} variant={BLOG_STATUS_VARIANTS[row.status]} />
+      ),
     },
     {
       header: 'Updated',
@@ -759,11 +729,11 @@ const OccasionManager = ({ occasions, onRefresh }: OccasionManagerProps) => {
 
   const uploadFileToServer = async (file: File) => {
     const dataUrl = await fileToDataUrl(file);
-    const response = await cmsApi.uploadOccasionAsset({ fileName: file.name, data: dataUrl });
-    if (!response?.url) {
+    const { url } = await cmsApi.uploadOccasionAsset({ fileName: file.name, data: dataUrl });
+    if (!url) {
       throw new Error('Upload failed. Please try again.');
     }
-    return response.url as string;
+    return url;
   };
 
   const handleTitleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -943,7 +913,7 @@ const OccasionManager = ({ occasions, onRefresh }: OccasionManagerProps) => {
     }
   };
 
-  const columns = [
+  const columns: TableColumn<OccasionRecord>[] = [
     {
       header: 'Occasion',
       accessor: (row: OccasionRecord) => (

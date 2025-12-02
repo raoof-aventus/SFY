@@ -7,7 +7,6 @@ import PaymentManagement from './admin/pages/PaymentManagement';
 import SupportTickets from './admin/pages/SupportTickets';
 import UserActivity from './admin/pages/UserActivity';
 import Marketing from './admin/pages/Marketing';
-import Reviews from './admin/pages/Reviews';
 import CMS from './admin/pages/CMS';
 import AdminRoles from './admin/pages/AdminRoles';
 import Settings from './admin/pages/Settings';
@@ -76,14 +75,6 @@ function App() {
               element={
                 <FeatureGate feature="marketing">
                   <Marketing />
-                </FeatureGate>
-              }
-            />
-            <Route
-              path="reviews"
-              element={
-                <FeatureGate feature="reviews">
-                  <Reviews />
                 </FeatureGate>
               }
             />

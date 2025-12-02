@@ -1,27 +1,72 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import Table from '../components/Table';
+import Table, { TableColumn } from '../components/Table';
 import Badge from '../components/Badge';
+import type { BadgeVariant } from '../components/Badge';
 import Modal from '../components/Modal';
 import { dataApi, orderApi } from '../../lib/api';
+import type {
+  OrderAddress,
+  OrderDetails,
+  OrderItem,
+  OrderStatus,
+  OrderStatusHistoryEntry,
+  OrderSummary,
+} from '../../types/admin';
+
+const STATUS_VARIANTS: Partial<Record<OrderStatus, BadgeVariant>> = {
+  pending: 'warning',
+  confirmed: 'info',
+  processing: 'info',
+  shipped: 'success',
+  delivered: 'success',
+  cancelled: 'error',
+  refunded: 'error',
+};
+
+const buildAddressLines = (address: OrderAddress) =>
+  [
+    address.name,
+    address.addressLine1 || address.street,
+    address.addressLine2,
+    address.landmark,
+    [address.city, address.state, address.postalCode || address.zip || address.pincode].filter(Boolean).join(', '),
+  ].filter((line): line is string => Boolean(line));
+
+const normalizeAddress = (value: unknown): OrderAddress | null => {
+  if (!value) {
+    return null;
+  }
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value);
+      if (parsed && typeof parsed === 'object') {
+        return parsed as OrderAddress;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+  if (typeof value === 'object') {
+    return value as OrderAddress;
+  }
+  return null;
+};
 
 export default function OrderManagement() {
-  const [orders, setOrders] = useState<any[]>([]);
+  const [orders, setOrders] = useState<OrderSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [selectedOrder, setSelectedOrder] = useState<any>(null);
+  const [selectedOrder, setSelectedOrder] = useState<OrderSummary | null>(null);
   const [showOrderModal, setShowOrderModal] = useState(false);
-  const [orderItems, setOrderItems] = useState<any[]>([]);
-  const [statusHistory, setStatusHistory] = useState<any[]>([]);
-  const [orderDetails, setOrderDetails] = useState<any>(null);
+  const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
+  const [statusHistory, setStatusHistory] = useState<OrderStatusHistoryEntry[]>([]);
+  const [orderDetails, setOrderDetails] = useState<OrderDetails | null>(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
 
-  useEffect(() => {
-    loadOrders();
-  }, []);
-
-  const loadOrders = async () => {
+  const loadOrders = useCallback(async () => {
     setLoading(true);
     try {
       const data = await dataApi.listOrders({
@@ -34,9 +79,13 @@ export default function OrderManagement() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [searchTerm, statusFilter]);
 
-  const handleViewOrder = async (order: any) => {
+  useEffect(() => {
+    loadOrders();
+  }, [loadOrders]);
+
+  const handleViewOrder = async (order: OrderSummary) => {
     setSelectedOrder(order);
     setOrderDetails(null);
     setOrderItems([]);
@@ -45,8 +94,8 @@ export default function OrderManagement() {
     setDetailsLoading(true);
     try {
       const [details, history] = await Promise.all([
-        orderApi.getOrderDetails(order.id),
-        orderApi.getOrderStatusHistory(order.id),
+        orderApi.getOrderDetails(String(order.id)),
+        orderApi.getOrderStatusHistory(String(order.id)),
       ]);
       setOrderDetails(details);
       setOrderItems(details?.order_items || []);
@@ -58,37 +107,27 @@ export default function OrderManagement() {
     }
   };
 
-  const handleUpdateStatus = async (newStatus: string) => {
+  const handleUpdateStatus = async (newStatus: OrderStatus) => {
     if (selectedOrder) {
-      await orderApi.updateOrderStatus(selectedOrder.id, newStatus);
+      await orderApi.updateOrderStatus(String(selectedOrder.id), newStatus);
       loadOrders();
       setShowOrderModal(false);
     }
   };
 
   const getStatusBadge = (status: string) => {
-    const variants: any = {
-      pending: 'warning',
-      confirmed: 'info',
-      processing: 'info',
-      shipped: 'success',
-      delivered: 'success',
-      cancelled: 'error',
-      refunded: 'error',
-    };
-    return <Badge text={status.toUpperCase()} variant={variants[status] || 'default'} />;
+    const variant = STATUS_VARIANTS[status as OrderStatus] || 'default';
+    return <Badge text={status.toUpperCase()} variant={variant} />;
   };
 
-  const columns = [
+  const columns: TableColumn<OrderSummary>[] = [
     {
       header: 'Order Number',
-      accessor: (row: any) => (
-        <span className="font-medium text-gray-900">{row.order_number}</span>
-      ),
+      accessor: (row) => <span className="font-medium text-gray-900">{row.order_number}</span>,
     },
     {
       header: 'Customer',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <div>
           <p className="font-medium text-gray-900">{row.customer_name || 'Unknown'}</p>
           <p className="text-sm text-gray-500">{row.customer_email || 'N/A'}</p>
@@ -97,11 +136,11 @@ export default function OrderManagement() {
     },
     {
       header: 'Status',
-      accessor: (row: any) => getStatusBadge(row.status),
+      accessor: (row) => getStatusBadge(row.status),
     },
     {
       header: 'Total',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="font-medium text-gray-900">
           {new Intl.NumberFormat('en-IN', { style: 'currency', currency: row.currency || 'INR' }).format(
             Number(row.total_amount || 0)
@@ -111,7 +150,7 @@ export default function OrderManagement() {
     },
     {
       header: 'Date',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="text-sm text-gray-700">
           {new Date(row.created_at).toLocaleDateString()}
         </span>
@@ -119,10 +158,10 @@ export default function OrderManagement() {
     },
     {
       header: 'Actions',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <button
-          onClick={(e) => {
-            e.stopPropagation();
+          onClick={(event) => {
+            event.stopPropagation();
             handleViewOrder(row);
           }}
           className="text-blue-600 hover:text-blue-700 font-medium text-sm"
@@ -143,34 +182,16 @@ export default function OrderManagement() {
     [orderItems]
   );
   const shippingAddressLines = useMemo(() => {
-    if (!orderDetails?.shipping_address) {
+    const value = orderDetails?.shipping_address;
+    if (!value) {
       return [];
     }
-    const value = orderDetails.shipping_address;
-    const buildLines = (address: Record<string, any>) =>
-      [
-        address.name,
-        address.addressLine1 || address.street,
-        address.addressLine2,
-        address.landmark,
-        [address.city, address.state, address.postalCode || address.zip || address.pincode]
-          .filter(Boolean)
-          .join(', '),
-      ].filter(Boolean);
-
     if (typeof value === 'string') {
-      try {
-        const parsed = JSON.parse(value);
-        if (parsed && typeof parsed === 'object') {
-          return buildLines(parsed);
-        }
-      } catch {
-        return [value];
-      }
-      return [value];
+      const parsed = normalizeAddress(value);
+      return parsed ? buildAddressLines(parsed) : [value];
     }
-
-    return buildLines(value);
+    const normalized = normalizeAddress(value);
+    return normalized ? buildAddressLines(normalized) : [];
   }, [orderDetails]);
   const formatCurrency = (amount: number | string | null | undefined) =>
     new Intl.NumberFormat('en-IN', { style: 'currency', currency: orderCurrency || 'INR' }).format(
@@ -193,18 +214,15 @@ export default function OrderManagement() {
                 type="text"
                 placeholder="Search by order number..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && loadOrders()}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                onKeyDown={(event) => event.key === 'Enter' && loadOrders()}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
           </div>
           <select
             value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              loadOrders();
-            }}
+            onChange={(event) => setStatusFilter(event.target.value)}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="">All Status</option>
@@ -238,7 +256,7 @@ export default function OrderManagement() {
       >
         {selectedOrder && (
           <div className="space-y-6">
-            {detailsLoading && <p className="text-sm text-gray-500">Loading order details…</p>}
+            {detailsLoading && <p className="text-sm text-gray-500">Loading order details...</p>}
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <p className="text-sm text-gray-600">Customer</p>
@@ -279,7 +297,7 @@ export default function OrderManagement() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
-                      {orderItems.map((item: any) => (
+                      {orderItems.map((item) => (
                         <tr key={item.id}>
                           <td className="px-4 py-3 text-sm text-gray-900">{item.product_name}</td>
                           <td className="px-4 py-3 text-sm text-gray-700">{item.quantity}</td>
@@ -328,7 +346,7 @@ export default function OrderManagement() {
             <div>
               <h4 className="font-semibold text-gray-900 mb-3">Status History</h4>
               <div className="space-y-2 max-h-48 overflow-y-auto">
-                {statusHistory.map((history: any) => (
+                {statusHistory.map((history) => (
                   <div key={history.id} className="border-l-2 border-blue-500 pl-4 py-2">
                     <p className="text-sm font-medium text-gray-900">{history.status.toUpperCase()}</p>
                     <p className="text-xs text-gray-500">

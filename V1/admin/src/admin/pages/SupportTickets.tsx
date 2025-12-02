@@ -1,24 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Send } from 'lucide-react';
-import Table from '../components/Table';
+import Table, { TableColumn } from '../components/Table';
 import Badge from '../components/Badge';
+import type { BadgeVariant } from '../components/Badge';
 import Modal from '../components/Modal';
 import { supportApi } from '../../lib/api';
+import type { SupportMessage, SupportTicketRecord } from '../../types/admin';
 
 export default function SupportTickets() {
-  const [tickets, setTickets] = useState<any[]>([]);
+  const [tickets, setTickets] = useState<SupportTicketRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('');
-  const [selectedTicket, setSelectedTicket] = useState<any>(null);
+  const [selectedTicket, setSelectedTicket] = useState<SupportTicketRecord | null>(null);
   const [showTicketModal, setShowTicketModal] = useState(false);
-  const [messages, setMessages] = useState<any[]>([]);
+  const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [newMessage, setNewMessage] = useState('');
 
-  useEffect(() => {
-    loadTickets();
-  }, [statusFilter]);
-
-  const loadTickets = async () => {
+  const loadTickets = useCallback(async () => {
     setLoading(true);
     try {
       const data = await supportApi.getTickets({ status: statusFilter });
@@ -28,34 +26,38 @@ export default function SupportTickets() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [statusFilter]);
 
-  const handleViewTicket = async (ticket: any) => {
+  useEffect(() => {
+    loadTickets();
+  }, [loadTickets]);
+
+  const handleViewTicket = async (ticket: SupportTicketRecord) => {
     setSelectedTicket(ticket);
-    const msgs = await supportApi.getTicketMessages(ticket.id);
+    const msgs = await supportApi.getTicketMessages(String(ticket.id));
     setMessages(msgs);
     setShowTicketModal(true);
   };
 
   const handleSendMessage = async () => {
     if (newMessage.trim() && selectedTicket) {
-      await supportApi.sendMessage(selectedTicket.id, 'admin-id', newMessage, 'admin');
+      await supportApi.sendMessage(String(selectedTicket.id), 'admin-id', newMessage, 'admin');
       setNewMessage('');
-      const msgs = await supportApi.getTicketMessages(selectedTicket.id);
+      const msgs = await supportApi.getTicketMessages(String(selectedTicket.id));
       setMessages(msgs);
     }
   };
 
   const handleUpdateStatus = async (status: string) => {
     if (selectedTicket) {
-      await supportApi.updateTicketStatus(selectedTicket.id, status);
+      await supportApi.updateTicketStatus(String(selectedTicket.id), status);
       loadTickets();
       setShowTicketModal(false);
     }
   };
 
   const getStatusBadge = (status: string) => {
-    const variants: any = {
+    const variants: Record<string, BadgeVariant> = {
       open: 'warning',
       in_progress: 'info',
       resolved: 'success',
@@ -65,7 +67,7 @@ export default function SupportTickets() {
   };
 
   const getPriorityBadge = (priority: string) => {
-    const variants: any = {
+    const variants: Record<string, BadgeVariant> = {
       low: 'default',
       medium: 'info',
       high: 'warning',
@@ -74,16 +76,14 @@ export default function SupportTickets() {
     return <Badge text={priority.toUpperCase()} variant={variants[priority] || 'default'} size="sm" />;
   };
 
-  const columns = [
+  const columns: TableColumn<SupportTicketRecord>[] = [
     {
       header: 'Ticket #',
-      accessor: (row: any) => (
-        <span className="font-medium text-gray-900">{row.ticket_number}</span>
-      ),
+      accessor: (row) => <span className="font-medium text-gray-900">{row.ticket_number}</span>,
     },
     {
       header: 'Subject',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <div>
           <p className="font-medium text-gray-900">{row.subject}</p>
           <p className="text-sm text-gray-500">{row.category}</p>
@@ -92,21 +92,19 @@ export default function SupportTickets() {
     },
     {
       header: 'Customer',
-      accessor: (row: any) => (
-        <span className="text-sm text-gray-700">{row.users?.full_name}</span>
-      ),
+      accessor: (row) => <span className="text-sm text-gray-700">{row.users?.full_name}</span>,
     },
     {
       header: 'Priority',
-      accessor: (row: any) => getPriorityBadge(row.priority),
+      accessor: (row) => getPriorityBadge(row.priority),
     },
     {
       header: 'Status',
-      accessor: (row: any) => getStatusBadge(row.status),
+      accessor: (row) => getStatusBadge(row.status),
     },
     {
       header: 'Created',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <span className="text-sm text-gray-700">
           {new Date(row.created_at).toLocaleDateString()}
         </span>
@@ -114,10 +112,10 @@ export default function SupportTickets() {
     },
     {
       header: 'Actions',
-      accessor: (row: any) => (
+      accessor: (row) => (
         <button
-          onClick={(e) => {
-            e.stopPropagation();
+          onClick={(event) => {
+            event.stopPropagation();
             handleViewTicket(row);
           }}
           className="text-blue-600 hover:text-blue-700 font-medium text-sm"
@@ -139,7 +137,7 @@ export default function SupportTickets() {
         <div className="flex gap-4 mb-6">
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(event) => setStatusFilter(event.target.value)}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="">All Status</option>
@@ -156,7 +154,6 @@ export default function SupportTickets() {
           <Table columns={columns} data={tickets} onRowClick={handleViewTicket} />
         )}
       </div>
-
       <Modal
         isOpen={showTicketModal}
         onClose={() => setShowTicketModal(false)}
@@ -187,17 +184,17 @@ export default function SupportTickets() {
             <div>
               <h4 className="font-semibold text-gray-900 mb-3">Conversation</h4>
               <div className="space-y-3 max-h-96 overflow-y-auto border border-gray-200 rounded-lg p-4">
-                {messages.map((msg: any) => (
+                {messages.map((message) => (
                   <div
-                    key={msg.id}
+                    key={message.id}
                     className={`p-3 rounded-lg ${
-                      msg.sender_type === 'admin' ? 'bg-blue-50 ml-12' : 'bg-gray-50 mr-12'
+                      message.sender_type === 'admin' ? 'bg-blue-50 ml-12' : 'bg-gray-50 mr-12'
                     }`}
                   >
-                    <p className="text-sm text-gray-900">{msg.message}</p>
+                    <p className="text-sm text-gray-900">{message.message}</p>
                     <p className="text-xs text-gray-500 mt-1">
-                      {msg.sender_type === 'admin' ? 'Admin' : 'Customer'} •{' '}
-                      {new Date(msg.created_at).toLocaleString()}
+                      {message.sender_type === 'admin' ? 'Admin' : 'Customer'} -{' '}
+                      {new Date(message.created_at).toLocaleString()}
                     </p>
                   </div>
                 ))}
@@ -208,8 +205,8 @@ export default function SupportTickets() {
               <input
                 type="text"
                 value={newMessage}
-                onChange={(e) => setNewMessage(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                onChange={(event) => setNewMessage(event.target.value)}
+                onKeyDown={(event) => event.key === 'Enter' && handleSendMessage()}
                 placeholder="Type your message..."
                 className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />

@@ -1,7 +1,10 @@
+export type BadgeVariant = 'success' | 'warning' | 'error' | 'info' | 'default';
+type BadgeSize = 'sm' | 'md';
+
 interface BadgeProps {
   text: string;
-  variant?: 'success' | 'warning' | 'error' | 'info' | 'default';
-  size?: 'sm' | 'md';
+  variant?: BadgeVariant;
+  size?: BadgeSize;
 }
 
 const variantStyles = {

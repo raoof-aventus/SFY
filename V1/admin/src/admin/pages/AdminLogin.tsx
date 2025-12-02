@@ -1,14 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, Mail } from 'lucide-react';
-import { useAuth } from '../../lib/auth';
+import { useAuth } from '../../lib/authContext';
 import logo from '../../assets/logo.png';
-
-const DEMO_ACCOUNTS = [
-  { role: 'SuperAdmin', email: 'superadmin@sfy.com', password: 'supersecure' },
-  { role: 'Manager', email: 'manager@sfy.com', password: 'managerpass' },
-  { role: 'Support', email: 'support@sfy.com', password: 'supportpass' },
-];
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -24,8 +18,6 @@ export default function AdminLogin() {
       navigate(`/${firstFeature}`, { replace: true });
     }
   }, [admin, firstFeature, loading, navigate]);
-
-  const demoList = useMemo(() => DEMO_ACCOUNTS, []);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
