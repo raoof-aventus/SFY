@@ -624,6 +624,41 @@ a.theme-btn.theme-btn-one {
     }
 }
 }
+/* ============================
+   MOBILE FIXES ONLY
+   ============================ */
+@media (max-width: 768px) {
+
+  /* Hide step indicator only on mobile */
+  .mobile-hide {
+    display: none !important;
+  }
+
+  /* Stack preview below the form */
+  .mobile-order-1 {
+    order: 1 !important;
+  }
+  .mobile-order-2 {
+    order: 2 !important;
+  }
+
+  /* Add spacing on mobile */
+  .mobile-mt {
+    margin-top: 20px !important;
+  }
+  .mobile-mb {
+    margin-bottom: 20px !important;
+  }
+  .mobile-mr{
+    width: 100px;
+  }
+  /* Make columns full-width */
+  .mobile-full {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+}
 
 
 /* media query code e/nd here */

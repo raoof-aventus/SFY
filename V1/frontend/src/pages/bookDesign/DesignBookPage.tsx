@@ -322,12 +322,9 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
 <div className="container">
   <div className="row">
 
-    {/* LEFT – Step Indicator */}
+    {/* LEFT – Step Indicator (desktop only) */}
     {!isFinalStep && (
-      <div
-        className="col-12 col-lg-3"
-        
-      >
+      <div className="col-12 col-lg-3 mobile-hide">
         <StepIndicator
           currentStep={currentStep}
           maxEnabledStep={furthestStep}
@@ -336,10 +333,17 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
       </div>
     )}
 
-    {/* CENTER – Step Content */}
+    {/* CENTER – Step content */}
     <div
-      className={`col-12 ${isFinalStep ? '' : 'col-lg-6 d-flex justify-content-center'}`}
-     
+      className={`
+        col-12 
+        col-lg-6 
+        d-flex 
+        justify-content-center 
+        mobile-order-2 
+        mobile-full
+        mobile-mt
+      `}
     >
       {stepContent}
     </div>
@@ -347,8 +351,15 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
     {/* RIGHT – Book Preview */}
     {!isFinalStep && (
       <div
-        className="col-12 col-lg-3 d-flex justify-content-center"
-        
+        className={`
+          col-12
+          col-lg-3
+          d-flex 
+          justify-content-center 
+          mobile-order-1 
+          mobile-full
+          mobile-mb
+        `}
       >
         <BookPreview
           orderData={orderData}
@@ -360,6 +371,7 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
 
   </div>
 </div>
+
 
 
 

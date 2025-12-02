@@ -4,6 +4,7 @@ import adultOriginal from '../../../assets/design-your-story/Adult.png';
 import childOriginal from '../../../assets/design-your-story/Child.png';
 import { DESIGN_FLOWS_FORCE_ADULT, DESIGN_FLOW_STORAGE_KEY } from '../../../constants/designFlow';
 
+
 const recipientOptions: Array<{ type: RecipientType; label: string; image: string }> = [
   {
     type: 'CHILD',
@@ -102,7 +103,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
 
           Recipient Type*
         </label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"style={{ width: "20rem" }}>
+        <div className=""style={{display:'flex', gap:"20px"}}>
           {recipientOptions.map(({ type, image, label }) => {
             const isTypeLocked = Boolean(lockedRecipientType && lockedRecipientType !== type);
             return (
@@ -119,7 +120,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
                 disabled={isTypeLocked}
                 className={`border-2 rounded-1xl p-1 sm:p-6 transition-all text-left ${
                   orderData.recipientType === type ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
-                } ${isTypeLocked ? 'cursor-not-allowed opacity-60' : ''}`}style={{  padding: "0.5rem"}}
+                } ${isTypeLocked ? 'cursor-not-allowed opacity-60' : ''}`}style={{  padding: "0.5rem", maxWidth:"200px"}}
               >
                 <div className="w-full h-28 sm:h-32 bg-gray-100 rounded-lg mb-3 overflow-hidden">
                   <img src={image} alt={label} className="w-full h-full object-cover" />
@@ -143,15 +144,15 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
 }}>
           Image Type*
         </label>
-        <div className="flex flex-col sm:flex-row gap-4"style={{ width: "20rem" }}>
+        <div className=""style={{display:'flex', gap:'20px'}}>
           {imageTypeOptions.map(({ type, label }) => (
             <button
               key={type}
               type="button"
               onClick={() => updateOrderData({ imageType: type })}
-              className={`flex-1 border-2 rounded-1xl px-6 py-4 transition-all ${
-                orderData.imageType === type ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
-              }`}
+              className={`flex-1 border-2 rounded-1xl px-6 py-4 transition-all  ${
+                orderData.imageType === type ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400' 
+              }`}style={{maxWidth:'130px'}}
             >
               <p className="text-center font-bold" style={{ fontFamily: "'Caveat', cursive " }}>
                 {label}
