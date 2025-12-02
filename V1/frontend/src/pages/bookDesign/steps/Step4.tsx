@@ -37,7 +37,7 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
         <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'caveat, cursive', fontWeight: '700' }} >
           Select a font*
         </label>
-        <div className="flex flex-col sm:flex-row gap-3"style={{ width: "20rem" }}>
+        <div className="flex flex-col sm:flex-row gap-3"style={{ display:'flex' }}>
             {fonts.map((font) => (
               <button
                 key={font}
