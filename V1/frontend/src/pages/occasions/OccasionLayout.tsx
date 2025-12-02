@@ -30,7 +30,7 @@ type OccasionContent = {
     primaryCtaLabel: string;
   };
   feature: {
-    eyebrow: string;
+    eyebrow?: string;
     title: string;
     description: string;
     mainImage: string;
@@ -96,7 +96,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
         <div className="absolute inset-0 -z-10 bg-[#020101]/70" />
         <div className="relative mx-auto flex min-h-[420px] w-full max-w-6xl flex-col items-center justify-center gap-6 px-4 py-16 text-center sm:px-6 sm:py-20 lg:min-h-[520px] lg:items-start lg:px-8 lg:py-24 lg:text-left">
           {hero.eyebrow ? (
-            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-100">
+            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-100 "style={{display:"none"}}>
               {hero.eyebrow}
             </span>
           ) : null}
@@ -117,39 +117,10 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
         </div>
       </section>
 
-      <section className="mx-auto mt-10 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-[32px] bg-white shadow-xl shadow-[#133a27]/10">
-          <div className="flex flex-col gap-10 lg:grid lg:grid-cols-2 lg:items-center">
-            <div className="order-1 flex flex-col items-center gap-4 px-4 pt-10 text-center sm:px-6 lg:order-2 lg:items-start lg:px-8 lg:pb-0 lg:pt-0 lg:text-left">
-              <div className="flex items-center justify-center gap-2 lg:justify-start">
-                <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-[#6b7f7a] sm:text-base">
-                  {feature.eyebrow || 'Crafted With Love'}
-                </h3>
-              </div>
-              <h2 className="text-3xl font-serif text-[#133a27] sm:text-4xl">{feature.title}</h2>
-              <p className="text-base leading-relaxed text-[#6b7f7a] sm:text-lg">{feature.description}</p>
-              <div className="flex w-full flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
-                <button
-                  type="button"
-                  onClick={onPrimaryCta}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#133a27] px-6 py-3 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5 hover:bg-[#0f2a20] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#133a27] sm:w-auto"
-                >
-                  Design Your Story
-                  <ArrowRight size={16} />
-                </button>
-                {onSecondaryCta && (
-                  <button
-                    type="button"
-                    onClick={onSecondaryCta}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#133a27] px-6 py-3 text-sm font-semibold text-[#133a27] transition hover:-translate-y-0.5 hover:bg-[#f4f8f4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#133a27] sm:w-auto"
-                  >
-                    Design Your Album
-                    <ArrowRight size={16} />
-                  </button>
-                )}
-              </div>
-            </div>
-            <div className="order-2 rounded-3xl bg-white p-4 sm:p-6 lg:order-1 lg:p-8">
+      <section className="mx-auto">
+        <div className="container"style={{padding:"4rem"}}>
+          <div className="row">
+            <div className="col-md-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                 <div className="order-2 flex w-full gap-3 overflow-x-auto pb-2 snap-x snap-mandatory sm:order-1 sm:w-24 sm:flex-col sm:gap-4 sm:overflow-visible sm:snap-none">
                   {gallerySlides.map((slide, index) => (
@@ -192,6 +163,38 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
                 </div>
               </div>
             </div>
+            
+            <div className="col-md-6">
+              <div className="flex items-center justify-center gap-2 lg:justify-start">
+                <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-[#6b7f7a] sm:text-base">
+                  {feature.eyebrow || 'Crafted With Love'}
+                </h3>
+              </div>
+              <h2 className="text-3xl font-serif text-[#133a27] sm:text-4xl">{feature.title}</h2>
+              <p className="text-base leading-relaxed text-[#6b7f7a] sm:text-lg">{feature.description}</p>
+              <div className="flex w-full flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
+                <button
+                  type="button"
+                  onClick={onPrimaryCta}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#133a27] px-6 py-3 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5 hover:bg-[#0f2a20] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#133a27] sm:w-auto"
+                >
+                  Design Your Story
+                  <ArrowRight size={16} />
+                </button>
+                {onSecondaryCta && (
+                  <button
+                    type="button"
+                    onClick={onSecondaryCta}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#133a27] px-6 py-3 text-sm font-semibold text-[#133a27] transition hover:-translate-y-0.5 hover:bg-[#f4f8f4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#133a27] sm:w-auto"
+                  >
+                    Design Your Album
+                    <ArrowRight size={16} />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            
           </div>
         </div>
       </section>

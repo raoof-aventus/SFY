@@ -105,7 +105,6 @@ const DynamicOccasionPage = () => {
         primaryCtaLabel: occasion.primary_cta_label || 'Design Your Book',
       },
       feature: {
-        eyebrow: 'Occasion Spotlight',
         title: occasion.about_heading,
         description: occasion.about_content,
         mainImage: gallery[0]?.image || bannerImage,
