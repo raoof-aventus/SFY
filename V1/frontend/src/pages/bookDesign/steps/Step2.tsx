@@ -20,7 +20,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
         <label className="text-3xl sm:text-4xl font-bold mb-8" style={{ fontFamily: "'Caveat', cursive", fontSize:"26px" }}>
           Book Size*
         </label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"style={{ width: "20rem", }}>
+        <div className=""style={{display: 'flex', gap:'20px' }}>
           {[
             { size: '8x8' as const, label: '(8" x 8")', heightClass: 'h-20', },
             { size: '10x10' as const, label: '(10" x 10")', heightClass: 'h-24', },
@@ -31,7 +31,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
               onClick={() => updateOrderData({ bookSize: size })}
               className={`border-2 rounded-xl p-4 sm:p-6 transition-all  ${
                 orderData.bookSize === size ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
-              }`}
+              }`}style={{maxWidth:'150px'}}
             >
                 <div className={`w-full ${heightClass} bg-[#ecebd5] rounded-lg mb-3`} />
                 <p className="text-center" style={{ fontFamily: 'cursive' }}>
@@ -46,7 +46,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
         <label className="block text-lg mb-3 semibold text-gray-700" style={{fontFamily: "'Caveat', cursive", fontSize:"26px" }}>
           Select number of pages*
         </label>
-        <div className="flex flex-col sm:flex-row gap-4"style={{ width: "20rem" }}>
+        <div className=""style={{ display: 'flex', gap:'20px' }}>
           {[20, 25, 30].map((count) => (
             <button
               key={count}
@@ -54,7 +54,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
               onClick={() => updateOrderData({ pages: count })}
               className={`flex-1 border-2 rounded-xl px-6 py-4 transition-all ${
                 orderData.pages === count ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
-              }`}
+              }`}style={{maxWidth:'150px'}}
             >
               <p className="text-center" style={{fontFamily: "'Caveat', cursive" }}>
                 {count} pages

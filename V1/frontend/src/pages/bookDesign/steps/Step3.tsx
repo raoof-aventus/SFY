@@ -34,7 +34,7 @@ export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props
         <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'caveat, cursive',fontWeight: '700'  }}>
           Select Cover Color*
         </label>
-        <div className="grid grid-cols-1 sm:grid-cols-10 gap-12"style={{ width: "20rem",gap:'3.5rem' }}>
+        <div className=""style={{display:'flex', gap:'10px'}}>
           {colors.map((color) => (
             <button
               key={color}
@@ -45,7 +45,7 @@ export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props
                   ? 'border-[#1a4d3f] ring-1 ring-[#1a4d3f] ring-offset-2 scale-110'
                   : 'border-[#d7e3db] hover:border-[#1a4d3f] hover:scale-105'
               }`}
-              style={{ backgroundColor: color }}
+              style={{ backgroundColor: color, maxWidth:'150px' }}
               title={color}
             />
           ))}
