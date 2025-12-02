@@ -589,6 +589,17 @@ router.post(
     body("status").optional().isIn(["pending", "processing", "confirmed", "shipped", "delivered", "cancelled", "refunded"]),
     body("totalAmount").isFloat({ min: 0 }),
     body("items").optional().isArray(),
+    body("itemsJson")
+      .optional()
+      .custom((value) => {
+        if (typeof value === "string") {
+          return true;
+        }
+        if (value && typeof value === "object") {
+          return true;
+        }
+        throw new Error("itemsJson must be a string or object");
+      }),
   ],
   validateRequest,
   async (req, res, next) => {
@@ -600,16 +611,21 @@ router.post(
         totalAmount,
         currency = "INR",
         items = [],
+        itemsJson = null,
         shippingAddress = null,
         notes = null,
       } = req.body;
 
+      const normalizedItemsJson =
+        typeof itemsJson === "string" ? itemsJson : itemsJson ? JSON.stringify(itemsJson) : null;
+      const normalizedNotes = typeof notes === "string" ? notes : notes ? JSON.stringify(notes) : null;
+
       const [result] = await pool.query(
         `
-        INSERT INTO orders (user_id, order_number, status, total_amount, currency, shipping_address, notes)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO orders (user_id, order_number, status, total_amount, currency, items_json, shipping_address, notes)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         `,
-        [userId, orderNumber, status, totalAmount, currency, shippingAddress, notes]
+        [userId, orderNumber, status, totalAmount, currency, normalizedItemsJson, shippingAddress, normalizedNotes]
       );
 
       const orderId = result.insertId;
@@ -649,12 +665,27 @@ router.put(
     param("id").isInt({ min: 1 }),
     body("status").optional().isIn(["pending", "processing", "confirmed", "shipped", "delivered", "cancelled", "refunded"]),
     body("totalAmount").optional().isFloat({ min: 0 }),
+    body("itemsJson")
+      .optional()
+      .custom((value) => {
+        if (typeof value === "string") {
+          return true;
+        }
+        if (value && typeof value === "object") {
+          return true;
+        }
+        throw new Error("itemsJson must be a string or object");
+      }),
   ],
   validateRequest,
   async (req, res, next) => {
     try {
       const orderId = Number(req.params.id);
-      const { status, totalAmount, shippingAddress, notes } = req.body;
+      const { status, totalAmount, shippingAddress, notes, itemsJson } = req.body;
+
+      const normalizedItemsJson =
+        typeof itemsJson === "string" ? itemsJson : itemsJson ? JSON.stringify(itemsJson) : null;
+      const normalizedNotes = typeof notes === "string" ? notes : notes ? JSON.stringify(notes) : null;
 
       const [result] = await pool.query(
         `
@@ -662,10 +693,18 @@ router.put(
         SET status = COALESCE(?, status),
             total_amount = COALESCE(?, total_amount),
             shipping_address = COALESCE(?, shipping_address),
-            notes = COALESCE(?, notes)
+            notes = COALESCE(?, notes),
+            items_json = COALESCE(?, items_json)
         WHERE id = ?
         `,
-        [status ?? null, totalAmount ?? null, shippingAddress ?? null, notes ?? null, orderId]
+        [
+          status ?? null,
+          totalAmount ?? null,
+          shippingAddress ?? null,
+          normalizedNotes,
+          normalizedItemsJson,
+          orderId,
+        ]
       );
 
       if (!result.affectedRows) {

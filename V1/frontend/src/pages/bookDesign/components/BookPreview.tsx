@@ -173,7 +173,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
   return (
     <aside
       className="w-full rounded-1xl bg-white/50 p-2 shadow-lg shadow-[#1a4d3f]/5 backdrop-blur"
-      style={{ height: '29rem' }}
+      style={{ height: '27rem' }}
     >
       <h2 className="text-lg font-semibold text-[#1a4d3f] mb-4">
         Live Preview
@@ -181,7 +181,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
       <div className="flex flex-col items-center gap-6">
         <div
           className="relative overflow-hidden rounded-1xl shadow-2xl border border-black/5 transition-all duration-300 "
-          style={{ backgroundColor: previewCoverColor, width: `${previewWidthRem}rem`, borderRadius: "2px 25px 25px 2px" }}
+          style={{ backgroundColor: previewCoverColor, width: `16rem`, borderRadius: "2px 25px 25px 2px" }}
         >
           <div style={{ height: `${previewHeightRem}rem`, width: '65%', margin: '2px auto' }}>
             {displayRecipientPreview && previewImage ? (
@@ -199,7 +199,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
           <div
             ref={textContainerRef}
             className="relative px-6 py-10 text-center text-white"
-            style={{ fontFamily: selectedFontFamily, minHeight: '7rem' }}
+            style={{ fontFamily: selectedFontFamily, }}
           >
             {displayCoverText && (
               <>

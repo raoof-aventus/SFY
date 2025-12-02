@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Download, Eye, Loader2 } from 'lucide-react';
+import { ArrowRight, Download, Eye, Loader2, Receipt } from 'lucide-react';
 import useProtectedSession from '../hooks/useProtectedSession';
 import { formatDate, ordersBaseUrl, parseItems, statusChipColor } from './dashboardHelpers';
+import type { OrderDataReceiptSnapshot } from '../utils/orderReceipt';
 
 type DashboardPageProps = {
   onNavigateHome: () => void;
@@ -13,8 +14,10 @@ type OrderRecord = {
   id: number;
   userId: number;
   orderNumber: string;
+  order_number?: string;
   status: string;
   totalAmount: number;
+  total_amount?: number;
   currency: string;
   itemsJson?: string | null;
   items_json?: string | null;
@@ -36,6 +39,24 @@ type OrderRecord = {
 };
 
 type InvoiceActionMode = 'view' | 'download';
+
+type AlbumCartItemSnapshot = {
+  id?: string | number;
+  title?: string;
+  subtitle?: string;
+  color?: string;
+  size?: string;
+  quantity?: number;
+  price?: number;
+};
+
+type AlbumOrderSnapshot = {
+  cartItems?: AlbumCartItemSnapshot[];
+  discountValue?: number;
+  total?: number;
+  builderState?: unknown;
+  coverInfo?: unknown;
+};
 
 const parseOrderNotes = (value?: string | null) => {
   if (!value) return null;
@@ -78,6 +99,7 @@ const OrdersPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dashboard
   const [error, setError] = useState<string | null>(null);
   const [invoiceStatus, setInvoiceStatus] = useState<{ orderId: number; mode: InvoiceActionMode } | null>(null);
   const [invoiceError, setInvoiceError] = useState<{ orderId: number; message: string } | null>(null);
+  const [expandedReceiptOrderId, setExpandedReceiptOrderId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!session?.id) return;
@@ -111,6 +133,10 @@ const OrdersPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dashboard
 
   const isInvoiceLoading = (orderId: number, mode: InvoiceActionMode) =>
     invoiceStatus?.orderId === orderId && invoiceStatus.mode === mode;
+
+  const toggleReceipt = (orderId: number) => {
+    setExpandedReceiptOrderId((current) => (current === orderId ? null : orderId));
+  };
 
   const handleInvoiceAction = async (order: OrderRecord, mode: InvoiceActionMode) => {
     if (!session?.id) return;
@@ -330,6 +356,17 @@ const OrdersPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dashboard
                         </p>
                       )}
                     </div>
+                    <div className="mt-5 border-t border-dashed border-[#e2e7e4] pt-4">
+                      <button
+                        type="button"
+                        onClick={() => toggleReceipt(order.id)}
+                        className="inline-flex items-center gap-2 rounded-full border border-[#d7e3db] px-4 py-2 text-sm font-semibold text-[#133a27] hover:bg-[#f4efdc]"
+                      >
+                        <Receipt size={16} />
+                        {expandedReceiptOrderId === order.id ? 'Hide receipt snapshot' : 'View receipt snapshot'}
+                      </button>
+                      {expandedReceiptOrderId === order.id && <ReceiptSnapshotView order={order} />}
+                    </div>
                   </article>
                 );
               })}
@@ -342,3 +379,240 @@ const OrdersPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dashboard
 };
 
 export default OrdersPage;
+
+const parseItemsSnapshot = (itemsJson?: string | null): unknown => {
+  if (!itemsJson) {
+    return null;
+  }
+  try {
+    return JSON.parse(itemsJson);
+  } catch {
+    return null;
+  }
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const isStorybookSnapshot = (value: unknown): value is OrderDataReceiptSnapshot => {
+  if (!isRecord(value)) {
+    return false;
+  }
+  return (
+    'recipientName' in value &&
+    'fullName' in value &&
+    'photosCount' in value &&
+    'paymentMethod' in value
+  );
+};
+
+const isAlbumSnapshot = (value: unknown): value is AlbumOrderSnapshot => {
+  if (!isRecord(value)) {
+    return false;
+  }
+  const { cartItems } = value as AlbumOrderSnapshot;
+  return Array.isArray(cartItems);
+};
+
+type LegacyLineItemSnapshot = {
+  name?: string;
+  product_name?: string;
+  title?: string;
+  quantity?: number;
+  price?: number;
+  amount?: number;
+};
+
+const isLegacyLineItemArray = (value: unknown): value is LegacyLineItemSnapshot[] =>
+  Array.isArray(value) && value.every((entry) => isRecord(entry));
+
+const formatCurrencyValue = (value: number, currency?: string) =>
+  new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: currency || 'INR',
+    maximumFractionDigits: 0,
+  }).format(Number(value || 0));
+
+const ReceiptSnapshotView = ({ order }: { order: OrderRecord }) => {
+  const snapshot = parseItemsSnapshot(getItemsJson(order));
+  if (!snapshot) {
+    return (
+      <p className="mt-3 text-xs text-[#6a6f89]">
+        We could not find stored receipt data for this order yet.
+      </p>
+    );
+  }
+
+  if (isStorybookSnapshot(snapshot)) {
+    return <StorybookReceiptSnapshot snapshot={snapshot} />;
+  }
+
+  if (isAlbumSnapshot(snapshot)) {
+    return <AlbumReceiptSnapshot snapshot={snapshot} currency={order.currency} />;
+  }
+
+  if (isLegacyLineItemArray(snapshot)) {
+    return <LineItemReceiptSnapshot items={snapshot} currency={order.currency} />;
+  }
+
+  return (
+    <div className="mt-4 rounded-2xl bg-[#f9f7f1] p-4 text-xs text-[#1a1b1f]">
+      <p className="font-semibold text-[#133a27]">Stored data</p>
+      <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words text-[11px] text-[#4a4e44]">
+        {JSON.stringify(snapshot, null, 2)}
+      </pre>
+    </div>
+  );
+};
+
+const StorybookReceiptSnapshot = ({ snapshot }: { snapshot: OrderDataReceiptSnapshot }) => {
+  const shippingName = snapshot.shippingSameAsBilling ? snapshot.fullName : snapshot.shippingFullName || snapshot.fullName;
+  const shippingPhone = snapshot.shippingSameAsBilling ? snapshot.phone : snapshot.shippingPhone || snapshot.phone;
+  const shippingEmail = snapshot.shippingSameAsBilling ? snapshot.email : snapshot.shippingEmail || snapshot.email;
+  const shippingAddressParts = snapshot.shippingSameAsBilling
+    ? [snapshot.address, snapshot.city, snapshot.state, snapshot.pincode]
+    : [snapshot.shippingAddress, snapshot.shippingCity, snapshot.shippingState, snapshot.shippingPincode];
+  const shippingAddress = shippingAddressParts.filter(Boolean).join(', ');
+
+  const details = [
+    { label: 'Recipient', value: `${snapshot.recipientName || 'N/A'} (${snapshot.recipientType || 'N/A'})` },
+    { label: 'Age Group', value: snapshot.ageGroup ? `${snapshot.ageGroup}+` : 'N/A' },
+    { label: 'Book Size', value: snapshot.bookSize || 'N/A' },
+    { label: 'Pages', value: snapshot.pages ?? 'N/A' },
+    { label: 'Cover Color', value: snapshot.coverColor || 'N/A' },
+    { label: 'Font', value: snapshot.font || 'N/A' },
+    { label: 'Photos Uploaded', value: snapshot.photosCount ?? 'N/A' },
+    { label: 'Payment Method', value: snapshot.paymentMethod || 'N/A' },
+  ];
+
+  const customer = [
+    { label: 'Customer Name', value: snapshot.fullName || 'N/A' },
+    { label: 'Phone', value: snapshot.phone || 'N/A' },
+    { label: 'Email', value: snapshot.email || 'N/A' },
+    {
+      label: 'Billing Address',
+      value: [snapshot.address, snapshot.city, snapshot.state, snapshot.pincode].filter(Boolean).join(', ') || 'N/A',
+    },
+  ];
+
+  const shipping = [
+    { label: 'Name', value: shippingName || 'N/A' },
+    { label: 'Phone', value: shippingPhone || 'N/A' },
+    { label: 'Email', value: shippingEmail || 'N/A' },
+    { label: 'Address', value: shippingAddress || 'N/A' },
+  ];
+
+  return (
+    <div className="mt-4 space-y-4 rounded-2xl bg-[#f9f7f1] p-4 text-sm text-[#1a1b1f]">
+      <div>
+        <p className="text-sm font-semibold uppercase tracking-wide text-[#6a6f89]">Story details</p>
+        <dl className="mt-2 grid gap-3 sm:grid-cols-2">
+          {details.map(({ label, value }) => (
+            <div key={label}>
+              <dt className="text-xs uppercase tracking-wide text-[#6a6f89]">{label}</dt>
+              <dd className="text-sm text-[#1a1b1f]">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-[#6a6f89]">Billing contact</p>
+          <dl className="mt-2 space-y-2">
+            {customer.map(({ label, value }) => (
+              <div key={label}>
+                <dt className="text-xs uppercase tracking-wide text-[#6a6f89]">{label}</dt>
+                <dd className="text-sm text-[#1a1b1f]">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-[#6a6f89]">Shipping contact</p>
+          <dl className="mt-2 space-y-2">
+            {shipping.map(({ label, value }) => (
+              <div key={label}>
+                <dt className="text-xs uppercase tracking-wide text-[#6a6f89]">{label}</dt>
+                <dd className="text-sm text-[#1a1b1f]">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+      {snapshot.storyDescription && (
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-[#6a6f89]">Story direction</p>
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[#41453f]">
+            {snapshot.storyDescription}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const AlbumReceiptSnapshot = ({ snapshot, currency }: { snapshot: AlbumOrderSnapshot; currency?: string }) => {
+  const cartItems = snapshot.cartItems || [];
+  const discountValue = snapshot.discountValue ?? 0;
+  const total = snapshot.total ?? cartItems.reduce((sum, item) => sum + Number(item.price || 0) * (item.quantity || 1), 0);
+
+  if (!cartItems.length) {
+    return (
+      <div className="mt-4 rounded-2xl bg-[#f9f7f1] p-4 text-sm text-[#1a1b1f]">
+        No cart items were included with this order snapshot.
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-4 space-y-3 rounded-2xl bg-[#f9f7f1] p-4 text-sm text-[#1a1b1f]">
+      <div className="space-y-3">
+        {cartItems.map((item, index) => (
+          <div key={item.id ?? `${item.title}-${index}`} className="rounded-xl border border-[#e2e7e4] bg-white p-3">
+            <p className="text-base font-semibold text-[#1a1b1f]">{item.title || 'Album item'}</p>
+            {item.subtitle && <p className="text-xs text-[#6a6f89]">{item.subtitle}</p>}
+            <p className="text-xs text-[#6a6f89]">
+              {item.size ? `${item.size} · ` : ''}
+              {item.color ? `Color: ${item.color}` : ''}
+            </p>
+            <p className="mt-2 text-sm text-[#1a1b1f]">
+              Qty {item.quantity ?? 1} × {formatCurrencyValue(Number(item.price || 0), currency)}
+            </p>
+          </div>
+        ))}
+      </div>
+      <div className="border-t border-dashed border-[#e2e7e4] pt-3 text-sm text-[#1a1b1f]">
+        <p>Total before discount: {formatCurrencyValue(total + discountValue, currency)}</p>
+        {discountValue ? <p>Discount applied: -{formatCurrencyValue(discountValue, currency)}</p> : null}
+        <p className="font-semibold">
+          Estimated total: {formatCurrencyValue(total, currency)}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+const LineItemReceiptSnapshot = ({
+  items,
+  currency,
+}: {
+  items: LegacyLineItemSnapshot[];
+  currency?: string;
+}) => (
+  <div className="mt-4 rounded-2xl bg-[#f9f7f1] p-4 text-sm text-[#1a1b1f]">
+    <p className="text-sm font-semibold uppercase tracking-wide text-[#6a6f89]">Order items</p>
+    <div className="mt-2 space-y-2">
+      {items.map((item, index) => (
+        <div key={`${item.name || item.product_name || index}-${index}`} className="rounded-xl border border-[#e2e7e4] bg-white p-3">
+          <p className="text-sm font-semibold text-[#1a1b1f]">
+            {item.name || item.product_name || item.title || `Item ${index + 1}`}
+          </p>
+          <p className="text-xs text-[#6a6f89]">Quantity: {item.quantity ?? 1}</p>
+          <p className="text-xs text-[#6a6f89]">
+            Price: {formatCurrencyValue(Number(item.price ?? item.amount ?? 0), currency)}
+          </p>
+        </div>
+      ))}
+    </div>
+  </div>
+);

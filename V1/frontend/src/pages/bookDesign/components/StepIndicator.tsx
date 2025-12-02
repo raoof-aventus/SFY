@@ -16,7 +16,7 @@ type StepIndicatorProps = {
 
 export function StepIndicator({ currentStep, maxEnabledStep, onStepClick }: StepIndicatorProps) {
   return (
-    <nav className="w-full rounded-1xl bg-[#000000] shadow-xl shadow-[#000000]/20 overflow-hidden" style={{ width: '16rem', marginLeft: '9rem' }}>
+    <nav className="w-full rounded-1xl bg-[#000000] shadow-xl shadow-[#000000]/20 overflow-hidden" >
       {steps.map((step, index) => {
         const stepNumber = index + 1;
         const isActive = currentStep === stepNumber;

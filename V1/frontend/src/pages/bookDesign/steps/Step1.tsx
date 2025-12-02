@@ -82,7 +82,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
       : [];
 
   return (
-    <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
+    <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8  w-full">
       <h2 className="text-3xl sm:text-4xl mb-8" style={{
   fontFamily: "'Caveat', cursive",
   fontWeight: 700,
@@ -161,7 +161,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"style={{ width: "44rem" }}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
         <div>
           <label className="block text-lg mb-3 text-gray-700" style={{
   fontFamily: "'Caveat', cursive",

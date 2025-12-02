@@ -14,7 +14,7 @@ import { useProjectDraftPersist, DraftRecord } from '../../hooks/useProjectDraft
 import { loadUserSession, StoredUserSession } from '../../utils/userSession';
 import { projectDraftsBaseUrl } from '../dashboardHelpers';
 import { hydrateAssets, serializeAsset } from '../../types/media';
-import { style } from 'framer-motion/client';
+
 
 type DesignBookPageProps = {
   onNavigateHome?: () => void;
@@ -317,25 +317,52 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
           </p> */}
         </header>
 
-        <div className={`flex flex-col gap-4${isFinalStep ? '' : ' lg:flex-row'}`}>
-          {!isFinalStep && (
-            <div className="w-full lg:basis-[20%] xl:basis-[20%] flex-shrink-0" style={{marginLeft: "-50px", marginRight: "-70px"}}>
-              <StepIndicator currentStep={currentStep} maxEnabledStep={furthestStep} onStepClick={handleStepClick} />
-            </div>
-          )}
 
-          <div className={`w-full${isFinalStep ? '' : ' lg:basis-[60%] flex justify-center'}`} style={{marginLeft:"3.5rem"}}>{stepContent}</div>
 
-          {!isFinalStep && (
-            <div className="w-full lg:basis-[20%] flex justify-center"style={{marginRight:"3rem"}}>
-          <BookPreview
-            orderData={orderData}
-            currentStep={currentStep}
-            onUpdateTextPosition={handleTextPositionChange}
-          />
-            </div>
-          )}
-        </div>
+<div className="container">
+  <div className="row">
+
+    {/* LEFT – Step Indicator */}
+    {!isFinalStep && (
+      <div
+        className="col-12 col-lg-3"
+        
+      >
+        <StepIndicator
+          currentStep={currentStep}
+          maxEnabledStep={furthestStep}
+          onStepClick={handleStepClick}
+        />
+      </div>
+    )}
+
+    {/* CENTER – Step Content */}
+    <div
+      className={`col-12 ${isFinalStep ? '' : 'col-lg-6 d-flex justify-content-center'}`}
+     
+    >
+      {stepContent}
+    </div>
+
+    {/* RIGHT – Book Preview */}
+    {!isFinalStep && (
+      <div
+        className="col-12 col-lg-3 d-flex justify-content-center"
+        
+      >
+        <BookPreview
+          orderData={orderData}
+          currentStep={currentStep}
+          onUpdateTextPosition={handleTextPositionChange}
+        />
+      </div>
+    )}
+
+  </div>
+</div>
+
+
+
       </div>
     </main>
   );

@@ -86,7 +86,7 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
 
       <div className="mb-6 space-y-4"style={{fontFamily: 'caveat, cursive', fontWeight: '700'}}>
         
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2"style={{ width: "44rem",fontFamily: 'caveat, cursive', fontWeight: '700' }}>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2"style={{ fontFamily: 'caveat, cursive', fontWeight: '700' }}>
           <div>
             <h3 className="text-sm text-gray-500 mb-1" style={{fontFamily: 'caveat, cursive', fontWeight: '700'}} >
               Title
