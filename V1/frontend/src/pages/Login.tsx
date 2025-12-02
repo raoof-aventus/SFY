@@ -605,9 +605,9 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
   };
 
   return (
-    <main id="login" className="bg-[#f4efdc] py-16 px-4 sm:px-6 min-h-[calc(100vh-240px)] flex items-center">
+    <main id="login" className="bg-[#f4efdc] py-8 px-4 sm:px-6 min-h-[calc(100vh-240px)] flex items-center">
       <div className="max-w-xl mx-auto w-full">
-        <div className="rounded-[32px] bg-white shadow-[0_20px_45px_rgba(26,77,58,0.08)] px-6 py-12 sm:px-12 sm:py-14">
+        <div className="rounded-[24px] bg-white shadow-[0_20px_45px_rgba(26,77,58,0.08)] px-6 py-12 sm:px-12 sm:py-14">
           <div className="text-center space-y-6">
             <img src={logo} alt="Stories For You" className="mx-auto h-16 w-auto" />
             <p className="text-sm sm:text-base text-[#6a6f89]">
