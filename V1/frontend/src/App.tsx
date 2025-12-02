@@ -79,6 +79,11 @@ type StaticAppPage =
 
 type AppPage = StaticAppPage | "occasion";
 
+type MobileActionBarProps = {
+  onDesignBook: () => void;
+  onDesignAlbum: () => void;
+};
+
 const relationshipSlides: Array<{
   src: string;
   label: string;
@@ -170,6 +175,32 @@ function App() {
     <BrowserRouter>
       <AppContent />
     </BrowserRouter>
+  );
+}
+
+function MobileActionBar({
+  onDesignAlbum,
+  onDesignBook,
+}: MobileActionBarProps) {
+  return (
+    <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#1b452f] bg-[#0f3725] px-4 py-3 shadow-[0_-6px_18px_rgba(0,0,0,0.15)] md:hidden">
+      <div className="mx-auto flex max-w-md items-center gap-3">
+        <button
+          type="button"
+          onClick={onDesignBook}
+          className="flex-1 rounded-full bg-[#173c2a] py-3 text-center text-sm font-semibold text-white shadow-[0_8px_20px_rgba(0,0,0,0.2)] transition hover:bg-[#1d4d37]"
+        >
+          Design Your Book
+        </button>
+        <button
+          type="button"
+          onClick={onDesignAlbum}
+          className="flex-1 rounded-full border border-[#c0cda8] bg-white py-3 text-center text-sm font-semibold text-[#0f3725] shadow-[0_8px_20px_rgba(0,0,0,0.1)] transition hover:bg-[#f1f5eb]"
+        >
+          Design Your Album
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -292,7 +323,7 @@ function AppContent() {
   }, [handleNavigate]);
 
   return (
-    <div className="min-h-screen bg-[var(--color-page-bg)] text-[var(--color-text)] transition-colors">
+    <div className="min-h-screen bg-[var(--color-page-bg)] text-[var(--color-text)] transition-colors pb-24 md:pb-0">
       {inlineNotice && (
         <div className="fixed top-4 right-4 z-50 flex items-center gap-3 rounded-2xl border border-[#d7e3db] bg-white px-4 py-3 text-sm font-semibold text-[#133a27] shadow-lg">
           <AlertCircle size={18} className="text-[#e8a427]" />
@@ -1020,6 +1051,14 @@ function AppContent() {
       </Routes>
 
       {isChromeVisible && <Footer />}
+      {isChromeVisible &&
+        activePage !== "design" &&
+        activePage !== "design-book" && (
+        <MobileActionBar
+          onDesignAlbum={() => handleNavigate("design")}
+          onDesignBook={() => handleNavigate("design-book")}
+        />
+      )}
     </div>
   );
 }

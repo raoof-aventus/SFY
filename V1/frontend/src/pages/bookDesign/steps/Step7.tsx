@@ -541,7 +541,7 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
     
       <div className="container">
         <div className="row align-items-start">
-          <div className="col-12 col-md-6">
+          <div className="col-12 col-md-6 order-md-1 order-2">
             <div className="rounded-3xl border border-[#d7e3db] shadow-sm overflow-hidden bg-white w-100 h-100">
               <div className="bg-[#0f3a2b] px-6 py-3 text-white font-semibold text-lg">Customer Details</div>
               <div className="px-6 py-7 space-y-6">
@@ -863,7 +863,7 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
             </div>
           </div>
 
-          <div className="col-12 col-md-6 ">
+          <div className="col-12 col-md-6 order-md-2 order-1">
             <div className="w-100 ">
               <div className="rounded-3xl border border-[#d7e3db] shadow-sm overflow-hidden bg-white">
                 <div className="bg-[#0f3a2b] px-6 py-3 text-white font-semibold text-lg">Customer Details</div>

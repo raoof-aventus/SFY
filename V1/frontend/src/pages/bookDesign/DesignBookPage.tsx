@@ -335,15 +335,15 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
 
     {/* CENTER – Step content */}
     <div
-      className={`
-        col-12 
-        col-lg-6 
-        d-flex 
-        justify-content-center 
-        mobile-order-2 
-        mobile-full
-        mobile-mt
-      `}
+        className={`
+    col-12
+    ${currentStep === 7 ? "col-lg-12" : "col-lg-6"}
+    d-flex
+    justify-content-center
+    mobile-order-2
+    mobile-full
+    mobile-mt
+  `}
     >
       {stepContent}
     </div>
