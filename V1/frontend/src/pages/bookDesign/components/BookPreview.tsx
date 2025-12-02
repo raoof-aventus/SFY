@@ -53,7 +53,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
   const coverColor = orderData.coverColor || '#0d3b2e';
   const previewCoverColor = currentStep <= 2 ? '#ecebd5' : coverColor;
   const displayTitle = orderData.customTitle || 'Stories For Your';
-  const displaySubtitle = orderData.customSubtitle || '2025';
+  const displaySubtitle = orderData.customSubtitle || '';
   const selectedFontFamily = useMemo(() => getFontFamily(orderData.font), [orderData.font]);
   const titlePosition = useMemo<TextPosition>(
     () => ({
@@ -173,7 +173,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
   return (
     <aside
       className="w-full rounded-1xl bg-white/50 p-2 shadow-lg shadow-[#1a4d3f]/5 backdrop-blur"
-      style={{ height: '28rem' }}
+      style={{ height: '29rem' }}
     >
       <h2 className="text-lg font-semibold text-[#1a4d3f] mb-4">
         Live Preview
