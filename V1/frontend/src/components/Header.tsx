@@ -44,7 +44,7 @@ const Header = ({ onNavigate, userSession }: HeaderProps) => {
   return (
     <div
       className="bg-[#133a27] text-white py-2 px-4 sm:px-6 transition-colors dark:bg-slate-900 dark:text-slate-100"
-      style={{ paddingLeft: '3.5rem', paddingRight: '3.5rem' }}
+      style={{ paddingLeft: '6.5rem', paddingRight: '6.5rem' }}
     >
       <div className="max-9xl mx-auto flex flex-col gap-3 text-center text-xs sm:text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-0">
         <div className="flex items-center justify-center gap-2 sm:justify-start" style={{ fontFamily: "Kanit, sans-serif",fontWeight: 600 }}>
