@@ -1,11 +1,11 @@
 const PACKAGE_PRICES: Record<number, number> = {
-  20: 2499,
-  30: 2999,
-  40: 3499,
-  50: 3999,
+  20: 2999,
+  30: 3799,
+  40: 4499,
+  50: 5199,
 };
 
-const ADDITIONAL_PAGE_PRICE = 50;
+const ADDITIONAL_PAGE_PRICE = 60;
 
 const AVAILABLE_PACKAGE_OPTIONS = Object.keys(PACKAGE_PRICES)
   .map(Number)

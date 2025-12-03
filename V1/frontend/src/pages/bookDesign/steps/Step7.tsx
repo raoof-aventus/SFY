@@ -109,9 +109,9 @@ const loadRazorpayCheckout = () => {
 };
 
 const PAGE_PRICE_MAP: Record<number, number> = {
-  20: 2499,
-  25: 2699,
-  30: 2999,
+  20: 2999,
+  25: 3499,
+  30: 3799,
 };
 
 const AVAILABLE_PAGE_OPTIONS = Object.keys(PAGE_PRICE_MAP)
