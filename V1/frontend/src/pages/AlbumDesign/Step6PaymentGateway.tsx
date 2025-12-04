@@ -115,8 +115,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
   const subtotal = useMemo(() => hydratedItems.reduce((sum, item) => sum + item.price * item.quantity, 0), [hydratedItems]);
   const effectiveDiscount = Math.min(Math.max(0, discountValue), subtotal);
   const discountedSubtotal = subtotal - effectiveDiscount;
-  const taxes = discountedSubtotal * 0.12;
-  const total = discountedSubtotal + taxes;
+  const total = discountedSubtotal;
   const hasCartDiscount = effectiveDiscount > 0;
 
   type BackendOrderMetadata = {
@@ -609,20 +608,11 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                     <dd>-{formatCurrency(effectiveDiscount)}</dd>
                   </div>
                 )}
-                <div className="flex items-center justify-between text-[#6b7f7a] text-xs">
-                  <dt>Shipping</dt>
-                  <dd>Enter shipping address</dd>
-                </div>
-                <div className="flex items-center justify-between text-[#6b7f7a] text-xs">
-                  <dt>Estimated taxes</dt>
-                  <dd>{formatCurrency(taxes)}</dd>
-                </div>
                 <div className="border-t border-dashed border-[#e0eadf] pt-3 flex items-center justify-between text-base font-semibold">
                   <dt>Total</dt>
                   <dd>{formatCurrency(total)}</dd>
                 </div>
               </dl>
-              <p className="text-xs text-[#6b7f7a]">Including ₹{taxes.toFixed(2)} in taxes.</p>
             </div>
           </aside>
         </form>
