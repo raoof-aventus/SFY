@@ -1,4 +1,4 @@
-const DEFAULT_BASE_URL = 'http://localhost:5000/api';
+const DEFAULT_BASE_URL = 'https://services.storiesforu.com/api';
 let authToken: string | null = null;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
