@@ -31,7 +31,7 @@ import type {
   SettingsModuleState,
   SettingsModuleSummary,
 } from './settings/types';
-import settingsBlueprint from 'settingsBlueprint.json';
+import settingsBlueprint from '../../../public/settingsBlueprint.json';
 import { settingsApi } from '../../lib/api';
 
 const iconRegistry: Record<string, LucideIcon> = {

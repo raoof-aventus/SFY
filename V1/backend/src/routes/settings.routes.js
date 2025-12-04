@@ -1,7 +1,8 @@
+const path = require("path");
 const { Router } = require("express");
 const { body, param } = require("express-validator");
 
-const settingsBlueprint = require("settingsBlueprint.json");
+const settingsBlueprint = require('../../public/settingsBlueprint.json');
 const { pool, withTransaction } = require("../../config/db");
 const { ensureTable, safeQuery, safeSingle } = require("../utils/dbHelpers");
 const validateRequest = require("../middleware/validateRequest");
