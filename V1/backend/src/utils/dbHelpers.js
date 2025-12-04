@@ -1,9 +1,51 @@
 const { pool } = require("../../config/db");
 
+const RESOURCE_LIMIT_ERRORS = new Set(["ER_USER_LIMIT_REACHED", "ER_TOO_MANY_USER_CONNECTIONS"]);
+const schemaBootstrapEnabled = (process.env.ENABLE_SCHEMA_BOOTSTRAP || "").toLowerCase() !== "false";
+
+let bootstrapDisabledLogged = false;
+let resourceLimitLogged = false;
+
+function shouldSkipBootstrap() {
+  if (schemaBootstrapEnabled) {
+    return false;
+  }
+
+  if (!bootstrapDisabledLogged) {
+    console.info("Schema bootstrap disabled via ENABLE_SCHEMA_BOOTSTRAP=false");
+    bootstrapDisabledLogged = true;
+  }
+  return true;
+}
+
+function isResourceLimitError(error) {
+  return Boolean(error && RESOURCE_LIMIT_ERRORS.has(error.code));
+}
+
+function logResourceLimitOnce(error, context) {
+  if (resourceLimitLogged) {
+    return;
+  }
+
+  const detail = error?.message || error?.sqlMessage || "Resource limit reached";
+  console.warn(`Skipping schema bootstrap for ${context}: ${detail}`);
+  resourceLimitLogged = true;
+}
+
 async function ensureTable(createSql) {
+  if (shouldSkipBootstrap()) {
+    return false;
+  }
+
   try {
     await pool.query(createSql);
+    return true;
   } catch (error) {
+    if (isResourceLimitError(error)) {
+      logResourceLimitOnce(error, "table");
+      return false;
+    }
+
     console.error("Failed to ensure table", error);
     throw error;
   }
@@ -17,6 +59,10 @@ function normalizeColumnInput(columns) {
 }
 
 async function ensureIndex(tableName, indexName, columns) {
+  if (shouldSkipBootstrap()) {
+    return false;
+  }
+
   const columnList = normalizeColumnInput(columns);
   if (!columnList.length) {
     console.warn(`Skipping index ${indexName} on ${tableName}: no columns provided`);
@@ -24,16 +70,25 @@ async function ensureIndex(tableName, indexName, columns) {
   }
 
   const placeholderList = columnList.map(() => "?").join(", ");
-  const [columnMetaRows] = await pool.query(
-    `
-    SELECT column_name
-    FROM information_schema.columns
-    WHERE table_schema = DATABASE()
-      AND table_name = ?
-      AND column_name IN (${placeholderList})
-    `,
-    [tableName, ...columnList]
-  );
+  let columnMetaRows;
+  try {
+    [columnMetaRows] = await pool.query(
+      `
+      SELECT column_name
+      FROM information_schema.columns
+      WHERE table_schema = DATABASE()
+        AND table_name = ?
+        AND column_name IN (${placeholderList})
+      `,
+      [tableName, ...columnList]
+    );
+  } catch (error) {
+    if (isResourceLimitError(error)) {
+      logResourceLimitOnce(error, `index ${indexName}`);
+      return false;
+    }
+    throw error;
+  }
 
   const existingColumns = new Set(columnMetaRows.map((row) => (row.column_name || "").toLowerCase()));
   const missingColumns = columnList.filter((column) => !existingColumns.has(column.toLowerCase()));
@@ -51,6 +106,10 @@ async function ensureIndex(tableName, indexName, columns) {
   } catch (error) {
     if (error.code === "ER_DUP_KEYNAME") {
       return;
+    }
+    if (isResourceLimitError(error)) {
+      logResourceLimitOnce(error, `index ${indexName}`);
+      return false;
     }
     console.error(`Failed to ensure index ${indexName} on ${tableName}`, error);
     throw error;
