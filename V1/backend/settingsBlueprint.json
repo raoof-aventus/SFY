@@ -1,0 +1,1282 @@
+[
+  {
+    "id": "general",
+    "title": "General Settings",
+    "description": "Global branding, contact, and localization preferences for the storefront and admin panel.",
+    "category": "Foundation",
+    "icon": "Settings",
+    "defaults": {
+      "websiteName": "StudioFlow",
+      "logoUrl": "",
+      "faviconUrl": "",
+      "contactEmail": "support@studioflow.app",
+      "contactPhone": "+91 98765 43210",
+      "defaultCurrency": "INR",
+      "defaultTimezone": "Asia/Kolkata",
+      "maintenanceMode": false,
+      "themeMode": "light",
+      "languages": ["en", "hi"],
+      "primaryLanguage": "en"
+    },
+    "dataModels": [
+      {
+        "name": "general_settings",
+        "type": "table",
+        "description": "Stores global branding and localization metadata.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "website_name VARCHAR(255)",
+          "logo_url TEXT",
+          "favicon_url TEXT",
+          "contact_email VARCHAR(255)",
+          "contact_phone VARCHAR(32)",
+          "default_currency CHAR(3)",
+          "default_timezone VARCHAR(64)",
+          "maintenance_mode TINYINT(1)",
+          "theme_mode VARCHAR(16)",
+          "languages JSON",
+          "primary_language VARCHAR(8)",
+          "updated_by BIGINT",
+          "updated_at TIMESTAMP"
+        ]
+      }
+    ],
+    "endpoints": [
+      { "method": "GET", "path": "/api/settings/general", "description": "Fetch global configuration." },
+      { "method": "PUT", "path": "/api/settings/general", "description": "Update branding, localization, and contact details." }
+    ],
+    "sections": [
+      {
+        "id": "branding",
+        "title": "Brand Identity",
+        "description": "Website name, logo, and visual markers.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "websiteName", "label": "Website Name", "type": "text", "placeholder": "StudioFlow" },
+          { "id": "logoUrl", "label": "Logo URL", "type": "text", "placeholder": "https://cdn....logo.svg" },
+          { "id": "faviconUrl", "label": "Favicon URL", "type": "text", "placeholder": "https://cdn....favicon.ico" }
+        ]
+      },
+      {
+        "id": "contact",
+        "title": "Contact Information",
+        "description": "Primary support touchpoints displayed to customers.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "contactEmail", "label": "Contact Email", "type": "text", "placeholder": "support@studioflow.app" },
+          { "id": "contactPhone", "label": "Contact Phone", "type": "text", "placeholder": "+91 98765 43210" }
+        ]
+      },
+      {
+        "id": "localization",
+        "title": "Localization & Behavior",
+        "description": "Currency, timezone, and experience toggles.",
+        "layout": "two-column",
+        "fields": [
+          {
+            "id": "defaultCurrency",
+            "label": "Default Currency",
+            "type": "select",
+            "options": [
+              { "label": "Indian Rupee (₹)", "value": "INR" },
+              { "label": "US Dollar ($)", "value": "USD" },
+              { "label": "Euro (€)", "value": "EUR" }
+            ]
+          },
+          {
+            "id": "defaultTimezone",
+            "label": "Default Timezone",
+            "type": "select",
+            "options": [
+              { "label": "Asia/Kolkata (IST)", "value": "Asia/Kolkata" },
+              { "label": "UTC", "value": "UTC" },
+              { "label": "America/New_York", "value": "America/New_York" }
+            ]
+          },
+          {
+            "id": "themeMode",
+            "label": "Theme Mode",
+            "type": "select",
+            "options": [
+              { "label": "Light", "value": "light" },
+              { "label": "Dark", "value": "dark" },
+              { "label": "Auto", "value": "auto" }
+            ]
+          },
+          {
+            "id": "primaryLanguage",
+            "label": "Primary Language",
+            "type": "select",
+            "options": [
+              { "label": "English", "value": "en" },
+              { "label": "Hindi", "value": "hi" },
+              { "label": "French", "value": "fr" }
+            ]
+          },
+          {
+            "id": "languages",
+            "label": "Supported Languages",
+            "type": "multiselect",
+            "options": [
+              { "label": "English", "value": "en" },
+              { "label": "Hindi", "value": "hi" },
+              { "label": "Spanish", "value": "es" },
+              { "label": "French", "value": "fr" }
+            ]
+          },
+          { "id": "maintenanceMode", "label": "Maintenance Mode", "type": "toggle" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "profile",
+    "title": "Admin Profile",
+    "description": "Self-service controls for each admin account.",
+    "category": "Identity",
+    "icon": "UserCog",
+    "defaults": {
+      "fullName": "Admin User",
+      "email": "admin@studioflow.app",
+      "phone": "+91 99999 88888",
+      "twoFactorEnabled": true,
+      "autoLogoutAllSessions": false
+    },
+    "dataModels": [
+      {
+        "name": "admin_users",
+        "type": "table",
+        "description": "Stores admin identities.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "full_name VARCHAR(255)",
+          "email VARCHAR(255)",
+          "phone VARCHAR(32)",
+          "password_hash TEXT",
+          "two_factor_secret TEXT",
+          "created_at TIMESTAMP"
+        ]
+      },
+      {
+        "name": "admin_sessions",
+        "type": "table",
+        "description": "Tracks login devices and activity.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "admin_user_id BIGINT",
+          "device VARCHAR(255)",
+          "ip_address VARCHAR(64)",
+          "location VARCHAR(255)",
+          "last_active TIMESTAMP",
+          "is_active TINYINT(1)"
+        ]
+      }
+    ],
+    "endpoints": [
+      { "method": "GET", "path": "/api/settings/profile", "description": "Fetch the signed-in admin profile data." },
+      { "method": "PUT", "path": "/api/settings/profile", "description": "Update admin profile fields." },
+      { "method": "POST", "path": "/api/settings/profile/password", "description": "Change password with confirmation." },
+      { "method": "GET", "path": "/api/settings/profile/sessions", "description": "List active login sessions." },
+      { "method": "DELETE", "path": "/api/settings/profile/sessions", "description": "Logout all active sessions." }
+    ],
+    "sections": [
+      {
+        "id": "profile-details",
+        "title": "Profile Details",
+        "description": "Name and contact info.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "fullName", "label": "Full Name", "type": "text" },
+          { "id": "email", "label": "Email Address", "type": "text" },
+          { "id": "phone", "label": "Phone Number", "type": "text" }
+        ]
+      },
+      {
+        "id": "security",
+        "title": "Security Controls",
+        "description": "Password and multi-factor options.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "newPassword", "label": "New Password", "type": "password", "placeholder": "••••••••" },
+          { "id": "confirmPassword", "label": "Confirm Password", "type": "password", "placeholder": "••••••••" },
+          { "id": "twoFactorEnabled", "label": "Two-Factor Authentication", "type": "toggle" }
+        ]
+      },
+      {
+        "id": "sessions",
+        "title": "Session Management",
+        "description": "View device history and logout controls.",
+        "layout": "single",
+        "fields": [
+          { "id": "autoLogoutAllSessions", "label": "Force Logout From All Devices", "type": "toggle" }
+        ]
+      }
+    ],
+    "actions": [
+      { "id": "save-profile", "label": "Save Profile", "kind": "primary" },
+      { "id": "logout-sessions", "label": "Logout All Sessions", "kind": "secondary" }
+    ]
+  },
+  {
+    "id": "roles",
+    "title": "Roles & Permissions",
+    "description": "Fine-grained access control for the admin workspace.",
+    "category": "Governance",
+    "icon": "ShieldCheck",
+    "defaults": {
+      "defaultRole": "support_analyst",
+      "permissionTemplate": "balanced",
+      "autoDeactivateInactive": true,
+      "auditRetentionDays": 90
+    },
+    "dataModels": [
+      {
+        "name": "admin_roles",
+        "type": "table",
+        "description": "Role catalog with metadata.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "name VARCHAR(128)",
+          "description VARCHAR(255)",
+          "is_system_role TINYINT(1)",
+          "created_at TIMESTAMP"
+        ]
+      },
+      {
+        "name": "admin_permissions",
+        "type": "table",
+        "description": "Action-level permission inventory.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "name VARCHAR(128)",
+          "resource VARCHAR(128)",
+          "action VARCHAR(32)",
+          "description VARCHAR(255)"
+        ]
+      },
+      {
+        "name": "admin_audit_logs",
+        "type": "table",
+        "description": "Activity log of admin changes.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "admin_user_id BIGINT",
+          "action VARCHAR(128)",
+          "details JSON",
+          "created_at TIMESTAMP"
+        ]
+      }
+    ],
+    "endpoints": [
+      { "method": "GET", "path": "/api/admin/roles", "description": "List admin roles." },
+      { "method": "POST", "path": "/api/admin/roles", "description": "Create a new admin role." },
+      { "method": "PUT", "path": "/api/admin/roles/:id", "description": "Update role permissions." },
+      { "method": "POST", "path": "/api/admin/roles/:id/assign", "description": "Assign admins to a role." },
+      { "method": "GET", "path": "/api/admin/logs?module=roles", "description": "View modification history." }
+    ],
+    "sections": [
+      {
+        "id": "role-catalog",
+        "title": "Role Catalog",
+        "description": "Define default role templates and behavior.",
+        "layout": "two-column",
+        "fields": [
+          {
+            "id": "defaultRole",
+            "label": "Default Role",
+            "type": "select",
+            "options": [
+              { "label": "Support Analyst", "value": "support_analyst" },
+              { "label": "Operations Manager", "value": "operations_manager" },
+              { "label": "Super Admin", "value": "super_admin" }
+            ]
+          },
+          {
+            "id": "permissionTemplate",
+            "label": "Permission Template",
+            "type": "select",
+            "options": [
+              { "label": "Strict", "value": "strict" },
+              { "label": "Balanced", "value": "balanced" },
+              { "label": "Open Access", "value": "open" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lifecycle",
+        "title": "Admin Lifecycle",
+        "description": "Automatic policies for admins.",
+        "layout": "two-column",
+        "fields": [
+          {
+            "id": "autoDeactivateInactive",
+            "label": "Auto Deactivate Inactive Admins",
+            "type": "toggle"
+          },
+          {
+            "id": "auditRetentionDays",
+            "label": "Audit Retention (days)",
+            "type": "number",
+            "placeholder": "90"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "security",
+    "title": "Security Settings",
+    "description": "Fraud prevention and secure session policies.",
+    "category": "Governance",
+    "icon": "Lock",
+    "defaults": {
+      "enforce2FA": true,
+      "ipWhitelist": "",
+      "loginAttemptLimit": 5,
+      "autoLogoutMinutes": 30,
+      "sessionExpiryHours": 8,
+      "passwordStrength": "strong",
+      "blockSuspiciousUsers": true,
+      "notifyOnSuspiciousActivity": true
+    },
+    "dataModels": [
+      {
+        "name": "security_settings",
+        "type": "table",
+        "description": "Holds policy level configurations.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "enforce_2fa TINYINT(1)",
+          "ip_whitelist TEXT",
+          "login_attempt_limit INT",
+          "auto_logout_minutes INT",
+          "session_expiry_hours INT",
+          "password_strength VARCHAR(32)",
+          "block_suspicious_users TINYINT(1)",
+          "notify_on_suspicious_activity TINYINT(1)"
+        ]
+      },
+      {
+        "name": "security_events",
+        "type": "table",
+        "description": "Tracks suspicious activity logs.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "event_type VARCHAR(64)",
+          "severity VARCHAR(16)",
+          "metadata JSON",
+          "created_at TIMESTAMP"
+        ]
+      }
+    ],
+    "endpoints": [
+      { "method": "GET", "path": "/api/settings/security", "description": "Fetch security configuration." },
+      { "method": "PUT", "path": "/api/settings/security", "description": "Update security policies." },
+      { "method": "GET", "path": "/api/settings/security/logs", "description": "List suspicious event logs." }
+    ],
+    "sections": [
+      {
+        "id": "policies",
+        "title": "Policy Enforcement",
+        "description": "2FA, IP, and password policies.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "enforce2FA", "label": "Enforce 2FA for all admins", "type": "toggle" },
+          { "id": "ipWhitelist", "label": "IP Whitelist", "type": "textarea", "placeholder": "Comma separated IP ranges" },
+          { "id": "passwordStrength", "label": "Password Strength", "type": "select", "options": [
+            { "label": "Standard", "value": "standard" },
+            { "label": "Strong", "value": "strong" },
+            { "label": "Very Strong", "value": "very_strong" }
+          ] }
+        ]
+      },
+      {
+        "id": "sessions",
+        "title": "Session Management",
+        "description": "Session expiry and login attempts.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "loginAttemptLimit", "label": "Login Attempt Limit", "type": "number" },
+          { "id": "autoLogoutMinutes", "label": "Auto Logout (minutes)", "type": "number" },
+          { "id": "sessionExpiryHours", "label": "Session Expiry (hours)", "type": "number" }
+        ]
+      },
+      {
+        "id": "monitoring",
+        "title": "Monitoring & Response",
+        "description": "Suspicious activity controls.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "blockSuspiciousUsers", "label": "Block Suspicious Users", "type": "toggle" },
+          { "id": "notifyOnSuspiciousActivity", "label": "Notify on Suspicious Activity", "type": "toggle" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "payments",
+    "title": "Payment & Gateway",
+    "description": "Manage Razorpay and payment rules.",
+    "category": "Revenue",
+    "icon": "CreditCard",
+    "defaults": {
+      "mode": "test",
+      "razorpayKey": "",
+      "razorpaySecret": "",
+      "taxPercent": 18,
+      "refundMode": "manual_review",
+      "logRetentionDays": 30
+    },
+    "dataModels": [
+      {
+        "name": "payment_gateways",
+        "type": "table",
+        "description": "Stores provider credentials and modes.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "provider VARCHAR(64)",
+          "mode VARCHAR(16)",
+          "public_key TEXT",
+          "secret_key TEXT",
+          "metadata JSON",
+          "updated_at TIMESTAMP"
+        ]
+      },
+      {
+        "name": "payment_preferences",
+        "type": "table",
+        "description": "Global payment flags.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "tax_percent DECIMAL(5,2)",
+          "refund_mode VARCHAR(64)",
+          "log_retention_days INT"
+        ]
+      }
+    ],
+    "endpoints": [
+      { "method": "GET", "path": "/api/settings/payments", "description": "Fetch gateway configuration." },
+      { "method": "PUT", "path": "/api/settings/payments", "description": "Update Razorpay keys, tax, and refund rules." },
+      { "method": "POST", "path": "/api/settings/payments/test", "description": "Validate credentials against Razorpay sandbox/live." }
+    ],
+    "sections": [
+      {
+        "id": "razorpay",
+        "title": "Razorpay Credentials",
+        "description": "API keys and mode toggles.",
+        "layout": "two-column",
+        "fields": [
+          {
+            "id": "mode",
+            "label": "Mode",
+            "type": "select",
+            "options": [
+              { "label": "Test", "value": "test" },
+              { "label": "Live", "value": "live" }
+            ]
+          },
+          { "id": "razorpayKey", "label": "Key ID", "type": "text", "placeholder": "rzp_test_" },
+          { "id": "razorpaySecret", "label": "Key Secret", "type": "password", "placeholder": "••••••••" }
+        ]
+      },
+      {
+        "id": "billing",
+        "title": "Billing Preferences",
+        "description": "Tax and refund controls.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "taxPercent", "label": "GST / Tax Percent", "type": "number" },
+          {
+            "id": "refundMode",
+            "label": "Refund Mode",
+            "type": "select",
+            "options": [
+              { "label": "Manual Review", "value": "manual_review" },
+              { "label": "Auto Approve", "value": "auto" }
+            ]
+          },
+          { "id": "logRetentionDays", "label": "Payment Log Retention (days)", "type": "number" }
+        ]
+      }
+    ],
+    "actions": [
+      { "id": "test-gateway", "label": "Run Test Payment", "kind": "secondary" }
+    ]
+  },
+  {
+    "id": "notifications",
+    "title": "Notification Settings",
+    "description": "Configure notification channels and event routing.",
+    "category": "Engagement",
+    "icon": "Bell",
+    "defaults": {
+      "emailProvider": "smtp",
+      "smsProvider": "twilio",
+      "pushProvider": "fcm",
+      "events": {
+        "newOrder": ["email", "push"],
+        "paymentFailure": ["email", "sms"],
+        "lowStock": ["email"],
+        "newUser": ["email"],
+        "highValueOrder": ["email", "push"],
+        "ticketCreated": ["email", "push"]
+      }
+    },
+    "dataModels": [
+      {
+        "name": "notification_channels",
+        "type": "table",
+        "description": "Per-channel credentials and toggles.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "channel VARCHAR(16)",
+          "provider VARCHAR(64)",
+          "credentials JSON",
+          "is_active TINYINT(1)"
+        ]
+      },
+      {
+        "name": "notification_events",
+        "type": "table",
+        "description": "Map events to active channels.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "event_code VARCHAR(64)",
+          "channels JSON",
+          "metadata JSON"
+        ]
+      }
+    ],
+    "endpoints": [
+      { "method": "GET", "path": "/api/settings/notifications", "description": "Get notification channels and event matrix." },
+      { "method": "PUT", "path": "/api/settings/notifications", "description": "Update channel credentials and routing." }
+    ],
+    "sections": [
+      {
+        "id": "channels",
+        "title": "Channels",
+        "description": "Email, SMS, and Push providers.",
+        "layout": "two-column",
+        "fields": [
+          {
+            "id": "emailProvider",
+            "label": "Email Provider",
+            "type": "select",
+            "options": [
+              { "label": "SMTP", "value": "smtp" },
+              { "label": "SendGrid", "value": "sendgrid" }
+            ]
+          },
+          {
+            "id": "smsProvider",
+            "label": "SMS Provider",
+            "type": "select",
+            "options": [
+              { "label": "Twilio", "value": "twilio" },
+              { "label": "MSG91", "value": "msg91" }
+            ]
+          },
+          {
+            "id": "pushProvider",
+            "label": "Push Provider",
+            "type": "select",
+            "options": [
+              { "label": "Firebase Cloud Messaging", "value": "fcm" },
+              { "label": "OneSignal", "value": "onesignal" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "events",
+        "title": "Event Routing",
+        "description": "Pick which events trigger notifications.",
+        "layout": "single",
+        "fields": [
+          { "id": "events", "label": "Event Matrix", "type": "matrix" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "smtp",
+    "title": "SMTP Email",
+    "description": "Email gateway credentials with test trigger.",
+    "category": "Engagement",
+    "icon": "Mail",
+    "defaults": {
+      "host": "smtp.gmail.com",
+      "port": 587,
+      "username": "noreply@studioflow.app",
+      "password": "",
+      "encryption": "tls",
+      "fromName": "StudioFlow Alerts"
+    },
+    "dataModels": [
+      {
+        "name": "smtp_settings",
+        "type": "table",
+        "description": "Stores SMTP credentials securely.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "host VARCHAR(255)",
+          "port INT",
+          "username VARCHAR(255)",
+          "password TEXT",
+          "encryption VARCHAR(16)",
+          "from_name VARCHAR(255)",
+          "updated_at TIMESTAMP"
+        ]
+      }
+    ],
+    "endpoints": [
+      { "method": "GET", "path": "/api/settings/smtp", "description": "Fetch SMTP credentials (masked)." },
+      { "method": "PUT", "path": "/api/settings/smtp", "description": "Update SMTP configuration." },
+      { "method": "POST", "path": "/api/settings/smtp/test", "description": "Send a test email." }
+    ],
+    "sections": [
+      {
+        "id": "smtp-credentials",
+        "title": "Server Credentials",
+        "description": "Host, port, and encryption.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "host", "label": "SMTP Host", "type": "text" },
+          { "id": "port", "label": "SMTP Port", "type": "number" },
+          { "id": "username", "label": "Username", "type": "text" },
+          { "id": "password", "label": "Password / App Password", "type": "password" },
+          {
+            "id": "encryption",
+            "label": "Encryption",
+            "type": "select",
+            "options": [
+              { "label": "SSL", "value": "ssl" },
+              { "label": "TLS", "value": "tls" }
+            ]
+          },
+          { "id": "fromName", "label": "From Name", "type": "text" }
+        ]
+      }
+    ],
+    "actions": [
+      { "id": "test-email", "label": "Send Test Email", "kind": "secondary" }
+    ]
+  },
+  {
+    "id": "sms",
+    "title": "SMS Gateway",
+    "description": "Transactional SMS provider configuration.",
+    "category": "Engagement",
+    "icon": "MessageCircle",
+    "defaults": {
+      "provider": "twilio",
+      "apiKey": "",
+      "apiSecret": "",
+      "senderId": "STUDIO",
+      "defaultCountryCode": "+91"
+    },
+    "dataModels": [
+      {
+        "name": "sms_gateways",
+        "type": "table",
+        "description": "Stores SMS providers and credentials.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "provider VARCHAR(64)",
+          "api_key TEXT",
+          "api_secret TEXT",
+          "sender_id VARCHAR(32)",
+          "default_country_code VARCHAR(8)",
+          "updated_at TIMESTAMP"
+        ]
+      }
+    ],
+    "endpoints": [
+      { "method": "GET", "path": "/api/settings/sms", "description": "Fetch SMS provider details." },
+      { "method": "PUT", "path": "/api/settings/sms", "description": "Update API credentials." },
+      { "method": "POST", "path": "/api/settings/sms/test", "description": "Send a test SMS." }
+    ],
+    "sections": [
+      {
+        "id": "sms-provider",
+        "title": "Provider Details",
+        "description": "Gateway credentials and defaults.",
+        "layout": "two-column",
+        "fields": [
+          {
+            "id": "provider",
+            "label": "Provider",
+            "type": "select",
+            "options": [
+              { "label": "Twilio", "value": "twilio" },
+              { "label": "MSG91", "value": "msg91" },
+              { "label": "TextLocal", "value": "textlocal" }
+            ]
+          },
+          { "id": "apiKey", "label": "API Key", "type": "text" },
+          { "id": "apiSecret", "label": "API Secret", "type": "password" },
+          { "id": "senderId", "label": "Sender ID", "type": "text" },
+          { "id": "defaultCountryCode", "label": "Default Country Code", "type": "text" }
+        ]
+      }
+    ],
+    "actions": [
+      { "id": "test-sms", "label": "Send Test SMS", "kind": "secondary" }
+    ]
+  },
+  {
+    "id": "cms",
+    "title": "Website Content",
+    "description": "Homepage banners, offers, and policy content management.",
+    "category": "Experience",
+    "icon": "Layout",
+    "defaults": {
+      "homepageBannerStyle": "grid",
+      "offersEnabled": true,
+      "sliderAutoplay": true,
+      "aboutUs": "",
+      "termsUrl": "/terms",
+      "privacyUrl": "/privacy",
+      "refundUrl": "/refund"
+    },
+    "dataModels": [
+      {
+        "name": "cms_blocks",
+        "type": "table",
+        "description": "Reusable content blocks for banners, sliders, etc.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "block_type VARCHAR(64)",
+          "title VARCHAR(255)",
+          "content JSON",
+          "sort_order INT",
+          "is_active TINYINT(1)"
+        ]
+      },
+      {
+        "name": "cms_pages",
+        "type": "table",
+        "description": "Legal and static pages.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "slug VARCHAR(64)",
+          "title VARCHAR(255)",
+          "content LONGTEXT",
+          "updated_at TIMESTAMP"
+        ]
+      }
+    ],
+    "endpoints": [
+      { "method": "GET", "path": "/api/settings/cms", "description": "Fetch CMS configuration wrappers." },
+      { "method": "PUT", "path": "/api/settings/cms", "description": "Update toggles and linked page references." }
+    ],
+    "sections": [
+      {
+        "id": "homepage",
+        "title": "Homepage Layout",
+        "description": "Banners, offers, and sliders.",
+        "layout": "two-column",
+        "fields": [
+          {
+            "id": "homepageBannerStyle",
+            "label": "Banner Layout",
+            "type": "select",
+            "options": [
+              { "label": "Grid", "value": "grid" },
+              { "label": "Carousel", "value": "carousel" }
+            ]
+          },
+          { "id": "offersEnabled", "label": "Display Offers Section", "type": "toggle" },
+          { "id": "sliderAutoplay", "label": "Slider Autoplay", "type": "toggle" }
+        ]
+      },
+      {
+        "id": "policies",
+        "title": "Policy Pages",
+        "description": "Link to Terms, Privacy, and Refund documents.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "termsUrl", "label": "Terms & Conditions URL", "type": "text" },
+          { "id": "privacyUrl", "label": "Privacy Policy URL", "type": "text" },
+          { "id": "refundUrl", "label": "Refund Policy URL", "type": "text" },
+          { "id": "aboutUs", "label": "About Us Summary", "type": "textarea" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "delivery",
+    "title": "Delivery Settings",
+    "description": "Shipping zones, courier integrations, and delivery slots.",
+    "category": "Operations",
+    "icon": "Truck",
+    "defaults": {
+      "defaultCourier": "delhivery",
+      "enableCOD": true,
+      "minimumOrderValue": 500,
+      "deliveryWindow": "9am-9pm",
+      "zoneStrategy": "pincode",
+      "slotIntervalMinutes": 120
+    },
+    "dataModels": [
+      {
+        "name": "shipping_zones",
+        "type": "table",
+        "description": "Defines delivery coverage and fees.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "name VARCHAR(255)",
+          "strategy VARCHAR(32)",
+          "payload JSON",
+          "cod_enabled TINYINT(1)",
+          "min_order_value DECIMAL(10,2)"
+        ]
+      },
+      {
+        "name": "delivery_slots",
+        "type": "table",
+        "description": "Stores delivery slot templates.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "day_of_week VARCHAR(16)",
+          "start_time VARCHAR(16)",
+          "end_time VARCHAR(16)",
+          "max_orders INT"
+        ]
+      }
+    ],
+    "endpoints": [
+      { "method": "GET", "path": "/api/settings/delivery", "description": "Fetch delivery baseline settings." },
+      { "method": "PUT", "path": "/api/settings/delivery", "description": "Update courier preferences and COD rules." },
+      { "method": "GET", "path": "/api/settings/delivery/zones", "description": "List shipping zones." }
+    ],
+    "sections": [
+      {
+        "id": "couriers",
+        "title": "Courier & Zones",
+        "description": "Courier integrations and coverage strategy.",
+        "layout": "two-column",
+        "fields": [
+          {
+            "id": "defaultCourier",
+            "label": "Default Courier",
+            "type": "select",
+            "options": [
+              { "label": "Delhivery", "value": "delhivery" },
+              { "label": "BlueDart", "value": "bluedart" },
+              { "label": "Shiprocket", "value": "shiprocket" }
+            ]
+          },
+          {
+            "id": "zoneStrategy",
+            "label": "Zone Strategy",
+            "type": "select",
+            "options": [
+              { "label": "Pincode list", "value": "pincode" },
+              { "label": "State wise", "value": "state" }
+            ]
+          },
+          { "id": "minimumOrderValue", "label": "Minimum Order Amount (₹)", "type": "number" },
+          { "id": "enableCOD", "label": "Enable COD", "type": "toggle" }
+        ]
+      },
+      {
+        "id": "slots",
+        "title": "Delivery Slots",
+        "description": "Time windows per day.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "deliveryWindow", "label": "Delivery Window", "type": "text", "placeholder": "9am-9pm" },
+          { "id": "slotIntervalMinutes", "label": "Slot Interval (minutes)", "type": "number" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "products",
+    "title": "Product Settings",
+    "description": "Catalog defaults and inventory policies.",
+    "category": "Operations",
+    "icon": "Package",
+    "defaults": {
+      "skuPrefix": "STF",
+      "inventoryThreshold": 10,
+      "defaultWeightUnit": "kg",
+      "allowBackorders": false,
+      "autoApproveReviews": false
+    },
+    "dataModels": [
+      {
+        "name": "product_settings",
+        "type": "table",
+        "description": "Global catalog preferences.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "sku_prefix VARCHAR(16)",
+          "inventory_threshold INT",
+          "default_weight_unit VARCHAR(8)",
+          "allow_backorders TINYINT(1)",
+          "auto_approve_reviews TINYINT(1)"
+        ]
+      },
+      {
+        "name": "attribute_templates",
+        "type": "table",
+        "description": "Reusable attribute sets.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "template_name VARCHAR(128)",
+          "fields JSON",
+          "is_default TINYINT(1)"
+        ]
+      }
+    ],
+    "endpoints": [
+      { "method": "GET", "path": "/api/settings/products", "description": "Fetch global product preferences." },
+      { "method": "PUT", "path": "/api/settings/products", "description": "Update SKU, inventory, and review policies." }
+    ],
+    "sections": [
+      {
+        "id": "catalog",
+        "title": "Catalog Defaults",
+        "description": "SKU prefix and measurement units.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "skuPrefix", "label": "SKU Prefix", "type": "text" },
+          {
+            "id": "defaultWeightUnit",
+            "label": "Default Weight Unit",
+            "type": "select",
+            "options": [
+              { "label": "Kilograms", "value": "kg" },
+              { "label": "Grams", "value": "g" },
+              { "label": "Pounds", "value": "lb" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "inventory",
+        "title": "Inventory Policies",
+        "description": "Stock thresholds and reviews.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "inventoryThreshold", "label": "Low Stock Threshold", "type": "number" },
+          { "id": "allowBackorders", "label": "Allow Backorders", "type": "toggle" },
+          { "id": "autoApproveReviews", "label": "Auto Approve Reviews", "type": "toggle" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "orders",
+    "title": "Order Settings",
+    "description": "Order lifecycle automation and compliance.",
+    "category": "Operations",
+    "icon": "ClipboardList",
+    "defaults": {
+      "autoCancelHours": 48,
+      "invoicePrefix": "SFY",
+      "returnWindowDays": 7,
+      "fraudCheckThreshold": 50000,
+      "requireSignature": true
+    },
+    "dataModels": [
+      {
+        "name": "order_settings",
+        "type": "table",
+        "description": "Core order workflow references.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "auto_cancel_hours INT",
+          "invoice_prefix VARCHAR(16)",
+          "return_window_days INT",
+          "fraud_check_threshold DECIMAL(10,2)",
+          "require_signature TINYINT(1)"
+        ]
+      },
+      {
+        "name": "order_workflows",
+        "type": "table",
+        "description": "Custom status transitions.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "workflow_name VARCHAR(128)",
+          "definition JSON",
+          "is_active TINYINT(1)"
+        ]
+      }
+    ],
+    "endpoints": [
+      { "method": "GET", "path": "/api/settings/orders", "description": "Fetch order automation preferences." },
+      { "method": "PUT", "path": "/api/settings/orders", "description": "Update cancellations, returns, and invoice numbering." }
+    ],
+    "sections": [
+      {
+        "id": "lifecycle",
+        "title": "Lifecycle Automation",
+        "description": "Auto cancel and return policies.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "autoCancelHours", "label": "Auto-Cancel Window (hours)", "type": "number" },
+          { "id": "returnWindowDays", "label": "Return Window (days)", "type": "number" },
+          { "id": "invoicePrefix", "label": "Invoice Prefix", "type": "text" }
+        ]
+      },
+      {
+        "id": "risk",
+        "title": "Risk Controls",
+        "description": "Fraud checks and proof of delivery.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "fraudCheckThreshold", "label": "High-Value Review Threshold", "type": "number" },
+          { "id": "requireSignature", "label": "Require Recipient Signature", "type": "toggle" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "analytics",
+    "title": "Analytics Settings",
+    "description": "Control tracking providers, dashboards, and retention.",
+    "category": "Insights",
+    "icon": "BarChart3",
+    "defaults": {
+      "googleAnalyticsId": "",
+      "facebookPixelId": "",
+      "sessionRecording": false,
+      "retentionMonths": 13,
+      "dashboards": ["revenue", "conversion", "marketing"]
+    },
+    "dataModels": [
+      {
+        "name": "analytics_integrations",
+        "type": "table",
+        "description": "External analytics connectors.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "provider VARCHAR(64)",
+          "identifier VARCHAR(128)",
+          "enabled TINYINT(1)",
+          "metadata JSON"
+        ]
+      },
+      {
+        "name": "analytics_preferences",
+        "type": "table",
+        "description": "Dashboard ordering and retention.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "retention_months INT",
+          "dashboards JSON",
+          "session_recording TINYINT(1)"
+        ]
+      }
+    ],
+    "endpoints": [
+      { "method": "GET", "path": "/api/settings/analytics", "description": "Fetch integration tokens and dashboard layout." },
+      { "method": "PUT", "path": "/api/settings/analytics", "description": "Update provider IDs and retention rules." }
+    ],
+    "sections": [
+      {
+        "id": "providers",
+        "title": "Tracking Providers",
+        "description": "Connect GA4, Meta Pixel, etc.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "googleAnalyticsId", "label": "Google Analytics ID", "type": "text", "placeholder": "G-XXXX" },
+          { "id": "facebookPixelId", "label": "Meta Pixel ID", "type": "text", "placeholder": "1234567890" },
+          { "id": "sessionRecording", "label": "Enable Session Recording", "type": "toggle" }
+        ]
+      },
+      {
+        "id": "dashboards",
+        "title": "Dashboard Layout",
+        "description": "Choose which widgets to show.",
+        "layout": "single",
+        "fields": [
+          {
+            "id": "dashboards",
+            "label": "Pinned Dashboards",
+            "type": "multiselect",
+            "options": [
+              { "label": "Revenue", "value": "revenue" },
+              { "label": "Conversion", "value": "conversion" },
+              { "label": "Marketing", "value": "marketing" },
+              { "label": "Operations", "value": "operations" }
+            ]
+          },
+          { "id": "retentionMonths", "label": "Data Retention (months)", "type": "number" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "backups",
+    "title": "Backup & Data",
+    "description": "Schedule exports and manage storage locations.",
+    "category": "Reliability",
+    "icon": "Database",
+    "defaults": {
+      "schedule": "daily",
+      "backupTime": "02:00",
+      "storageProvider": "s3",
+      "storageBucket": "studioflow-backups",
+      "retentionDays": 30,
+      "autoVerify": true
+    },
+    "dataModels": [
+      {
+        "name": "backup_settings",
+        "type": "table",
+        "description": "Backup schedule and storage config.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "schedule VARCHAR(32)",
+          "backup_time VARCHAR(16)",
+          "storage_provider VARCHAR(32)",
+          "storage_bucket VARCHAR(255)",
+          "retention_days INT",
+          "auto_verify TINYINT(1)"
+        ]
+      },
+      {
+        "name": "backup_jobs",
+        "type": "table",
+        "description": "History of backup executions.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "run_at TIMESTAMP",
+          "status VARCHAR(32)",
+          "size_mb DECIMAL(10,2)",
+          "storage_path TEXT",
+          "details JSON"
+        ]
+      }
+    ],
+    "endpoints": [
+      { "method": "GET", "path": "/api/settings/backups", "description": "Fetch schedule and storage settings." },
+      { "method": "PUT", "path": "/api/settings/backups", "description": "Update backup cadence and destinations." },
+      { "method": "POST", "path": "/api/settings/backups/run", "description": "Trigger manual backup run." },
+      { "method": "GET", "path": "/api/settings/backups/history", "description": "List historic jobs." }
+    ],
+    "sections": [
+      {
+        "id": "automation",
+        "title": "Automation",
+        "description": "Schedule and retention.",
+        "layout": "two-column",
+        "fields": [
+          {
+            "id": "schedule",
+            "label": "Schedule",
+            "type": "select",
+            "options": [
+              { "label": "Daily", "value": "daily" },
+              { "label": "Weekly", "value": "weekly" }
+            ]
+          },
+          { "id": "backupTime", "label": "Backup Time", "type": "text", "placeholder": "02:00" },
+          { "id": "retentionDays", "label": "Retention (days)", "type": "number" },
+          { "id": "autoVerify", "label": "Auto Verify Backups", "type": "toggle" }
+        ]
+      },
+      {
+        "id": "storage",
+        "title": "Storage Destinations",
+        "description": "Where backups are stored.",
+        "layout": "two-column",
+        "fields": [
+          {
+            "id": "storageProvider",
+            "label": "Storage Provider",
+            "type": "select",
+            "options": [
+              { "label": "Amazon S3", "value": "s3" },
+              { "label": "Google Drive", "value": "gdrive" },
+              { "label": "Azure Blob", "value": "azure" }
+            ]
+          },
+          { "id": "storageBucket", "label": "Bucket / Folder", "type": "text" }
+        ]
+      }
+    ],
+    "actions": [
+      { "id": "run-backup", "label": "Run Backup Now", "kind": "primary" }
+    ]
+  },
+  {
+    "id": "developer",
+    "title": "Developer & API",
+    "description": "API keys, webhook endpoints, and rate limits.",
+    "category": "Integrations",
+    "icon": "Code2",
+    "defaults": {
+      "rateLimitPerMinute": 600,
+      "webhookUrl": "",
+      "webhookSecret": "",
+      "apiVersion": "2024-11",
+      "allowPublicDocs": true
+    },
+    "dataModels": [
+      {
+        "name": "api_clients",
+        "type": "table",
+        "description": "Partner applications and permissions.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "name VARCHAR(255)",
+          "client_id VARCHAR(64)",
+          "client_secret TEXT",
+          "scopes JSON",
+          "status VARCHAR(16)"
+        ]
+      },
+      {
+        "name": "webhooks",
+        "type": "table",
+        "description": "Webhook destinations and secrets.",
+        "fields": [
+          "id BIGINT PRIMARY KEY AUTO_INCREMENT",
+          "endpoint_url TEXT",
+          "secret TEXT",
+          "events JSON",
+          "is_active TINYINT(1)"
+        ]
+      }
+    ],
+    "endpoints": [
+      { "method": "GET", "path": "/api/settings/developer", "description": "Fetch API defaults and webhook metadata." },
+      { "method": "PUT", "path": "/api/settings/developer", "description": "Update rate limits and API defaults." },
+      { "method": "POST", "path": "/api/settings/developer/api-keys", "description": "Create a new API credential." },
+      { "method": "DELETE", "path": "/api/settings/developer/api-keys/:id", "description": "Revoke an API credential." }
+    ],
+    "sections": [
+      {
+        "id": "api",
+        "title": "API Defaults",
+        "description": "Rate limits and versioning.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "apiVersion", "label": "API Version", "type": "text" },
+          { "id": "rateLimitPerMinute", "label": "Rate Limit (requests/min)", "type": "number" },
+          { "id": "allowPublicDocs", "label": "Public Docs Visible", "type": "toggle" }
+        ]
+      },
+      {
+        "id": "webhooks",
+        "title": "Webhooks",
+        "description": "Outbound callbacks.",
+        "layout": "two-column",
+        "fields": [
+          { "id": "webhookUrl", "label": "Webhook URL", "type": "text" },
+          { "id": "webhookSecret", "label": "Webhook Secret", "type": "password" }
+        ]
+      }
+    ],
+    "actions": [
+      { "id": "regenerate-api-key", "label": "Regenerate API Keys", "kind": "secondary" }
+    ]
+  }
+]
