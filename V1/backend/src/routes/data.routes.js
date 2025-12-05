@@ -10,7 +10,8 @@ const router = Router();
 
 async function ensureDataIndexes() {
   await Promise.all([
-    ensureIndex("user", "idx_user_status_created", "`status`, `created_at`"),
+    ensureIndex("user", "idx_user_created", "`created_at`"),
+    ensureIndex("user_admin_state", "idx_user_admin_status_updated", "`status`, `updated_at`"),
     ensureIndex("orders", "idx_orders_status_created", "`status`, `created_at`"),
     ensureIndex("orders", "idx_orders_user", "`user_id`"),
     ensureIndex("user_activity_logs", "idx_user_activity_user_created", "`user_id`, `created_at`"),
@@ -62,7 +63,7 @@ router.get(
       const search = (req.query.search || "").trim();
       const city = (req.query.city || "").trim();
 
-      const conditions = ["u.status = 'active'"];
+      const conditions = ["COALESCE(state.status, 'active') = 'active'"];
       const params = [];
 
       if (search) {
@@ -83,6 +84,7 @@ router.get(
                u.city,
                u.created_at
         FROM \`user\` u
+        LEFT JOIN user_admin_state state ON state.user_id = u.id
         ${whereClause}
         ORDER BY u.created_at DESC
         LIMIT ?
