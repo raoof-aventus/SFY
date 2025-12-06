@@ -323,7 +323,7 @@ function AppContent() {
   }, [handleNavigate]);
 
   return (
-    <div className="min-h-screen bg-[var(--color-page-bg)] text-[var(--color-text)] transition-colors pb-24 md:pb-0">
+    <div className="min-h-screen bg-[var(--color-page-bg)] text-[var(--color-text)] transition-colors pb-0 md:pb-0">
       {inlineNotice && (
         <div className="fixed top-4 right-4 z-50 flex items-center gap-3 rounded-2xl border border-[#d7e3db] bg-white px-4 py-3 text-sm font-semibold text-[#133a27] shadow-lg">
           <AlertCircle size={18} className="text-[#e8a427]" />
