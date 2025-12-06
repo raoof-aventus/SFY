@@ -172,9 +172,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
 
   return (
     <aside
-      className="w-full rounded-1xl bg-white/50 p-2 shadow-lg shadow-[#1a4d3f]/5 backdrop-blur"
-      style={{ height: '27rem' }}
-    >
+      className="w-full rounded-2xl shadow-[#1a4d3f]/5 backdrop-blur">
       <h2 className="text-lg font-semibold text-[#1a4d3f] mb-4">
         Live Preview
       </h2>
@@ -245,8 +243,8 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
           </div>
         </div>
         <div className="text-center text-gray-600 text-sm max-w-md px-1">
-          <p style={{ fontFamily: 'cursive' }}>
-            Disclaimer: The image above is a conceptual preview.
+          <p style={{ fontFamily: 'Caveat, cursive', }}>
+            Disclaimer : The picture above is just a sample of how your storybook will look. Your book will be customized completely according to your preferences once the order is confirmed.
           </p>
         </div>
         

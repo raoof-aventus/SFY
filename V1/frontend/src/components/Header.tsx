@@ -1,4 +1,4 @@
-import { Mail } from 'lucide-react';
+// import { Mail } from 'lucide-react';
 import { StoredUserSession } from '../utils/userSession';
 
 const BLOG_FEATURE_ENABLED = false;
