@@ -220,6 +220,7 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
   }, [currentStep, goBack, goNext, orderData, updateOrderData, onNavigateHome]);
 
   const isFinalStep = currentStep === 7;
+  const showBookPreview = !isFinalStep && currentStep !== 6;
 
   // const headerSubtitle = useMemo(() => {
   //   switch (currentStep) {
@@ -337,7 +338,13 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
     <div
         className={`
     col-12
-    ${currentStep === 7 ? "col-lg-12" : "col-lg-6"}
+    ${
+      currentStep === 7
+        ? "col-lg-12"
+        : showBookPreview
+        ? "col-lg-6"
+        : "col-lg-9"
+    }
     d-flex
     justify-content-center
     mobile-order-2
@@ -349,7 +356,7 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
     </div>
 
     {/* RIGHT – Book Preview */}
-    {!isFinalStep && (
+    {showBookPreview && (
       <div
         className={`
           col-12
