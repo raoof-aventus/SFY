@@ -42,81 +42,109 @@ const Header = ({ onNavigate, userSession }: HeaderProps) => {
   };
 
   return (
-    <div
-      className="bg-[#133a27] text-white py-2 px-4 sm:px-6 transition-colors dark:bg-slate-900 dark:text-slate-100"
-      style={{ paddingLeft: '6.5rem', paddingRight: '6.5rem' }}
-    >
-      <div className="max-9xl mx-auto flex flex-col gap-3 text-center text-xs sm:text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-0">
-        <div className="flex items-center justify-center gap-2 sm:justify-start" style={{ fontFamily: "Kanit, sans-serif",fontWeight: 600 }}>
-          <Mail size={16} />
-          <span>info@storiesforu.com</span>
-        </div>
-        <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 lg:gap-8">
-          {BLOG_FEATURE_ENABLED &&
-            (onNavigate ? (
-              <button
-                type="button"
-                onClick={() => onNavigate('blogs')}
-                className="hover:text-gray-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454] rounded-md px-1"
-              >
-                BLOGS
-              </button>
-            ) : (
-              <a href="#blogs" className="hover:text-gray-300 transition-colors">
-                BLOGS
+   <div className="header-top d-block bg-dark text-white py-2">
+  <div className="container">
+    <div className="header-top-wrapper d-flex justify-content-between align-items-center">
+
+      {/* LEFT SECTION — EMAIL */}
+      <div className="header-top-left">
+        <div className="header-top-contact">
+          <ul className="list-unstyled mb-0 d-flex align-items-center">
+            <li className="me-3">
+              <a href="mailto:info@storiesforu.com" className="text-white text-decoration-none">
+                <i className="far fa-envelope-open me-1"></i>
+                info@storiesforu.com
               </a>
-            ))}
-          {onNavigate ? (
-            <button
-              type="button"
-              onClick={() => onNavigate('contact')}
-              className="hover:text-gray-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454] rounded-md px-1"
-            >
-              SUPPORT
-            </button>
-          ) : (
-            <a href="#support" className="hover:text-gray-300 transition-colors">
-              SUPPORT
-            </a>
-          )}
-          {onNavigate ? (
-            <button
-              type="button"
-              onClick={() => onNavigate('faqs')}
-              className="hover:text-gray-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454] rounded-md px-1"
-            >
-              FAQS
-            </button>
-          ) : (
-            <a href="#faqs" className="hover:text-gray-300 transition-colors">
-              FAQS
-            </a>
-          )}
-          {userSession ? (
-            <button
-              type="button"
-              onClick={handleNavigateProfile}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-sm font-semibold text-[#133a27] shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454]"
-              aria-label="Open your profile dashboard"
-            >
-              {accountInitial}
-            </button>
-          ) : onNavigate ? (
-            <button
-              type="button"
-              onClick={() => onNavigate('login')}
-              className="hover:text-gray-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f5c454] rounded-md px-1"
-            >
-              LOGIN
-            </button>
-          ) : (
-            <a href="#login" className="hover:text-gray-300 transition-colors">
-              LOGIN
-            </a>
-          )}
+            </li>
+          </ul>
         </div>
       </div>
+
+      {/* RIGHT SECTION — LINKS */}
+      <div className="header-top-right">
+        <div className="header-top-settings">
+          <ul className="nav align-items-center justify-content-end">
+
+            {/* BLOGS */}
+            {BLOG_FEATURE_ENABLED &&
+              (onNavigate ? (
+                <li className="nav-item">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('blogs')}
+                    className="nav-link text-white p-0 ms-3"
+                  >
+                    Blogs
+                  </button>
+                </li>
+              ) : (
+                <li className="nav-item">
+                  <a href="#blogs" className="nav-link text-white p-0 ms-3">Blogs</a>
+                </li>
+              ))}
+
+            {/* SUPPORT */}
+            <li className="nav-item">
+              {onNavigate ? (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('contact')}
+                  className="nav-link text-white p-0 "
+                >
+                  Support
+                </button>
+              ) : (
+                <a href="#support" className="nav-link text-white p-0 ">Support</a>
+              )}
+            </li>
+
+            {/* FAQS */}
+            <li className="nav-item">
+              {onNavigate ? (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('faqs')}
+                  className="nav-link text-white p-0 "
+                >
+                  Faqs
+                </button>
+              ) : (
+                <a href="#faqs" className="nav-link text-white p-0 ">Faqs</a>
+              )}
+            </li>
+
+            {/* LOGIN / PROFILE */}
+            <li className="nav-item">
+              {userSession ? (
+                <button
+                  type="button"
+                  onClick={handleNavigateProfile}
+                  className="btn btn-light rounded-circle fw-bold text-dark "
+                  style={{ width: "35px", height: "35px" }}
+                >
+                  {accountInitial}
+                </button>
+              ) : onNavigate ? (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('login')}
+                  className="nav-link text-white p-0 "
+                >
+                  Login
+                </button>
+              ) : (
+                <a href="#login" className="nav-link text-white p-0 ">Login</a>
+              )}
+            </li>
+
+          </ul>
+        </div>
+      </div>
+
     </div>
+  </div>
+</div>
+
   );
 };
 
