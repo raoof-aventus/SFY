@@ -12,7 +12,7 @@ export function Step5({ orderData, onNext, onBack }: Step5Props) {
 
   return (
     <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
-      <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive' }}>
+      <h2 className="text-2xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive', fontSize:'1.3rem', lineHeight:'2.25rem' }}>
         Step 5: Review &amp; Confirm
       </h2>
 
@@ -38,7 +38,7 @@ export function Step5({ orderData, onNext, onBack }: Step5Props) {
           <span className="font-semibold" style={{ fontFamily: 'cursive' }}>
             Special Note:
           </span>
-          <p className="mt-1 text-gray-700 whitespace-pre-wrap" style={{ fontFamily: 'cursive' }}>
+          <p className="mt-1 text-gray-700 break-words whitespace-normal" style={{ fontFamily: 'cursive' }}>
             {orderData.storyDescription || '—'}
           </p>
         </div>

@@ -24,9 +24,9 @@ const imageTypeOptions: Array<{ type: ImageType; label: string }> = [
 ];
 
 const childAgeGroupOptions = [
-  { value: 2, label: '2-5' },
-  { value: 6, label: '6-9' },
-  { value: 10, label: '10-12' },
+  { value: 2, label: '2-5 Years' },
+  { value: 6, label: '6-9 Years' },
+  { value: 10, label: '10-12 Years' },
 ];
 
 const adultAgeGroupOptions = [{ value: 13, label: '13+ (Adult)' }];
@@ -83,7 +83,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
       : [];
 
   return (
-    <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8  w-full">
+    <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8  w-full">
       <h2 className="text-3xl sm:text-4xl mb-8" style={{
   fontFamily: "'Caveat', cursive",
   fontWeight: 700,

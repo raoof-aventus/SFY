@@ -25,7 +25,7 @@ export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props
   const canProceed = Boolean(orderData.coverColor);
 
   return (
-    <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
+    <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
       <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'caveat, cursive', fontWeight: '700' }}>
         Step 3: Choose Color
       </h2>
@@ -34,22 +34,23 @@ export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props
         <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'caveat, cursive',fontWeight: '700'  }}>
           Select Cover Color*
         </label>
-        <div className=""style={{display:'flex', gap:'10px'}}>
-          {colors.map((color) => (
-            <button
-              key={color}
-              type="button"
-              onClick={() => updateOrderData({ coverColor: color })}
-              className={`w-12 h-12 rounded-full border-2 transition-all ${
-                orderData.coverColor === color
-                  ? 'border-[#1a4d3f] ring-1 ring-[#1a4d3f] ring-offset-2 scale-110'
-                  : 'border-[#d7e3db] hover:border-[#1a4d3f] hover:scale-105'
-              }`}
-              style={{ backgroundColor: color, maxWidth:'150px' }}
-              title={color}
-            />
-          ))}
-        </div>
+        <div className="flex gap-3 flex-wrap max-sm:gap-2 max-sm:justify-start" style={{ display:'flex', gap:"0.5rem" }}>
+  {colors.map((color) => (
+    <button
+      key={color}
+      type="button"
+      onClick={() => updateOrderData({ coverColor: color })}
+      className={`w-12 h-12 max-sm:w-10 max-sm:h-10 rounded-full border-2 transition-all ${
+        orderData.coverColor === color
+          ? 'border-[#1a4d3f] ring-1 ring-[#1a4d3f] ring-offset-2 scale-110'
+          : 'border-[#d7e3db] hover:border-[#1a4d3f] hover:scale-105'
+      }`}
+      style={{ backgroundColor: color }}
+      title={color}
+    />
+  ))}
+</div>
+
         {/* {orderData.coverColor && (
           // <p className="mt-4 text-sm text-gray-600" style={{ fontFamily: 'cursive' }}>
           //   Selected colour: {orderData.coverColor}
