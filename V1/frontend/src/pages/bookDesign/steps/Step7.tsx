@@ -117,7 +117,7 @@ const PAGE_PRICE_MAP: Record<number, number> = {
 const AVAILABLE_PAGE_OPTIONS = Object.keys(PAGE_PRICE_MAP)
   .map(Number)
   .sort((a, b) => a - b);
-const ADDITIONAL_PAGE_PRICE = 50;
+const ADDITIONAL_PAGE_PRICE = 60;
 const FIRST_ORDER_PROMO_CODE = 'FIRSTUSER10';
 const FIRST_ORDER_DISCOUNT_RATE = 0.1;
 

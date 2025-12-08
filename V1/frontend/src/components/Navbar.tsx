@@ -1,5 +1,5 @@
 import { useState, useEffect, type CSSProperties } from 'react';
-import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
+import {  ChevronDown, Menu, X } from 'lucide-react';
 import lightModeLogo from '../assets/logo.png';
 import { fetchOccasions } from '../api/occasions';
 
@@ -47,7 +47,7 @@ const defaultOccasionLinks = [
 const sortOccasionLinks = (links: { title: string; slug: string }[]) =>
   [...links].sort((a, b) => a.title.localeCompare(b.title));
 
-const recipientOptions = ['Mother', 'Children', 'Girlfriend', 'For Her', 'For Him', 'Friends', 'Grandparents', 'Father'];
+const recipientOptions = ['MOTHER','FATHER', 'CHILDREN', 'FRIENDS',  'GRANDPARENTS', 'FOR HER', 'FOR HIM',  ];
 
 const primaryLinks: { label: string; page: StaticNavbarPage }[] = [
   { label: 'Home', page: 'home' },
@@ -153,7 +153,11 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
         </button>
 
         {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-6 lg:gap-8">
+        <div className="hidden md:flex items-center gap-6 lg:gap-7"style={
+        {
+          gap:'1.1rem'
+        }
+        }>
           {primaryLinksBeforeDropdowns.map(({ label, page }) => (
             <button
               key={page}
@@ -233,16 +237,15 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
           ))}
 
           {/* Desktop CTAs */}
-          {ctaLinks.map(({ label, page }) => (
-            <button
-              key={page}
-              type="button"
-              onClick={() => handleNavigate(page)}
-              className="flex items-center gap-1 rounded-full bg-[#2d3b35] px-5 py-3 font-semibold text-white hover:bg-[#133a27]"
-            >
-              {label}
-              <ArrowRight size={18} />
-            </button>
+          {ctaLinks.map(({  }) => (
+            <div className="hero-btn"style={{fontFamily: '"Kanit", sans-serif',
+  fontStyle: 'normal',
+  fontSize: '16px',}}>
+                                <a href="/design/book" className="theme-btn">
+                                  Design Your Book{" "}
+                                  <i className="fa fa-arrow-right"></i>
+                                </a>
+                              </div>
           ))}
         </div>
       </div>

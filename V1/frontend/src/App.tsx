@@ -43,7 +43,7 @@ import {
 import { logUserActivity } from "./api/userActivity";
 import designBookPreviewImage01 from "./assets/design-your-book/01.png";
 import designBookPreviewImage02 from "./assets/design-your-book/02.png";
-import designBookPreviewImage03 from "./assets/design-your-book/03.jpg";
+import designBookPreviewImage03 from "./assets/design-your-book/03.png";
 import designBookPreviewImage04 from "./assets/design-your-book/04.png";
 import designBookPreviewImage05 from "./assets/design-your-book/05.png";
 import designBookPreviewImage06 from "./assets/design-your-book/06.png";
@@ -183,21 +183,25 @@ function MobileActionBar({
   onDesignBook,
 }: MobileActionBarProps) {
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#1b452f] bg-[#0f3725] px-4 py-3 shadow-[0_-6px_18px_rgba(0,0,0,0.15)] md:hidden">
-      <div className="mx-auto flex max-w-md items-center gap-3">
+    <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#1b452f] bg-[#0f3725] px-4 py-3 shadow-[0_-6px_18px_rgba(0,0,0,0.15)] md:hidden"style={{fontFamily: '"Kanit", sans-serif',
+  fontStyle: 'normal',
+  fontSize: '16px',}}>
+      <div className="mx-auto flex max-w-md items-center gap-1">
         <button
           type="button"
           onClick={onDesignBook}
-          className="flex-1 rounded-full bg-[#173c2a] py-3 text-center text-sm font-semibold text-white shadow-[0_8px_20px_rgba(0,0,0,0.2)] transition hover:bg-[#1d4d37]"
-        >
-          Design Your Book
+          className="theme-btn"style={{fontSize:'13px'}}>
+                                  Design Your Book{" "}
+                                  <i className="fa fa-arrow-right"></i>
+
         </button>
         <button
           type="button"
           onClick={onDesignAlbum}
-          className="flex-1 rounded-full border border-[#c0cda8] bg-white py-3 text-center text-sm font-semibold text-[#0f3725] shadow-[0_8px_20px_rgba(0,0,0,0.1)] transition hover:bg-[#f1f5eb]"
+          className="flex-1 rounded-full border border-[#c0cda8] bg[ #133a27] py-3 text-center text-sm font-semibold text-[#ffffff] shadow-[0_8px_20px_rgba(0,0,0,0.1)] transition hover:bg-[#23231e]"style={{fontSize:'13px'}}
         >
-          Design Your Album
+          Design Your Album{" "}
+                                  <i className="fa fa-arrow-right"></i>
         </button>
       </div>
     </div>
@@ -815,7 +819,7 @@ function AppContent() {
                                 role="region"
                                 aria-labelledby={triggerId}
                                 aria-hidden={!isActive}
-                                className={`px-6 pb-6 text-sm leading-relaxed text-[#6b7f7a] sm:px-10 ${
+                                className={`px-6 pt-1 pb-1 text-sm leading-relaxed text-[#6b7f7a] sm:px-10 ${
                                   isActive ? "block" : "hidden"
                                 }`}
                               >

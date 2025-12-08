@@ -199,13 +199,17 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
         </div>
       </section>
 
-      <section className="bg-[#f5eedc] py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <section className="bg-[#f5eedc] py-16 sm:py-20"style={{paddingTop:"5rem", paddingBottom:"1rem"}}>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"style={{maxWidth:'85rem'}}>
           <div className="grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,7fr)] lg:items-start">
             <div className="space-y-6 text-center lg:text-left">
               <h3
-                className="text-base font-semibold uppercase tracking-[0.3em] text-[#23231e] sm:text-lg lg:text-xl"
-                style={{ fontFamily: 'Pacifico, cursive' }}
+                className=""
+                style={{  letterSpacing: "1px",
+  fontSize: "22px",
+  color: "#23231e",
+  position: "relative",
+  fontFamily: '"Pacifico", cursive', }}
               >
                 How Love Flows
               </h3>
@@ -259,12 +263,12 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
         <section className="mx-auto mt-16 w-full max-w-5xl px-4 sm:px-6 lg:px-0">
           <header className="mb-8 text-center">
             <h3
-              className="text-base font-semibold uppercase tracking-[0.3em] text-[#6b7f7a] sm:text-lg"
+              className="site-title-tagline"
               style={{ fontFamily: '"Pacifico", cursive' }}
             >
               Faq's
             </h3>
-            <h3 className="mt-3 text-3xl font-serif text-[#133a27] sm:text-4xl">Your Questions, Answered With Love</h3>
+            <h3 className="site-title my-3">Your Questions, Answered With Love</h3>
           </header>
           <div className="space-y-4">
             {faqs.map((faq, index) => {
@@ -280,10 +284,17 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
                   <button
                     type="button"
                     className="flex w-full items-center justify-between gap-4 text-left"
+                    
                     onClick={() => setActiveFaqIndex(isActive ? null : index)}
                     aria-expanded={isActive}
                     aria-controls={answerId}
-                  >
+                  style={{borderRadius: "8px",
+  background: "transparent",
+  fontWeight: 700,
+  fontSize: "18px",
+  color: "#133a27",
+  boxShadow: "none",
+  padding: "7px 20px",}}>
                     <span className="text-base font-semibold text-[#133a27]">{faq.question}</span>
                     <ChevronDown
                       className={`h-5 w-5 text-[#133a27] transition-transform ${isActive ? 'rotate-180' : ''}`}
