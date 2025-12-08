@@ -4,89 +4,76 @@ type PrivacyPolicyPageProps = {
 
 const PrivacyPolicyPage = ({ onNavigateHome }: PrivacyPolicyPageProps) => {
   return (
-    <main id="privacy" className="bg-[#f4efdc] py-16 px-4 sm:px-6">
-      <div className="max-w-5xl mx-auto space-y-12">
-        <header className="text-center space-y-3">
-          <h1 className="text-3xl sm:text-4xl font-serif text-[#133a27]">Privacy &amp; Trust</h1>
-          <p className="text-sm sm:text-base text-[#6b7f7a]">
-            Your privacy and trust are our top priority. The photos, notes, and personal details you share are used only
-            to create and deliver your personalised storybooks and albums.
-          </p>
-        </header>
+    <main id="privacy" >
+ 
+        <div className="about-area privacypoliy py-120  bg-white">
+           
+            <section className="container ">
+                <div className="row justify-content-center align-items-center">
+                 <div className="col-md-10">
+  <h2 className="section-title">Privacy & Trust</h2>
+  <p className="sub-title">
+    Your privacy and trust are our top priority. The photos, notes, and personal details you share are used only to create and deliver your personalized storybooks and albums.
+  </p>
 
-        <section className="space-y-8 text-sm sm:text-base text-[#2d3b35] leading-relaxed">
-          <div className="space-y-3">
-            <h2 className="text-2xl font-serif text-[#133a27]">What We Collect</h2>
-            <ul className="list-disc list-inside space-y-2">
-              <li>Name, email, phone, and delivery address.</li>
-              <li>Photos, captions, and text you upload.</li>
-              <li>Payment info (securely processed, never stored by us).</li>
-              <li>Basic technical data (cookies, IP address, browser type).</li>
-            </ul>
-          </div>
+  <div  >
+    <h4  >What We Collect</h4>
+    <ul className="list-unstyled">
+      <li><p>Name, email, phone, and delivery address</p></li>
+      <li><p>Photos, captions, and text you upload</p></li>
+      <li><p>Payment info (securely processed, never stored by us)</p></li>
+      <li><p>Basic technical data (cookies, IP address, browser type)</p></li>
+    </ul>
+  </div>
 
-          <div className="space-y-3">
-            <h2 className="text-2xl font-serif text-[#133a27]">How We Use It</h2>
-            <ul className="list-disc list-inside space-y-2">
-              <li>To design and deliver your personalised product.</li>
-              <li>To keep you updated about your order.</li>
-              <li>To improve our services and website.</li>
-              <li>To share offers (only if you opt in).</li>
-            </ul>
-          </div>
+  <div  >
+    <h4  >How We Use It</h4>
+    <ul className="list-unstyled">
+      <li><p>To design and deliver your personalized product</p></li>
+      <li><p>To keep you updated about your order</p></li>
+      <li><p>To improve our services and website</p></li>
+      <li><p>To share offers (only if you opt in)</p></li>
+    </ul>
+  </div>
 
-          <div className="space-y-3">
-            <h2 className="text-2xl font-serif text-[#133a27]">Delivery Time</h2>
-            <p>All orders are carefully crafted and delivered within 7&ndash;10 business days after design confirmation.</p>
-          </div>
+  <div  >
+    <h4  >Delivery Time</h4>
+    <p>All orders are carefully crafted and delivered within <strong>7–10 business days</strong> after design confirmation.</p>
+  </div>
 
-          <div className="space-y-3">
-            <h2 className="text-2xl font-serif text-[#133a27]">How We Protect Your Data</h2>
-            <ul className="list-disc list-inside space-y-2">
-              <li>Secure servers and SSL encryption.</li>
-              <li>Trusted payment gateways.</li>
-              <li>We never sell or trade your personal data.</li>
-            </ul>
-          </div>
+  <div  >
+    <h4  >How We Protect Your Data</h4>
+    <ul className="list-unstyled">
+      <li><p>Secure servers & SSL encryption</p></li>
+      <li><p>Trusted payment gateways</p></li>
+      <li><p>We never sell or trade your personal data</p></li>
+    </ul>
+  </div>
 
-          <div className="space-y-3">
-            <h2 className="text-2xl font-serif text-[#133a27]">Your Rights</h2>
-            <p>
-              Once your order is delivered, all shared photos and content are deleted from our system. Only your name,
-              email, and contact info may be retained for newsletters or offers if you choose to receive them.
-            </p>
-          </div>
+  <div  >
+    <h4  >Your Rights</h4>
+    <p>Once your order is delivered, all shared photos and content are deleted from our system. Only your name, email, and contact info may be retained for newsletters or offers (if you choose to receive them).
+    </p>
+  </div>
 
-          <div className="space-y-3">
-            <h2 className="text-2xl font-serif text-[#133a27]">Content Storage</h2>
-            <p>
-              Your photos and content are stored securely during the order process and automatically deleted after
-              delivery. If you prefer, you may request deletion earlier.
-            </p>
-          </div>
+  <div  >
+    <h4  >Content Storage</h4>
+    <p>
+      Your photos and content are stored securely during the order process and automatically deleted after delivery. If you prefer, you may also request deletion earlier.
+    </p>
+  </div>
 
-          <div className="space-y-3">
-            <h2 className="text-2xl font-serif text-[#133a27]">Contact Us</h2>
-            <p>
-              2nd floor, Aparna Astute, Jubilee Hills Road No. 79, Hyderabad &ndash; 500033
-              <br />
-              <a href="mailto:info@storiesforu.com" className="text-[#133a27] underline hover:text-[#0f2a20]">
-                info@storiesforu.com
-              </a>
-            </p>
-          </div>
-        </section>
+  <div  >
+    <h4  >Contact Us</h4>
+    <p>2nd floor, Aparna astute, Jubileehills road no: 79 , Hyderabad - 500033</p>
+    <p>📧 <a href="mailto:info@storiesforu.com">info@storiesforu.com</a></p>
+  </div>
+</div>
 
-        <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={onNavigateHome}
-            className="text-sm font-semibold text-[#133a27] underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] rounded-full px-4 py-2"
-          >
-            Back to Home
-          </button>
+                </div>
+</section>
+
         </div>
-      </div>
     </main>
   );
 };

@@ -96,6 +96,21 @@ const verifyPassword = (password, hash, salt) => {
 
 const normalizeEmail = (value) => value.trim().toLowerCase();
 
+async function columnExists(tableName, columnName) {
+  const [rows] = await pool.query(
+    `
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = DATABASE()
+      AND table_name = ?
+      AND column_name = ?
+    LIMIT 1
+    `,
+    [tableName, columnName]
+  );
+  return rows.length > 0;
+}
+
 async function ensureAdminAccessReady() {
   await ensureTable(`
     CREATE TABLE IF NOT EXISTS admin_users (
@@ -163,11 +178,35 @@ async function ensureAdminAccessReady() {
       token CHAR(96) NOT NULL UNIQUE,
       metadata JSON NULL,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      expires_at TIMESTAMP NOT NULL,
+      expires_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       revoked_at TIMESTAMP NULL,
       CONSTRAINT admin_sessions_user_fk FOREIGN KEY (admin_user_id) REFERENCES admin_users(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
   `);
+
+  if (await columnExists("admin_sessions", "expires_at")) {
+    await pool.query(
+      `
+      UPDATE admin_sessions
+      SET expires_at = DATE_ADD(
+        COALESCE(
+          NULLIF(created_at, '0000-00-00 00:00:00'),
+          NOW()
+        ),
+        INTERVAL ? HOUR
+      )
+      WHERE expires_at IS NULL OR expires_at = '0000-00-00 00:00:00'
+      `,
+      [SESSION_TTL_HOURS]
+    );
+
+    await pool.query(
+      `
+      ALTER TABLE admin_sessions
+      MODIFY COLUMN expires_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      `
+    );
+  }
 
   await pool.query("ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS password_hash TEXT NULL");
   await pool.query("ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS password_salt TEXT NULL");
@@ -175,7 +214,7 @@ async function ensureAdminAccessReady() {
   await pool.query("ALTER TABLE admin_sessions ADD COLUMN IF NOT EXISTS token CHAR(96) NOT NULL UNIQUE AFTER admin_user_id");
   await pool.query("ALTER TABLE admin_sessions ADD COLUMN IF NOT EXISTS metadata JSON NULL AFTER token");
   await pool.query("ALTER TABLE admin_sessions ADD COLUMN IF NOT EXISTS created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER metadata");
-  await pool.query("ALTER TABLE admin_sessions ADD COLUMN IF NOT EXISTS expires_at TIMESTAMP NOT NULL AFTER created_at");
+  await pool.query("ALTER TABLE admin_sessions ADD COLUMN IF NOT EXISTS expires_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER created_at");
   await pool.query("ALTER TABLE admin_sessions ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMP NULL AFTER expires_at");
 
   await seedAdminAccess();

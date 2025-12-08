@@ -90,7 +90,7 @@ const AboutPage = () => {
                                     </div>
                                     <div className="brandTitle">Pricing</div>
                                     <div className="brandDescription desktop">
-                                     Starting from ₹1999/-
+                                     Starting from ₹2999/- and enjoy an exclusive 10% off on your first order!
                                     </div>
                         </div>
                     </div>
