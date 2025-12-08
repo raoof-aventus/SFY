@@ -805,7 +805,15 @@ function AppContent() {
                                 <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#f0e7cf] text-lg font-semibold text-[#133a27]">
                                   ?
                                 </span>
-                                <span className="flex-1 text-left text-lg font-semibold text-[#133a27]">
+                                <span className="flex-1 text-left text-lg font-semibold text-[#133a27]"style={{  borderRadius: "8px",
+    background: "transparent",
+    fontWeight: 640,
+    fontFamily: "'Playfair Display', serif",
+    fontSize: "18px",
+    color: "#133a27",
+    boxShadow: "none",
+    padding: "7px 20px",
+    cursor: "pointer",}}>
                                   {faq.question}
                                 </span>
                                 <ChevronDown
@@ -822,8 +830,10 @@ function AppContent() {
                                 className={`px-6 pt-1 pb-1 text-sm leading-relaxed text-[#6b7f7a] sm:px-10 ${
                                   isActive ? "block" : "hidden"
                                 }`}
-                              >
+                              ><p>
+
                                 {faq.answer}
+                              </p>
                               </div>
                             </div>
                           );
