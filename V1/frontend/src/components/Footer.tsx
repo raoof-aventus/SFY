@@ -85,7 +85,7 @@ const Footer = () => {
                 <div className="row">
                     <div className="col-md-4 align-self-center d-md-block d-none">
                         <p className="copyright-text">
-                            &copy; Copyright <span id="date"></span> <a href="#"> Stories For You </a> All Rights Reserved.
+                            &copy; Copyright 2025 <span id="date"></span> <a href="#"> Stories For You </a> All Rights Reserved.
                         </p>
                     </div>
                     <div className="col-md-4">

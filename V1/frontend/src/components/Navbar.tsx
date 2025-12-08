@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type CSSProperties } from 'react';
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import lightModeLogo from '../assets/logo.png';
 import { fetchOccasions } from '../api/occasions';
@@ -32,6 +32,12 @@ type NavbarProps = {
 const linkBase =
   'text-[#133a27] font-semibold hover:text-[#2d6b4e] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] focus-visible:ring-offset-[#f4efdc] rounded-md px-1 dark:text-slate-200 dark:hover:text-white dark:focus-visible:ring-slate-200 dark:focus-visible:ring-offset-slate-900';
 
+const activeLinkStyle: CSSProperties = {
+  fontFamily: "'Kanit', sans-serif",
+  fontSize: '16px',
+  color: '#133a27',
+};
+
 const defaultOccasionLinks = [
   { title: 'Anniversary', slug: 'anniversary' },
   { title: 'Birthday', slug: 'birthday' },
@@ -64,6 +70,10 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
   const [occasionLinks, setOccasionLinks] = useState(sortOccasionLinks(defaultOccasionLinks));
 
    const isOccasionActive = activePage === 'occasion';
+  const isRecipientsActive = openMenu === 'recipients' || mobileSubMenu === 'recipients';
+
+  const getPrimaryLinkStyle = (page: StaticNavbarPage) => (activePage === page ? activeLinkStyle : undefined);
+  const getOccasionStyle = () => (isOccasionActive || openMenu === 'occasions' || mobileSubMenu === 'occasions' ? activeLinkStyle : undefined);
 
   const closeMobileMenu = () => {
     setMobileOpen(false);
@@ -145,7 +155,13 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
         {/* Desktop Menu */}
         <div className="hidden md:flex items-center gap-6 lg:gap-8">
           {primaryLinksBeforeDropdowns.map(({ label, page }) => (
-            <button key={page} type="button" onClick={() => handleNavigate(page)} className={linkBase}>
+            <button
+              key={page}
+              type="button"
+              onClick={() => handleNavigate(page)}
+              className={linkBase}
+              style={getPrimaryLinkStyle(page)}
+            >
               {label.toUpperCase()}
             </button>
           ))}
@@ -156,7 +172,7 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
             onMouseEnter={() => setOpenMenu('occasions')}
             onMouseLeave={() => setOpenMenu(null)}
           >
-            <button type="button" className={`${linkBase} inline-flex items-center gap-1`}>
+            <button type="button" className={`${linkBase} inline-flex items-center gap-1`} style={getOccasionStyle()}>
               OCCASIONS <ChevronDown size={16} />
             </button>
             {openMenu === 'occasions' && (
@@ -181,7 +197,11 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
             onMouseEnter={() => setOpenMenu('recipients')}
             onMouseLeave={() => setOpenMenu(null)}
           >
-            <button type="button" className={`${linkBase} inline-flex items-center gap-1`}>
+            <button
+              type="button"
+              className={`${linkBase} inline-flex items-center gap-1`}
+              style={isRecipientsActive ? activeLinkStyle : undefined}
+            >
               RECIPIENTS <ChevronDown size={16} />
             </button>
             {openMenu === 'recipients' && (
@@ -201,7 +221,13 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
           </div>
 
           {primaryLinksAfterDropdowns.map(({ label, page }) => (
-            <button key={page} type="button" onClick={() => handleNavigate(page)} className={linkBase}>
+            <button
+              key={page}
+              type="button"
+              onClick={() => handleNavigate(page)}
+              className={linkBase}
+              style={getPrimaryLinkStyle(page)}
+            >
               {label.toUpperCase()}
             </button>
           ))}
@@ -225,7 +251,13 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
       {mobileOpen && (
         <div className="absolute left-0 top-full z-40 w-full space-y-3 border-t bg-[#f4efdc] pt-4 pb-6 shadow-lg md:hidden">
           {primaryLinksBeforeDropdowns.map(({ label, page }) => (
-            <button key={page} type="button" onClick={() => handleNavigate(page)} className="block w-full px-4 py-2 text-left font-semibold">
+            <button
+              key={page}
+              type="button"
+              onClick={() => handleNavigate(page)}
+              className="block w-full px-4 py-2 text-left font-semibold"
+              style={getPrimaryLinkStyle(page)}
+            >
               {label}
             </button>
           ))}
@@ -236,6 +268,7 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
               type="button"
               onClick={() => toggleMobileSubMenu('occasions')}
               className="block w-full px-4 py-2 text-left font-semibold flex justify-between items-center"
+              style={getOccasionStyle()}
             >
               Occasions
               <ChevronDown size={16} className={`${mobileSubMenu === 'occasions' ? 'rotate-180' : ''} transition-transform`} />
@@ -258,6 +291,7 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
               type="button"
               onClick={() => toggleMobileSubMenu('recipients')}
               className="block w-full px-4 py-2 text-left font-semibold flex justify-between items-center"
+              style={isRecipientsActive ? activeLinkStyle : undefined}
             >
               Recipients
               <ChevronDown size={16} className={`${mobileSubMenu === 'recipients' ? 'rotate-180' : ''} transition-transform`} />
@@ -275,7 +309,13 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
           </div>
 
           {primaryLinksAfterDropdowns.map(({ label, page }) => (
-            <button key={page} type="button" onClick={() => handleNavigate(page)} className="block w-full px-4 py-2 text-left font-semibold">
+            <button
+              key={page}
+              type="button"
+              onClick={() => handleNavigate(page)}
+              className="block w-full px-4 py-2 text-left font-semibold"
+              style={getPrimaryLinkStyle(page)}
+            >
               {label}
             </button>
           ))}
