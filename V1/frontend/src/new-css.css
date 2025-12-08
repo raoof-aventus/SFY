@@ -9,12 +9,12 @@
 }
 
 .hero-single {
-  background-color: #133a27;
-  padding-top: 90px;
-  padding-bottom: 90px;
-  background-repeat: no-repeat;
-  background-position: right center; /* Position image to right */
-  background-size: 50% 100%; /* Cover 50% width & full height */
+  background: #133a27;
+  padding-top: 50px;
+  padding-bottom: 50px;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -30,7 +30,7 @@
   height: 100%;
   right: 0;
   top: 0;
-  
+  background: #f4efdc;
   z-index: -1;
 }
 

@@ -369,10 +369,8 @@ function AppContent() {
                   className="hero-slider2"
                 >
                   {/* Slide 1 */}
-                  <SwiperSlide>
-                    <div className="hero-single"  id="sliderbanner1"
-                   style={{ backgroundImage: `url(${designBookPreviewImage01})` }}
- >
+                   <SwiperSlide>
+                    <div className="hero-single">
                       <div className="container">
                         <div className="row align-items-center">
                           <div className="col-md-6 col-lg-6 order-md-1 order-2">
@@ -381,7 +379,7 @@ function AppContent() {
                                 Welcome To Stories For You!
                               </h6>
                               <h1 className="hero-title">
-                                Your Moments, Your <br></br>Masterpiece
+                                Your Moments, Your Masterpiece
                               </h1>
                               <p>
                                 Design a book that captures your memories, all
@@ -396,7 +394,14 @@ function AppContent() {
                             </div>
                           </div>
 
-                         
+                          <div className="col-md-6 col-lg-6 order-md-2 order-1">
+                            <div className="hero-img">
+                              <img
+                                src={designBookPreviewImage01}
+                                alt="slide1"
+                              />
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -404,7 +409,7 @@ function AppContent() {
 
                   {/* Slide 2 */}
                   <SwiperSlide>
-                    <div className="hero-single" style={{ backgroundImage: `url(${designBookPreviewImage02})` }}  id="sliderbanner2">
+                    <div className="hero-single">
                       <div className="container">
                         <div className="row align-items-center">
                           <div className="col-md-6 col-lg-6 order-md-1 order-2">
@@ -413,7 +418,7 @@ function AppContent() {
                                 Welcome To Stories For You!
                               </h6>
                               <h1 className="hero-title">
-                                Capture. Create.<br></br> Cherish.
+                                Capture. Create. Cherish.
                               </h1>
                               <p>
                                 Turn precious memories into a timeless album in
@@ -428,7 +433,14 @@ function AppContent() {
                             </div>
                           </div>
 
-                          
+                          <div className="col-md-6 col-lg-6 order-md-2 order-1">
+                            <div className="hero-img">
+                              <img
+                                src={designBookPreviewImage02}
+                                alt="slide2"
+                              />
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
