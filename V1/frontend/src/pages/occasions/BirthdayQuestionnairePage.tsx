@@ -8,6 +8,7 @@ import {
   BirthdayQuestionnaireAnswers,
 } from './birthdayQuestionnaireData';
 import { submitQuestionnaire } from './questionnaireApi';
+import { persistOccasionAnswers } from '../../utils/designFlowAnswers';
 
 const QUESTIONNAIRE_SOURCE = 'birthday-occasions';
 
@@ -51,6 +52,14 @@ const BirthdayQuestionnairePage = ({ onDesignBook }: BirthdayQuestionnairePagePr
         userId: session?.id,
       });
 
+      persistOccasionAnswers({
+        occasion: 'birthday',
+        answers: BIRTHDAY_QUESTION_FIELDS.map(({ id, label }) => ({
+          id: String(id),
+          question: label,
+          answer: answers[id],
+        })),
+      });
       setAnswers({ ...BIRTHDAY_INITIAL_ANSWERS });
       onDesignBook();
     } catch (error) {

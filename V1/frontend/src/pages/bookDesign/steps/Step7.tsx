@@ -5,49 +5,17 @@ import { resolveApiUrl } from '../../../utils/apiBase';
 import { appendOrderReceipt, type OrderDataReceiptSnapshot } from '../../../utils/orderReceipt';
 import { loadUserSession } from '../../../utils/userSession';
 import { OrderData, UpdateOrderDataFn } from '../types';
+import type { OccasionAnswersSnapshot } from '../../../utils/designFlowAnswers';
+import type { RazorpaySuccessResponse } from '../../../types/razorpay';
 
 type Step7Props = {
   orderData: OrderData;
   updateOrderData: UpdateOrderDataFn;
   onBack: () => void;
   onNavigateHome?: () => void;
+  questionnaireAnswers?: OccasionAnswersSnapshot | null;
+  onClearQuestionnaireAnswers?: () => void;
 };
-
-type RazorpaySuccessResponse = {
-  razorpay_payment_id: string;
-  razorpay_order_id: string;
-  razorpay_signature: string;
-};
-
-type RazorpayOptions = {
-  key: string;
-  amount: number;
-  currency: string;
-  order_id: string;
-  name: string;
-  description: string;
-  prefill?: {
-    name?: string;
-    email?: string;
-    contact?: string;
-  };
-  notes?: Record<string, string>;
-  handler: (response: RazorpaySuccessResponse) => void;
-  theme?: {
-    color?: string;
-  };
-};
-
-type RazorpayInstance = {
-  open: () => void;
-  on: (event: string, handler: (response: unknown) => void) => void;
-};
-
-declare global {
-  interface Window {
-    Razorpay?: new (options: RazorpayOptions) => RazorpayInstance;
-  }
-}
 
 const RAZORPAY_SCRIPT_ID = 'razorpay-checkout-js';
 const RAZORPAY_SCRIPT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
@@ -152,7 +120,14 @@ const buildShippingAddress = (orderData: OrderData): string => {
     .join(', ');
 };
 
-export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: Step7Props) {
+export function Step7({
+  orderData,
+  updateOrderData,
+  onBack,
+  onNavigateHome,
+  questionnaireAnswers,
+  onClearQuestionnaireAnswers,
+}: Step7Props) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [shouldNavigateHome, setShouldNavigateHome] = useState(false);
@@ -352,11 +327,12 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
         snapshot,
       });
       setOrderPlaced(true);
+      onClearQuestionnaireAnswers?.();
       if (onNavigateHome) {
         setShouldNavigateHome(true);
       }
     },
-    [orderData, onNavigateHome, payableAmount]
+    [orderData, onNavigateHome, payableAmount, onClearQuestionnaireAnswers]
   );
 
   useEffect(() => {
@@ -535,7 +511,8 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
     ? orderData.storyDescription
     : 'Share what should happen in the story, any character quirks, and special moments to highlight.';
 
-  const photosToShow = orderData.photos.slice(0, 12);
+  const photosToShow = orderData.photos;
+  const hasQuestionnaireAnswers = Boolean(questionnaireAnswers?.answers?.length);
 
   return (
     
@@ -884,7 +861,24 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
                     </p>
                   </div>
                 </div>
+               {hasQuestionnaireAnswers && (
+                <div className="rounded-3xl border border-[#d7e3db] shadow-sm overflow-hidden">
+                  <div className="bg-[#0f3a2b] px-6 py-3 text-white font-semibold text-lg">Review Your Answers</div>
+                  <div className="px-6 py-6 space-y-4 text-sm text-[#1b4036]" style={{ fontFamily: 'cursive' }}>
+                    {questionnaireAnswers?.answers.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="rounded-2xl border border-[#e6efe4] bg-[#f9f7ee] px-4 py-3 shadow-sm"
+                      >
+                        <p className="text-base font-semibold text-[#0f3a2b]">{entry.question}</p>
+                        <p className="mt-1 text-[#374d43]">{entry.answer?.trim() ? entry.answer : '—'}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )} 
               </div>
+              
 
               <div className="rounded-3xl border border-[#d7e3db] shadow-sm overflow-hidden bg-white mt-4">
                 <div className="bg-[#0f3a2b] px-6 py-3 text-white font-semibold text-lg">Uploaded Photos</div>
@@ -894,19 +888,21 @@ export function Step7({ orderData, updateOrderData, onBack, onNavigateHome }: St
                       Upload photos earlier in the flow to see them here once they are ready.
                     </p>
                   ) : (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                      {photosToShow.map((photo) => (
-                        <div
-                          key={photo.id}
-                          className="w-full aspect-square rounded-2xl border border-[#d7e3db] bg-[#f6f6f6] overflow-hidden"
-                        >
-                          <img
-                            src={photo.url}
-                            alt={photo.originalFileName ?? 'Uploaded photo'}
-                            className="h-full w-full object-cover"
-                          />
-                        </div>
-                      ))}
+                    <div className="max-h-[420px] overflow-y-auto pr-1">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                        {photosToShow.map((photo) => (
+                          <div
+                            key={photo.id}
+                            className="w-full aspect-square rounded-2xl border border-[#d7e3db] bg-[#f6f6f6] overflow-hidden"
+                          >
+                            <img
+                              src={photo.url}
+                              alt={photo.originalFileName ?? 'Uploaded photo'}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>

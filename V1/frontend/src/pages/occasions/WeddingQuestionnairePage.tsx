@@ -9,6 +9,7 @@ import {
   WeddingQuestionnaireAnswers,
 } from './weddingQuestionnaireData';
 import { submitQuestionnaire } from './questionnaireApi';
+import { persistOccasionAnswers } from '../../utils/designFlowAnswers';
 
 const QUESTIONNAIRE_SOURCE = 'wedding-occasions';
 
@@ -59,6 +60,14 @@ const WeddingQuestionnairePage = ({ onDesignBook }: WeddingQuestionnairePageProp
       });
 
       markDesignFlow();
+      persistOccasionAnswers({
+        occasion: 'wedding',
+        answers: WEDDING_QUESTION_FIELDS.map(({ id, label }) => ({
+          id: String(id),
+          question: label,
+          answer: answers[id],
+        })),
+      });
       setAnswers({ ...WEDDING_INITIAL_ANSWERS });
       onDesignBook();
     } catch (error) {

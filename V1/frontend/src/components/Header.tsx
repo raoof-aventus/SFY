@@ -120,7 +120,13 @@ const Header = ({ onNavigate, userSession }: HeaderProps) => {
                   type="button"
                   onClick={handleNavigateProfile}
                   className="btn btn-light rounded-circle fw-bold text-dark "
-                  style={{ width: "35px", height: "35px" }}
+                  style={{
+                    width: '35px',
+                    height: '35px',
+                    background: '#fff',
+                    borderRadius: '50%',
+                    color: '#000',
+                  }}
                 >
                   {accountInitial}
                 </button>

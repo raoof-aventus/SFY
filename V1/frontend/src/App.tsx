@@ -541,7 +541,7 @@ function AppContent() {
                             <div className="brandTitle">Book Sizes</div>
                             <div className="brandDescription desktop">
                               Multiple standard &amp; availabe in custom sizes
-                              8*8 & 10*10 Inches
+                              8*8 Inches
                             </div>
                           </div>
                         </div>

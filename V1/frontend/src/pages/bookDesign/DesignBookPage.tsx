@@ -14,7 +14,11 @@ import { useProjectDraftPersist, DraftRecord } from '../../hooks/useProjectDraft
 import { loadUserSession, StoredUserSession } from '../../utils/userSession';
 import { projectDraftsBaseUrl } from '../dashboardHelpers';
 import { hydrateAssets, serializeAsset } from '../../types/media';
-
+import {
+  clearOccasionAnswers,
+  loadOccasionAnswers,
+  OccasionAnswersSnapshot,
+} from '../../utils/designFlowAnswers';
 
 type DesignBookPageProps = {
   onNavigateHome?: () => void;
@@ -57,6 +61,14 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
   const autosaveEnabled = Boolean(session?.id);
   const lastSavedRef = useRef<string>('');
   const [hasAutoLoadedLatestDraft, setHasAutoLoadedLatestDraft] = useState(false);
+  const [questionnaireAnswers, setQuestionnaireAnswers] = useState<OccasionAnswersSnapshot | null>(() =>
+    loadOccasionAnswers()
+  );
+
+  const handleClearQuestionnaireAnswers = useCallback(() => {
+    clearOccasionAnswers();
+    setQuestionnaireAnswers(null);
+  }, []);
 
   useEffect(() => {
     if (!session?.id || draftIdParam || hasAutoLoadedLatestDraft) {
@@ -214,10 +226,21 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
             updateOrderData={updateOrderData}
             onBack={goBack}
             onNavigateHome={onNavigateHome}
+            questionnaireAnswers={questionnaireAnswers}
+            onClearQuestionnaireAnswers={handleClearQuestionnaireAnswers}
           />
         );
     }
-  }, [currentStep, goBack, goNext, orderData, updateOrderData, onNavigateHome]);
+  }, [
+    currentStep,
+    goBack,
+    goNext,
+    orderData,
+    updateOrderData,
+    onNavigateHome,
+    questionnaireAnswers,
+    handleClearQuestionnaireAnswers,
+  ]);
 
   const isFinalStep = currentStep === 7;
   const showBookPreview = !isFinalStep && currentStep !== 6;

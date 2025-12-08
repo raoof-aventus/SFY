@@ -7,6 +7,7 @@ import { calculateAlbumPrice } from './pricing';
 import { resolveApiUrl } from '../../utils/apiBase';
 import { loadUserSession } from '../../utils/userSession';
 import { appendOrderReceipt } from '../../utils/orderReceipt';
+import type { RazorpaySuccessResponse } from '../../types/razorpay';
 
 type Step6PaymentGatewayProps = {
   builderState: BuilderState;
@@ -18,42 +19,6 @@ type Step6PaymentGatewayProps = {
 
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
-
-type RazorpaySuccessResponse = {
-  razorpay_payment_id: string;
-  razorpay_order_id: string;
-  razorpay_signature: string;
-};
-
-type RazorpayOptions = {
-  key: string;
-  amount: number;
-  currency: string;
-  order_id: string;
-  name: string;
-  description: string;
-  prefill?: {
-    name?: string;
-    email?: string;
-    contact?: string;
-  };
-  notes?: Record<string, string>;
-  handler: (response: RazorpaySuccessResponse) => void;
-  theme?: {
-    color?: string;
-  };
-};
-
-type RazorpayInstance = {
-  open: () => void;
-  on: (event: string, handler: (response: any) => void) => void;
-};
-
-declare global {
-  interface Window {
-    Razorpay?: new (options: RazorpayOptions) => RazorpayInstance;
-  }
-}
 
 const RAZORPAY_SCRIPT_ID = 'razorpay-checkout-js';
 const RAZORPAY_SCRIPT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
@@ -276,7 +241,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
         },
         notes,
         theme: { color: '#133a27' },
-        handler: (payload) => {
+        handler: (payload: RazorpaySuccessResponse) => {
           const updatedForm = {
             ...form,
             paymentProvider: 'razorpay',

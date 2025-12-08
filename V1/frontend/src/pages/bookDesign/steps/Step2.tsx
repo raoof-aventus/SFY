@@ -23,7 +23,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
         <div className=""style={{display: 'flex', gap:'20px' }}>
           {[
             { size: '8x8' as const, label: '(8" x 8")', heightClass: 'h-20', },
-            { size: '10x10' as const, label: '(10" x 10")', heightClass: 'h-24', },
+            // { size: '10x10' as const, label: '(10" x 10")', heightClass: 'h-24', },
           ].map(({ size, label, heightClass }) => (
             <button
               key={size}

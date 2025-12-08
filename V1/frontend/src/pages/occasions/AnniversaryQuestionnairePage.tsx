@@ -9,6 +9,7 @@ import {
   QuestionnaireAnswers,
 } from './anniversaryQuestionnaireData';
 import { submitQuestionnaire } from './questionnaireApi';
+import { persistOccasionAnswers } from '../../utils/designFlowAnswers';
 
 const QUESTIONNAIRE_SOURCE = 'anniversary-occasions';
 
@@ -59,6 +60,14 @@ const AnniversaryQuestionnairePage = ({ onDesignBook }: AnniversaryQuestionnaire
       });
 
       markDesignFlow();
+      persistOccasionAnswers({
+        occasion: 'anniversary',
+        answers: QUESTION_FIELDS.map(({ id, label }) => ({
+          id: String(id),
+          question: label,
+          answer: answers[id],
+        })),
+      });
       setAnswers({ ...INITIAL_ANSWERS });
       onDesignBook();
     } catch (error) {
