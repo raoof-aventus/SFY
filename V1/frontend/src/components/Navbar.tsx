@@ -33,10 +33,13 @@ const linkBase =
   'text-[#133a27] font-semibold hover:text-[#2d6b4e] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] focus-visible:ring-offset-[#f4efdc] rounded-md px-1 dark:text-slate-200 dark:hover:text-white dark:focus-visible:ring-slate-200 dark:focus-visible:ring-offset-slate-900';
 
 const defaultOccasionLinks = [
-  { title: 'Birthday', slug: 'birthday' },
   { title: 'Anniversary', slug: 'anniversary' },
+  { title: 'Birthday', slug: 'birthday' },
   { title: 'Wedding', slug: 'wedding' },
 ];
+
+const sortOccasionLinks = (links: { title: string; slug: string }[]) =>
+  [...links].sort((a, b) => a.title.localeCompare(b.title));
 
 const recipientOptions = ['Mother', 'Children', 'Girlfriend', 'For Her', 'For Him', 'Friends', 'Grandparents', 'Father'];
 
@@ -45,6 +48,8 @@ const primaryLinks: { label: string; page: StaticNavbarPage }[] = [
   { label: 'About Us', page: 'about' },
   { label: 'Contact Us', page: 'contact' },
 ];
+const primaryLinksBeforeDropdowns = primaryLinks.slice(0, 2);
+const primaryLinksAfterDropdowns = primaryLinks.slice(2);
 
 const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
   { label: 'Design Your Book', page: 'design-book' },
@@ -56,7 +61,7 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSubMenu, setMobileSubMenu] = useState<'occasions' | 'recipients' | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [occasionLinks, setOccasionLinks] = useState(defaultOccasionLinks);
+  const [occasionLinks, setOccasionLinks] = useState(sortOccasionLinks(defaultOccasionLinks));
 
    const isOccasionActive = activePage === 'occasion';
 
@@ -106,9 +111,9 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
             records.map((r) => [r.slug, { title: r.title, slug: r.slug }])
           ).values()
         );
-        setOccasionLinks(unique.length ? unique : defaultOccasionLinks);
+        setOccasionLinks(sortOccasionLinks(unique.length ? unique : defaultOccasionLinks));
       })
-      .catch(() => mounted && setOccasionLinks(defaultOccasionLinks));
+      .catch(() => mounted && setOccasionLinks(sortOccasionLinks(defaultOccasionLinks)));
     return () => {
       mounted = false;
     };
@@ -139,7 +144,7 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
 
         {/* Desktop Menu */}
         <div className="hidden md:flex items-center gap-6 lg:gap-8">
-          {primaryLinks.map(({ label, page }) => (
+          {primaryLinksBeforeDropdowns.map(({ label, page }) => (
             <button key={page} type="button" onClick={() => handleNavigate(page)} className={linkBase}>
               {label.toUpperCase()}
             </button>
@@ -195,6 +200,12 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
             )}
           </div>
 
+          {primaryLinksAfterDropdowns.map(({ label, page }) => (
+            <button key={page} type="button" onClick={() => handleNavigate(page)} className={linkBase}>
+              {label.toUpperCase()}
+            </button>
+          ))}
+
           {/* Desktop CTAs */}
           {ctaLinks.map(({ label, page }) => (
             <button
@@ -213,13 +224,7 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
       {/* Mobile Menu */}
       {mobileOpen && (
         <div className="absolute left-0 top-full z-40 w-full space-y-3 border-t bg-[#f4efdc] pt-4 pb-6 shadow-lg md:hidden">
-          {primaryLinks.map(({ label, page }) => (
-            <button key={page} type="button" onClick={() => handleNavigate(page)} className="block w-full px-4 py-2 text-left font-semibold">
-              {label}
-            </button>
-          ))}
-
-          {ctaLinks.map(({ label, page }) => (
+          {primaryLinksBeforeDropdowns.map(({ label, page }) => (
             <button key={page} type="button" onClick={() => handleNavigate(page)} className="block w-full px-4 py-2 text-left font-semibold">
               {label}
             </button>
@@ -268,6 +273,18 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
               </div>
             )}
           </div>
+
+          {primaryLinksAfterDropdowns.map(({ label, page }) => (
+            <button key={page} type="button" onClick={() => handleNavigate(page)} className="block w-full px-4 py-2 text-left font-semibold">
+              {label}
+            </button>
+          ))}
+
+          {ctaLinks.map(({ label, page }) => (
+            <button key={page} type="button" onClick={() => handleNavigate(page)} className="block w-full px-4 py-2 text-left font-semibold">
+              {label}
+            </button>
+          ))}
         </div>
       )}
     </nav>
