@@ -237,16 +237,24 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
           ))}
 
           {/* Desktop CTAs */}
-          {ctaLinks.map(({  }) => (
-            <div className="hero-btn"style={{fontFamily: '"Kanit", sans-serif',
-  fontStyle: 'normal',
-  fontSize: '16px',}}>
-                                <a href="/design/book" className="theme-btn">
-                                  Design Your Book{" "}
-                                  <i className="fa fa-arrow-right"></i>
-                                </a>
-                              </div>
-          ))}
+          <div className="flex items-center gap-3">
+            {ctaLinks.map(({ label, page }) => (
+              <div
+                key={page}
+                className="hero-btn"
+                style={{
+                  fontFamily: '"Kanit", sans-serif',
+                  fontStyle: 'normal',
+                  fontSize: '16px',
+                }}
+              >
+                <button type="button" onClick={() => handleNavigate(page)} className="theme-btn">
+                  {label}{' '}
+                  <i className="fa fa-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
