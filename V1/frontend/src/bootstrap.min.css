@@ -6,6 +6,9 @@ html, body {
     overflow-x: hidden;
     box-sizing: border-box;
 }
+.akuDnone{
+  display: none;
+}
 .theme-btn.theme-btn-one {
     background: #133a27;
 }
