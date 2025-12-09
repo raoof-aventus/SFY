@@ -29,12 +29,14 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
 
   return (
     <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
-      <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'caveat, cursive', fontWeight: '700' }}>
+      <h2 className=" mb-2 akuStep1Title"
+      >
         Step 4: Customisation
       </h2>
 
-      <div className="mb-6">
-        <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'caveat, cursive', fontWeight: '700' }} >
+      <div className="mb-3">
+        <label className="block mb-3 akuStep1subTitle text-gray-700" 
+         >
           Select a font*
         </label>
         <div className="flex flex-col sm:flex-row gap-3"style={{ display:'flex',flexWrap: 'wrap',flexDirection: 'row' }}>
@@ -43,7 +45,7 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
                 key={font}
                 type="button"
                 onClick={() => updateOrderData({ font })}
-                className={`flex-1 border-2 rounded-xl px-6 py-4 transition-all ${
+                className={`flex-1 border-2 mobileBtn rounded-xl px-3 py-2 transition-all ${
                   orderData.font === font ? 'border-[#1a4d3f] bg-black text-white' : 'border-gray-300 bg-black text-white hover:border-gray-400'
                 }`}
                 style={{ fontFamily: fontFamilyMap[font] }}
@@ -54,8 +56,9 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
         </div>
       </div>
 
-      <div className="mb-6">
-        <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'caveat, cursive', fontWeight: '700' }} >
+      <div className="mb-3">
+        <label className="block akuStep1subTitle mb-3 text-gray-700"
+         >
           Describe Your Story*
         </label>
         <textarea
@@ -84,11 +87,12 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
         </p>
       </div>
 
-      <div className="mb-6 space-y-4"style={{fontFamily: 'caveat, cursive', fontWeight: '700'}}>
+      <div className="mb-3 space-y-4"style={{fontFamily: 'caveat, cursive', fontWeight: '700'}}>
         
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2"style={{ fontFamily: 'caveat, cursive', fontWeight: '700' }}>
           <div>
-            <h3 className="text-sm text-gray-500 mb-1" style={{fontFamily: 'caveat, cursive', fontWeight: '700'}} >
+            <h3 className="akuStep1subTitle text-gray-500 mb-1" 
+            >
               Title
             </h3>
             <input
@@ -100,7 +104,8 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
             />
           </div>
           <div>
-            <h3 className="text-sm text-gray-500 mb-1" style={{fontFamily: 'caveat, cursive', fontWeight: '700'}}>
+            <h3 className="akuStep1subTitle text-gray-500 mb-1" 
+            >
               Subtitle (optional)
             </h3>
             <input
@@ -114,7 +119,7 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row justify-between gap-4 mt-8">
+      <div className="flex flex-col sm:flex-row justify-between gap-4 mt-3">
         <button
           type="button"
           onClick={onBack}

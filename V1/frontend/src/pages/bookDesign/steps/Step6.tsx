@@ -349,14 +349,16 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
 
   return (
     <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
-      <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive' }}>
+      <h2 className="akuStep1Title mb-3"
+      >
         Step 6: Upload Photos
       </h2>
       
 
       <div className="mb-6">
-        <p className="text-lg mb-4 text-gray-700" style={{ fontFamily: 'cursive' }}>
-          Upload minimum {imageRequirement.min} and up to {imageRequirement.max} photos
+        <p className="akuStep1subTitle mb-3 text-gray-700"
+        >
+          Upload minimum {imageRequirement.min} & up to {imageRequirement.max} photos
         </p>
         <p className="text-sm mb-4 text-gray-600" style={{ fontFamily: 'cursive' }}>
           Photos uploaded: {totalPhotos} / {imageRequirement.max}

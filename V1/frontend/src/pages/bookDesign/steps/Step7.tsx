@@ -519,44 +519,56 @@ export function Step7({
       <div className="container">
         <div className="row align-items-start">
           <div className="col-12 col-md-6 order-md-1 order-2">
-            <div className="rounded-3xl border border-[#d7e3db] shadow-sm overflow-hidden bg-white w-100 h-100">
+            <div className="rounded-3xl border mobile-mt-30 border-[#d7e3db] shadow-sm overflow-hidden bg-white w-100 h-100">
               <div className="bg-[#0f3a2b] px-6 py-3 text-white font-semibold text-lg">Customer Details</div>
-              <div className="px-6 py-7 space-y-6">
+              <div className="px-6 py-7 space-y-6  padding-15-mobile">
                 <div className="space-y-4">
                   <p className="text-xl font-semibold" style={{ fontFamily: 'cursive' }}>
                     Billing Address:
                   </p>
 
-                  {[
-                    {
-                      label: 'Full Name*',
-                      value: orderData.fullName,
-                      onChange: (value: string) => updateOrderData({ fullName: value }),
-                    },
-                    {
-                      label: 'Phone Number*',
-                      value: orderData.phone,
-                      onChange: (value: string) => updateOrderData({ phone: value }),
-                    },
-                    {
-                      label: 'Email*',
-                      value: orderData.email,
-                      onChange: (value: string) => updateOrderData({ email: value }),
-                    },
-                  ].map(({ label, value, onChange }) => (
-                    <div key={label}>
-                      <label className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]" style={{ fontFamily: 'cursive' }}>
-                        {label}
-                      </label>
-                      <input
-                        type="text"
-                        value={value}
-                        onChange={(event) => onChange(event.target.value)}
-                        className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:border-[#1a4d3f] focus:outline-none shadow-sm"
-                        style={{ fontFamily: 'cursive' }}
-                      />
-                    </div>
-                  ))}
+               <div className="row">
+  {[ 
+    {
+      label: 'Full Name*',
+      value: orderData.fullName,
+      onChange: (value: string) => updateOrderData({ fullName: value }),
+      col: 'col-md-12'
+    },
+    {
+      label: 'Email*',
+      value: orderData.email,
+      onChange: (value: string) => updateOrderData({ email: value }),
+      col: 'col-md-6'
+    },
+    {
+      label: 'Phone Number*',
+      value: orderData.phone,
+      onChange: (value: string) => updateOrderData({ phone: value }),
+      col: 'col-md-6'
+    },
+  ].map(({ label, value, onChange, col }) => (
+    <div key={label} className={`${col} mb-3`}>
+      <label
+        className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]"
+        style={{ fontFamily: 'cursive' }}
+      >
+        {label}
+      </label>
+
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full border border-gray-300 rounded-xl px-4 py-2 
+                   focus:border-[#1a4d3f] focus:outline-none shadow-sm"
+        style={{ fontFamily: 'cursive' }}
+      />
+    </div>
+  ))}
+</div>
+
+
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {[
@@ -753,11 +765,11 @@ export function Step7({
                     Subtotal for {selectedPages} pages: <span className="font-semibold">{formatCurrency(subtotalAmount)}</span>
                   </p>
                   {discountAmount > 0 ? (
-                    <p>
+                    <p className='promocodeContent'>
                       FIRSTUSER10 applied: <span className="font-semibold text-green-600">-{formatCurrency(discountAmount)}</span>
                     </p>
                   ) : (
-                    <p>Use promo code FIRSTUSER10 for 10% off your first storybook order.</p>
+                    <p className='promocodeContent'>Use promo code FIRSTUSER10 for 10% off your first storybook order.</p>
                   )}
                   <p>
                     Payable today: <span className="font-semibold">{formatCurrency(payableAmount)}</span>
@@ -847,7 +859,7 @@ export function Step7({
                 <div className="px-6 py-6 space-y-4 text-sm text-[#1b4036]" style={{ fontFamily: 'cursive' }}>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
                     {summaryFields.map(({ label, value }) => (
-                      <div key={label} className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
+                      <div key={label} className="flex flex-col1 sm:flex-row sm:items-center sm:gap-2">
                         <span className="font-semibold">{label}:</span>
                         <span className="text-[#394a45]">{value}</span>
                       </div>
@@ -882,14 +894,14 @@ export function Step7({
 
               <div className="rounded-3xl border border-[#d7e3db] shadow-sm overflow-hidden bg-white mt-4">
                 <div className="bg-[#0f3a2b] px-6 py-3 text-white font-semibold text-lg">Uploaded Photos</div>
-                <div className="px-6 py-5">
+                <div className="px-6 py-5 padding-15-mobile">
                   {photosToShow.length === 0 ? (
                     <p className="text-sm text-[#365842]" style={{ fontFamily: 'cursive' }}>
                       Upload photos earlier in the flow to see them here once they are ready.
                     </p>
                   ) : (
-                    <div className="max-h-[420px] overflow-y-auto pr-1">
-                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                    <div className="max-h-[420px] mobileHeight overflow-y-auto pr-1">
+                      <div className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                         {photosToShow.map((photo) => (
                           <div
                             key={photo.id}

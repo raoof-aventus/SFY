@@ -11,13 +11,15 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
   const canProceed = Boolean(orderData.bookSize) && typeof orderData.pages === 'number';
 
   return (
-    <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full" >
-      <h2 className="text-3xl sm:text-4xl font-bold mb-8" style={{ fontFamily: "'Caveat', cursive" }}>
+    <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-6 step2aku max-w-3xl w-full" >
+      <h2 className="text-3xl sm:text-4xl mb-3  akuStep1Title" 
+      >
         Step 2: Select Size &amp; Pages
       </h2>
 
-      <div className="mb-8">
-        <label className="text-3xl sm:text-4xl font-bold mb-8" style={{ fontFamily: "'Caveat', cursive", fontSize:"26px" }}>
+      <div className="mb-3">
+        <label className="akuStep1subTitle  mb-2" 
+        >
           Book Size*
         </label>
         <div className=""style={{display: 'flex', gap:'20px' }}>
@@ -29,7 +31,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
               key={size}
               type="button"
               onClick={() => updateOrderData({ bookSize: size })}
-              className={`border-2 rounded-xl p-4 sm:p-6 transition-all  ${
+              className={`border-2 rounded-xl booksizeCard  transition-all  ${
                 orderData.bookSize === size ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
               }`}style={{maxWidth:'150px'}}
             >
@@ -42,18 +44,20 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
         </div>
       </div>
 
-      <div className="mb-6">
-        <label className="block text-lg mb-3 semibold text-gray-700" style={{fontFamily: "'Caveat', cursive", fontSize:"26px" }}>
+      <div className="mb-3">
+        <label className="block akuStep1subTitle  mb-2  text-gray-700" 
+        >
           Select number of pages*
         </label>
-        <div className=""style={{ display: 'flex', gap:'20px' }}>
+        <div className="akuGap" style={{ display: 'flex', gap:'20px' }}>
           {[20, 25, 30].map((count) => (
             <button
               key={count}
               type="button"
               onClick={() => updateOrderData({ pages: count })}
-              className={`flex-1 border-2 rounded-xl px-6 py-4 transition-all ${
-                orderData.pages === count ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
+              className={`flex-1 pageCard transition-all ${
+                orderData.pages === count ? 
+                'active' : 'border-gray-300 hover:border-gray-400'
               }`}style={{maxWidth:'150px'}}
             >
               <p className="text-center" style={{fontFamily: "'Caveat', cursive" }}>

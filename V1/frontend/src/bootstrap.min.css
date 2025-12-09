@@ -777,3 +777,112 @@ ease-in-out;
          font-size:13px;
      }
     }
+
+
+
+    /* -----------Changes by Atul--------- */
+
+    .desclaimertext{
+font-family: Caveat, cursive;
+    line-height: 20px;
+    margin-top: 20px;
+    font-family: 'Caveat', cursive !important;
+    font-weight: 700 !important;
+      
+    }
+      .akuStep1Title{
+
+
+  font-weight: 700;
+  font-size: 26px;
+  font-family: 'Caveat', cursive !important;
+    }
+
+
+     .akuStep1subTitle{
+
+
+  font-weight: 700;
+  font-size: 26px;
+  font-family: 'Caveat', cursive !important;
+  margin-bottom: 0.5rem;
+  margin-top: 10px;
+  font-size: 22px;
+    }
+
+    .booksizeCard{
+      width: 120px;
+    padding: 10px;
+    margin-top: 10px;
+    }
+
+    .pageCard{
+          max-width: 150px;
+    box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075) !important;
+    text-align: center;
+    padding: 10px 5px !important;
+    background-color: #fff;
+    background-clip: border-box;
+    border: 2px solid rgba(0, 0, 0, .125);
+    border-radius: .25rem;
+    }
+    .pageCard.active{
+     border-color: #1a4d3f;
+    }
+.fontsizeaku {
+    font-size: 18px !important;
+    font-family: 'Caveat', cursive !important;
+    font-weight: 600 !important;
+    padding:10px 15px
+}
+@media (max-width: 600px) {
+
+  .mobileHeight{
+    max-height: 300px !important;
+  }
+  .padding-15-mobile{
+    padding: 15px !important;
+  }
+  .promocodeContent{
+    font-size: 13px !important;
+  }
+  .col-12.col-lg-12.d-flex.justify-content-center.mobile-order-2.mobile-full.mobile-mt {
+    padding: 0;
+}
+  .mobile-mt-30{
+    margin-top: 30px !important;
+  }
+  .reviewiSection, .reviewiContentSection{
+    padding: 15px !important;
+  }
+  .reviewContentList {
+    font-size: 13px;
+}
+
+
+  .mobileBtn{
+   padding: .375rem .75rem;
+    }
+  section.bg-white.rounded-1xl.shadow-xl.p-6.sm\:p-6.step2aku.max-w-3xl.w-full {
+    padding: 15px;
+}
+  .akuGap{
+    display: flex;
+    gap: 5px !important;
+  }
+    
+.akuStep1Title {
+    font-weight: 700;
+    font-size: 22px;
+}
+ .akuStep1subTitle {
+    
+    font-size: 20px;
+}
+.akuStep1  .h-28 {
+    height: 5rem;
+}
+
+
+
+  }
