@@ -18,7 +18,7 @@ import {
 import { AlbumPage, AlbumSlot, getLayoutTemplate } from './layouts';
 import { SelectedPhoto } from '../../context/DesignAlbumContext';
 import { getDisplaySpreadIndices } from './spreadUtils';
-import { SQUARE_IMAGE_SIZE } from './imageUtils';
+// import { SQUARE_IMAGE_SIZE } from './imageUtils';
 import { FrontCoverPreviewCanvas, FRONT_COVER_CANVAS_WIDTH } from './FrontCoverPreview';
 import type { FrontCoverPreviewContent } from './FrontCoverPreview';
 
@@ -49,8 +49,8 @@ type MainCanvasProps = {
 type CropPosition = Pick<Area, 'x' | 'y'>;
 
 const clampZoom = (value: number) => Math.min(2, Math.max(0.5, Number(value.toFixed(2))));
-const PAGE_PREVIEW_WIDTH = SQUARE_IMAGE_SIZE;
-const PAGE_PREVIEW_HEIGHT = 400;
+const PAGE_PREVIEW_WIDTH = 480;
+const PAGE_PREVIEW_HEIGHT = 420;
 
 const getPageLabel = (index: number) => {
   if (index === 0) return 'Back Cover';
