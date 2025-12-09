@@ -379,7 +379,7 @@ function AppContent() {
                                 Welcome To Stories For You!
                               </h6>
                               <h1 className="hero-title">
-                                Your Moments, Your Masterpiece
+                                Your Moments, Your <br />Masterpiece
                               </h1>
                               <p>
                                 Design a book that captures your memories, all
@@ -418,7 +418,7 @@ function AppContent() {
                                 Welcome To Stories For You!
                               </h6>
                               <h1 className="hero-title">
-                                Capture. Create. Cherish.
+                                Capture. Create. <br />Cherish.
                               </h1>
                               <p>
                                 Turn precious memories into a timeless album in

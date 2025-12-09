@@ -10,8 +10,8 @@
 
 .hero-single {
   background: #133a27;
-  padding-top: 50px;
-  padding-bottom: 50px;
+  padding-top: 25px;
+  padding-bottom: 25px;
   background-position: center !important;
   background-size: cover !important;
   background-repeat: no-repeat !important;
@@ -89,6 +89,12 @@ line-height: 1.2;
   background: #fff;
   color: #133a27;
 }
+.hero-img img{
+
+  width: 75%;
+  margin: 0 auto;
+}
+
 /* home banner slider code end here */
 #aboutUs{
 

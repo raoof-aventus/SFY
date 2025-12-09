@@ -1,0 +1,124 @@
+.step4-preview {
+  width: 100%;
+}
+
+.step4-preview__container {
+  width: 100%;
+}
+
+.step4-preview__preview-shell {
+  width: 100%;
+}
+
+.step4-preview__preview-container {
+  width: var(--preview-width, 480px);
+  height: var(--preview-height, 400px);
+  transition: transform 0.2s ease;
+}
+
+.step4-preview__page-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.step4-preview__page-card:hover {
+  transform: translateY(-2px);
+}
+
+.step4-preview__summary-grid {
+  width: 100%;
+}
+
+@media (max-width: 992px) {
+  .step4-preview__spread {
+    width: 100%;
+  }
+
+  .step4-preview__page-card {
+    width: 100%;
+  }
+
+  .step4-preview__preview-shell {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .step4-preview {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .step4-preview__toolbar {
+    gap: 1rem;
+  }
+
+  .step4-preview__pager,
+  .step4-preview__zoom {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .step4-preview__spread-wrapper {
+    width: 100%;
+  }
+
+  .step4-preview__spread {
+    width: 100%;
+  }
+
+  .step4-preview__page-card {
+    width: 100%;
+  }
+
+  .step4-preview__preview-shell {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .step4-preview__preview-container {
+    width: min(100%, var(--preview-width, 480px));
+    height: auto;
+    aspect-ratio: var(--preview-ratio, 480 / 400);
+  }
+
+  .step4-preview__page-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .step4-preview__page-actions button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .step4-preview__summary-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .step4-preview__checkout-card {
+    padding: 1.5rem;
+  }
+
+  .step4-preview__cover-canvas {
+    width: 100% !important;
+    height: auto !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .step4-preview__preview-panel {
+    padding: 1.5rem;
+  }
+
+  .step4-preview__intro {
+    gap: 1.5rem;
+  }
+
+  .step4-preview__toolbar {
+    align-items: stretch;
+  }
+
+  .step4-preview__page-actions {
+    gap: 0.75rem;
+  }
+}
