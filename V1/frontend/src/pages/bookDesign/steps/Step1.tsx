@@ -83,23 +83,13 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
       : [];
 
   return (
-    <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8  w-full">
-      <h2 className="text-3xl sm:text-4xl mb-8" style={{
-  fontFamily: "'Caveat', cursive",
-  fontWeight: 700,
-  fontSize: "26px",
-}}>
+    <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-6 w-full akuStep1">
+      <h2 className="text-3xl sm:text-4xl mb-3  akuStep1Title">
         Step 1: Recipient Details
       </h2>
 
       <div className="mb-6">
-        <label className="block text-lg mb-3 text-gray-700" style={{
-  fontFamily: "'Caveat', cursive",
-  fontWeight: 700,
-  marginBottom: "0.5rem",
-  marginTop: "10px",
-  fontSize: "22px",
-}}>
+        <label className="block text-lg mb-3 text-gray-700 akuStep1subTitle" >
 
           Recipient Type*
         </label>
@@ -122,7 +112,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
                   orderData.recipientType === type ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
                 } ${isTypeLocked ? 'cursor-not-allowed opacity-60' : ''}`}style={{  padding: "0.5rem", maxWidth:"200px"}}
               >
-                <div className="w-full h-28 sm:h-32 bg-gray-100 rounded-lg mb-3 overflow-hidden">
+                <div className="w-full h-28 sm:h-28 bg-gray-100 rounded-0 mb-0 overflow-hidden">
                   <img src={image} alt={label} className="w-full h-full object-cover" />
                 </div>
                 <p className="text-center font-bold" style={{ fontFamily: "'Caveat', cursive" }}>
@@ -135,13 +125,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
       </div>
 
       <div className="mb-6">
-        <label className="block text-lg mb-3 text-gray-700" style={{
-  fontFamily: "'Caveat', cursive",
-  fontWeight: 700,
-  marginBottom: "0.5rem",
-  marginTop: "10px",
-  fontSize: "22px",
-}}>
+        <label className="block text-lg mb-3 text-gray-700 akuStep1subTitle" >
           Image Type*
         </label>
         <div className=""style={{display:'flex', gap:'20px'}}>
@@ -150,7 +134,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
               key={type}
               type="button"
               onClick={() => updateOrderData({ imageType: type })}
-              className={`flex-1 border-2 rounded-1xl px-6 py-4 transition-all  ${
+              className={`flex-1 border-2 rounded-1xl px-2 py-2 transition-all  ${
                 orderData.imageType === type ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400' 
               }`}style={{maxWidth:'130px'}}
             >
@@ -162,29 +146,17 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
         <div>
-          <label className="block text-lg mb-3 text-gray-700" style={{
-  fontFamily: "'Caveat', cursive",
-  fontWeight: 700,
-  marginBottom: "0.5rem",
-  marginTop: "10px",
-  fontSize: "22px",
-}}>
+          <label className="block text-lg mb-1 text-gray-700 akuStep1subTitle" >
             Age Group*
           </label>
           <select
             value={orderData.ageGroup || ''}
             onChange={(event) => updateOrderData({ ageGroup: Number(event.target.value) })}
             disabled={!orderData.recipientType}
-            className="w-full border-2 border-gray-300 rounded-xl px-0 py-2 focus:border-[#1a4d3f] focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
-            style={{
-  fontFamily: "'Caveat', cursive",
-  fontWeight: 700,
-  marginBottom: "0.5rem",
-  marginTop: "10px",
-  fontSize: "22px",
-}}>
+            className="w-full border-2 border-gray-300 rounded-xl px-0 py-2 akuStep1subTitle focus:border-[#1a4d3f] focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
+           >
             <option value="" disabled>
               {orderData.recipientType ? 'Select' : 'Choose recipient type first'}
             </option>
@@ -196,31 +168,19 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
           </select>
         </div>
         <div>
-          <label className="block text-lg mb-3 text-gray-700" style={{
-  fontFamily: "'Caveat', cursive",
-  fontWeight: 700,
-  marginBottom: "0.5rem",
-  marginTop: "10px",
-  fontSize: "22px",
-}}>
+          <label className="block text-lg mb-1 text-gray-700 akuStep1subTitle" >
             Recipient Name*
           </label>
           <input
             type="text"
             value={orderData.recipientName}
             onChange={(event) => updateOrderData({ recipientName: event.target.value })}
-            className="w-full border-2 border-gray-300 rounded-xl px-4 py-2 focus:border-[#1a4d3f] focus:outline-none"
-            style={{
-  fontFamily: "'Caveat', cursive",
-  fontWeight: 700,
-  marginBottom: "0.5rem",
-  marginTop: "10px",
-  fontSize: "22px",
-}}/>
+            className="w-full border-2 border-gray-300 akuStep1subTitle rounded-xl px-4 py-2 focus:border-[#1a4d3f] focus:outline-none"
+            />
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row justify-between gap-4 mt-8">
+      <div className="flex flex-col sm:flex-row justify-between gap-4 mt-1">
         <button
           type="button"
           onClick={onBack}

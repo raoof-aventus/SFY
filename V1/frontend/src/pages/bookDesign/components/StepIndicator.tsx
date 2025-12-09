@@ -30,7 +30,7 @@ export function StepIndicator({ currentStep, maxEnabledStep, onStepClick }: Step
   onClick={() => (isEnabled ? onStepClick(stepNumber) : undefined)}
   disabled={!isEnabled}
   className={`
-    w-full px-5 py-4 text-left transition-colors border-b border-[#333333] last:border-b-0
+    w-full px-5 py-4 text-left fontsizeaku transition-colors border-b border-[#333333] last:border-b-0
     ${isActive 
         ? 'bg-[#133a27]' 
         : isCompleted 

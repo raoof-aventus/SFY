@@ -11,12 +11,14 @@ export function Step5({ orderData, onNext, onBack }: Step5Props) {
   const [confirmed, setConfirmed] = useState(false);
 
   return (
-    <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
-      <h2 className="text-2xl sm:text-4xl mb-8" style={{ fontFamily: 'cursive', fontSize:'1.3rem', lineHeight:'2.25rem' }}>
+    <section className="bg-white reviewiSection rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
+      <h2 className="mb-3 akuStep1Title" 
+      >
         Step 5: Review &amp; Confirm
       </h2>
 
-      <div className="bg-gray-50 rounded-xl p-6 mb-6 space-y-3 max-h-96 overflow-y-auto">
+      <div className="bg-gray-50 rounded-xl p-6 mb-6 space-y-3
+      reviewiContentSection  max-h-96 overflow-y-auto">
         {[
           { label: 'Recipient Type', value: orderData.recipientType || '—' },
           { label: 'Image Type', value: orderData.imageType || '—' },
@@ -27,18 +29,18 @@ export function Step5({ orderData, onNext, onBack }: Step5Props) {
           { label: 'Colour', value: orderData.coverColor || '—' },
           { label: 'Font', value: orderData.font || '—' },
         ].map(({ label, value }) => (
-          <div key={label}>
+          <div key={label} className='reviewContentList'>
             <span className="font-semibold" style={{ fontFamily: 'cursive' }}>
               {label}:{' '}
             </span>
             <span style={{ fontFamily: 'cursive' }}>{value}</span>
           </div>
         ))}
-        <div>
+        <div className='reviewContentList'>
           <span className="font-semibold" style={{ fontFamily: 'cursive' }}>
             Special Note:
           </span>
-          <p className="mt-1 text-gray-700 break-words whitespace-normal" style={{ fontFamily: 'cursive' }}>
+          <p className="mt-1 text-gray-700 break-words whitespace-normal reviewContentList" style={{ fontFamily: 'cursive' }}>
             {orderData.storyDescription || '—'}
           </p>
         </div>

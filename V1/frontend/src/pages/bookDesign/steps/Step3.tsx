@@ -26,12 +26,14 @@ export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props
 
   return (
     <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
-      <h2 className="text-3xl sm:text-4xl mb-8" style={{ fontFamily: 'caveat, cursive', fontWeight: '700' }}>
+      <h2 className="text-3xl sm:text-4xl mb-3 akuStep1Title" 
+      >
         Step 3: Choose Color
       </h2>
 
-      <div className="mb-8">
-        <label className="block text-lg mb-3 text-gray-700" style={{ fontFamily: 'caveat, cursive',fontWeight: '700'  }}>
+      <div className="mb-3">
+        <label className="block mb-3 text-gray-700 akuStep1subTitle"
+        >
           Select Cover Color*
         </label>
         <div className="flex gap-3 flex-wrap max-sm:gap-2 max-sm:justify-start" style={{ display:'flex', gap:"0.5rem" }}>
