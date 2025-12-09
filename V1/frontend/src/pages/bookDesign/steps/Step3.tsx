@@ -8,6 +8,7 @@ type Step3Props = {
 };
 
 const colors = [
+  
   '#ffffff',
   '#f2efeb',
   '#fcc0c5',
@@ -20,7 +21,8 @@ const colors = [
   '#1848a0',
   
 ];
-
+export const lightCoverFontColors = ['#b99cc8', '#7564ab', '#c8713c', '#1848a0'];
+export const darkCoverFontColors = ['#ffffff', '#f2efeb', '#fcc0c5', '#edb8cf', '#d5e597'];
 export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props) {
   const canProceed = Boolean(orderData.coverColor);
 

@@ -12,6 +12,7 @@ import adultAnim from '../../../assets/design-your-story/Adultanim.png';
 import adultOriginal from '../../../assets/design-your-story/Adult.png';
 import childAnim from '../../../assets/design-your-story/Childanim.png';
 import childOriginal from '../../../assets/design-your-story/Child.png';
+import { lightCoverFontColors, darkCoverFontColors } from '../steps/Step3';
 
 type EditableTextKey = 'title' | 'subtitle';
 
@@ -29,6 +30,9 @@ const bookFontFamilyMap: Record<string, string> = {
 };
 
 const getFontFamily = (font: string) => bookFontFamilyMap[font] ?? 'cursive';
+
+const LIGHT_COLOR_SET = new Set(lightCoverFontColors.map((color) => color.toLowerCase()));
+const DARK_COLOR_SET = new Set(darkCoverFontColors.map((color) => color.toLowerCase()));
 
 const getPreviewImage = (recipientType: RecipientType, imageType: ImageType) => {
   if (recipientType === 'CHILD') {
@@ -52,6 +56,16 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
   const displayCoverText = currentStep > 1;
   const coverColor = orderData.coverColor || '#0d3b2e';
   const previewCoverColor = currentStep <= 2 ? '#ecebd5' : coverColor;
+  const normalizedCoverColor = coverColor.toLowerCase();
+  const previewTextColor = useMemo(() => {
+    if (LIGHT_COLOR_SET.has(normalizedCoverColor)) {
+      return '#ffffff';
+    }
+    if (DARK_COLOR_SET.has(normalizedCoverColor)) {
+      return '#000000';
+    }
+    return '#ffffff';
+  }, [normalizedCoverColor]);
   const displayTitle = orderData.customTitle || 'Stories For Your';
   const displaySubtitle = orderData.customSubtitle || '';
   const selectedFontFamily = useMemo(() => getFontFamily(orderData.font), [orderData.font]);
@@ -196,8 +210,8 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
           </div>
           <div
             ref={textContainerRef}
-            className="relative px-6 py-10 text-center text-white"
-            style={{ fontFamily: selectedFontFamily, }}
+            className="relative px-6 py-10 text-center"
+            style={{ fontFamily: selectedFontFamily, color: previewTextColor }}
           >
             {displayCoverText && (
               <>
@@ -208,7 +222,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
     left: "50%",
     transform: "translate(-50%, -50%)",
     width: "90%",
-    transition: "transform 150ms, top 150ms, left 150ms" }}
+    transition: "transform 150ms, top 150ms, left 150ms", color: previewTextColor }}
                   onMouseDown={handlePointerDown('title')}
                   onTouchStart={handlePointerDown('title')}
                 >
@@ -221,7 +235,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
     left: "50%",
     transform: "translate(-50%, -50%)",
     width: "90%",
-    transition: "transform 150ms, top 150ms, left 150ms" }}
+    transition: "transform 150ms, top 150ms, left 150ms", color: previewTextColor }}
                   onMouseDown={handlePointerDown('subtitle')}
                   onTouchStart={handlePointerDown('subtitle')}
                 >
@@ -231,7 +245,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
             )}
             <p
               className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs opacity-90"
-              style={{ fontFamily: 'Sarabun, sans-serif', fontSize: '14px' }}
+              style={{ fontFamily: 'Sarabun, sans-serif', fontSize: '14px', color: previewTextColor }}
             >
               Storiesforyou
             </p>
