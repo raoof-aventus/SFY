@@ -54,3 +54,40 @@
   font-display: swap;
 }
 
+/* =========================
+   RESPONSIVE LAYOUT – STEP 1
+   ========================= */
+
+/* Stack form + preview on tablet & mobile */
+@media (max-width: 1023px) {
+  .step1-grid {
+    display: flex !important;
+    flex-direction: column;
+    gap: 2rem;
+  }
+}
+
+/* Single-column form + smaller preview on mobile */
+@media (max-width: 768px) {
+
+  .mobileblock{
+    display: block !important;
+  }
+  .mobile-100{
+    width: 100% !important;
+  }
+  .mobile-margin-10{
+    margin: 20px 0 !important;
+  }
+  .aku-margin-bottom-10{
+    margin-bottom: 20px;
+  }
+  .step1-form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .front-cover-preview {
+    transform: scale(0.9);
+    transform-origin: top center;
+  }
+}

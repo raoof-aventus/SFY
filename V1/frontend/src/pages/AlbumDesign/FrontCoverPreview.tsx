@@ -113,7 +113,8 @@ export const FrontCoverPreviewCanvas = ({
 
   return (
     <div
-      className={`relative flex flex-col rounded-1xl border border-[#e0eadf] p-6 shadow-xl shadow-[#133a27]/10 ${className}`}
+      className={`relative flex flex-col rounded-1xl border mobile-100
+         border-[#e0eadf] p-6 shadow-xl shadow-[#133a27]/10 ${className}`}
       style={{
         backgroundColor: coverColor || '#0d3b2e',
         height,
