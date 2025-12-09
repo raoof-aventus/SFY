@@ -19,14 +19,8 @@ import { AlbumPage, AlbumSlot, getLayoutTemplate } from './layouts';
 import { SelectedPhoto } from '../../context/DesignAlbumContext';
 import { getDisplaySpreadIndices } from './spreadUtils';
 import { SQUARE_IMAGE_SIZE } from './imageUtils';
-
-type FrontCoverPreview = {
-  coverPhoto: string;
-  albumTitle: string;
-  albumSubtitle: string;
-  coverColor: string;
-  fontFamily: string;
-};
+import { FrontCoverPreviewCanvas, FRONT_COVER_CANVAS_WIDTH } from './FrontCoverPreview';
+import type { FrontCoverPreviewContent } from './FrontCoverPreview';
 
 type MainCanvasProps = {
   pages: AlbumPage[];
@@ -49,13 +43,14 @@ type MainCanvasProps = {
     target: { pageId: string; slotId: string }
   ) => void;
   onCropSlot: (pageId: string, slotId: string, updates: { offsetX?: number; offsetY?: number }) => void;
-  frontCoverPreview: FrontCoverPreview;
+  frontCoverPreview: FrontCoverPreviewContent;
 };
 
 type CropPosition = Pick<Area, 'x' | 'y'>;
 
 const clampZoom = (value: number) => Math.min(2, Math.max(0.5, Number(value.toFixed(2))));
-const PAGE_PREVIEW_SIZE = SQUARE_IMAGE_SIZE;
+const PAGE_PREVIEW_WIDTH = SQUARE_IMAGE_SIZE;
+const PAGE_PREVIEW_HEIGHT = 400;
 
 const getPageLabel = (index: number) => {
   if (index === 0) return 'Back Cover';
@@ -423,39 +418,25 @@ export default function MainCanvas({
     );
   };
 
-  const renderLockedFrontCover = () => {
-    const previewImage = frontCoverPreview.coverPhoto || '/placeholder.jpg';
-    return (
-      <div className="flex flex-col items-center" style={{ width: PAGE_PREVIEW_SIZE }}>
-        <div
-          className="relative w-full h-full rounded-1xl border border-white/50 shadow-1xl overflow-hidden bg-white flex flex-col"
-          style={{ width: PAGE_PREVIEW_SIZE, height: PAGE_PREVIEW_SIZE }}
-        >
-          <div className="w-full overflow-hidden" style={{ flex: '0 0 60%' }}>
-            <img src={previewImage} alt="Front cover preview" className="h-full w-full object-cover" />
-          </div>
-          <div
-            className="flex-1 p-6 text-center flex flex-col items-center justify-center"
-            style={{ backgroundColor: frontCoverPreview.coverColor, fontFamily: frontCoverPreview.fontFamily || 'serif' }}
-          >
-            <p className="text-1xl italic font-semibold text-white">{frontCoverPreview.albumTitle || 'Stories For You'}</p>
-            <p className="text-sm text-white mt-1 opacity-90">{frontCoverPreview.albumSubtitle || '2025 Edition'}</p>
-            <p className="text-xs mt-4 text-white/80 tracking-wide uppercase">Storiesforyou</p>
-          </div>
-          <div className="absolute top-4 right-4 bg-black/70 text-white text-xs font-semibold px-3 py-1.5 rounded-full">
-            Front cover preview
-          </div>
-        </div>
-        <p className="mt-3 text-sm font-medium text-gray-600">Front Cover (locked)</p>
-      </div>
-    );
-  };
+  const renderLockedFrontCover = () => (
+    <div className="flex flex-col items-center" style={{ width: FRONT_COVER_CANVAS_WIDTH }}>
+      <FrontCoverPreviewCanvas
+        albumTitle={frontCoverPreview.albumTitle}
+        albumSubtitle={frontCoverPreview.albumSubtitle}
+        coverColor={frontCoverPreview.coverColor}
+        coverPhoto={frontCoverPreview.coverPhoto}
+        fontOption={frontCoverPreview.fontOption}
+        showBadge
+      />
+      <p className="mt-3 text-sm font-medium text-gray-600">Front Cover (locked)</p>
+    </div>
+  );
 
   const renderLockedBackCover = (backgroundColor: string) => (
-    <div className="flex flex-col items-center" style={{ width: PAGE_PREVIEW_SIZE }}>
+    <div className="flex flex-col items-center" style={{ width: PAGE_PREVIEW_WIDTH }}>
       <div
         className="w-full h-full rounded-1xl border border-white/40 shadow-inner flex flex-col items-center justify-center text-center px-6"
-        style={{ width: PAGE_PREVIEW_SIZE, height: PAGE_PREVIEW_SIZE, backgroundColor }}
+        style={{ width: PAGE_PREVIEW_WIDTH, height: PAGE_PREVIEW_HEIGHT, backgroundColor }}
       >
         <p className="text-lg font-semibold text-white drop-shadow-sm">Back cover</p>
         <p className="text-sm text-white/80 mt-2 max-w-sm">
@@ -472,7 +453,7 @@ export default function MainCanvas({
       return (
         <div
           className="bg-gray-100 border border-dashed border-gray-300 rounded-1xl flex items-center justify-center text-gray-400"
-          style={{ width: PAGE_PREVIEW_SIZE, height: PAGE_PREVIEW_SIZE }}
+          style={{ width: PAGE_PREVIEW_WIDTH, height: PAGE_PREVIEW_HEIGHT }}
         >
           No page
         </div>
@@ -491,13 +472,13 @@ export default function MainCanvas({
     const hasCaption = captionText.length > 0;
     const captionSizeClass = hasCaption ? getCaptionSizeClass(captionText) : '';
     const pageStyle: CSSProperties = {
-      width: PAGE_PREVIEW_SIZE,
-      height: PAGE_PREVIEW_SIZE,
+      width: PAGE_PREVIEW_WIDTH,
+      height: PAGE_PREVIEW_HEIGHT,
       backgroundColor: page.background || '#ffffff',
     };
 
     return (
-      <div className="flex flex-col items-center" style={{ width: PAGE_PREVIEW_SIZE }}>
+      <div className="flex flex-col items-center" style={{ width: PAGE_PREVIEW_WIDTH }}>
         <div className="shadow-1xl rounded-1xl p-4 sm:p-5 relative border border-white/40 overflow-hidden" style={pageStyle}>
           <div className={`flex h-full flex-col ${hasCaption ? 'gap-3' : ''}`}>
             <div className={`grid flex-1 ${template.canvasClass}`}>{page.slots.map((slot, slotIndex) => renderSlot(page, slot, slotIndex))}</div>

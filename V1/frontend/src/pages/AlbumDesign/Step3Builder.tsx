@@ -7,6 +7,7 @@ import PageNavigation from './PageNavigation';
 import RightSidebar from './RightSidebar';
 import Step3Header from './Step3Header';
 import { UploadedImage, ViewMode } from './types';
+import type { FrontCoverPreviewContent } from './FrontCoverPreview';
 import {
   AlbumPage,
   AlbumSlot,
@@ -167,15 +168,15 @@ export const DesignAlbumStep3 = ({
     [photos]
   );
 
-  const frontCoverPreview = useMemo(
+  const frontCoverPreview = useMemo<FrontCoverPreviewContent>(
     () => ({
       coverPhoto: coverInfo.coverPhoto,
       albumTitle: coverInfo.albumTitle,
       albumSubtitle: coverInfo.albumSubtitle,
       coverColor: coverInfo.coverColor,
-      fontFamily: coverInfo.selectedFont.fontFamily,
+      fontOption: coverInfo.selectedFont,
     }),
-    [coverInfo.albumTitle, coverInfo.albumSubtitle, coverInfo.coverColor, coverInfo.coverPhoto, coverInfo.selectedFont.fontFamily]
+    [coverInfo.albumTitle, coverInfo.albumSubtitle, coverInfo.coverColor, coverInfo.coverPhoto, coverInfo.selectedFont]
   );
 
   const uploadProgress = useMemo(() => {

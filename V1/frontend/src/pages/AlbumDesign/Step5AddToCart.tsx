@@ -4,6 +4,7 @@ import { BuilderState } from './layouts';
 import { useDesignAlbum } from '../../context/DesignAlbumContext';
 import { CartItem } from './types';
 import { ALBUM_ADDITIONAL_PAGE_PRICE, calculateAlbumPrice } from './pricing';
+import type { FrontCoverPreviewContent } from './FrontCoverPreview';
 
 type Step5AddToCartProps = {
   builderState: BuilderState;
@@ -56,21 +57,15 @@ export default function Step5AddToCart({
     ]
   );
 
-  const frontCoverPreview = useMemo(
+  const frontCoverPreview = useMemo<FrontCoverPreviewContent>(
     () => ({
       coverPhoto: coverInfo.coverPhoto,
       albumTitle: coverInfo.albumTitle || 'Stories For You',
       albumSubtitle: coverInfo.albumSubtitle || '2025 Edition',
       coverColor: coverInfo.coverColor,
-      fontFamily: coverInfo.selectedFont.fontFamily,
+      fontOption: coverInfo.selectedFont,
     }),
-    [
-      coverInfo.albumTitle,
-      coverInfo.albumSubtitle,
-      coverInfo.coverColor,
-      coverInfo.coverPhoto,
-      coverInfo.selectedFont.fontFamily,
-    ]
+    [coverInfo.albumTitle, coverInfo.albumSubtitle, coverInfo.coverColor, coverInfo.coverPhoto, coverInfo.selectedFont]
   );
   const previewImage = frontCoverPreview.coverPhoto || '/placeholder.jpg';
   const previewTextColorClass = useMemo(() => {
@@ -212,7 +207,7 @@ export default function Step5AddToCart({
                           className={`flex flex-col gap-1 px-3 py-2 text-[11px] ${previewTextColorClass}`}
                           style={{
                             backgroundColor: frontCoverPreview.coverColor,
-                            fontFamily: frontCoverPreview.fontFamily || 'serif',
+                            fontFamily: frontCoverPreview.fontOption?.fontFamily || 'serif',
                           }}
                         >
                           <p className="truncate text-[16px] font-semibold leading-tight text-center">

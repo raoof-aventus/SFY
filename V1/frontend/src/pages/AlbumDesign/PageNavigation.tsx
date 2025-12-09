@@ -2,22 +2,15 @@ import { memo, useMemo } from 'react';
 import { AlertTriangle, ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-react';
 import { AlbumPage, AlbumSlot, getLayoutTemplate } from './layouts';
 import { SelectedPhoto } from '../../context/DesignAlbumContext';
+import type { FrontCoverPreviewContent } from './FrontCoverPreview';
 
 type PageNavigationProps = {
   pages: AlbumPage[];
   photos: SelectedPhoto[];
-  frontCoverPreview: FrontCoverPreview;
+  frontCoverPreview: FrontCoverPreviewContent;
   currentIndex: number;
   onPageChange: (index: number) => void;
   onOrganizePages: () => void;
-};
-
-type FrontCoverPreview = {
-  coverPhoto: string;
-  albumTitle: string;
-  albumSubtitle: string;
-  coverColor: string;
-  fontFamily: string;
 };
 
 const getPageLabel = (index: number) => {
@@ -64,7 +57,7 @@ const renderSlotPreview = (
 type PagePreviewProps = {
   page: AlbumPage;
   photoMap: Map<string, SelectedPhoto>;
-  frontCoverPreview: FrontCoverPreview;
+  frontCoverPreview: FrontCoverPreviewContent;
 };
 
 const PagePreview = memo(
@@ -78,7 +71,10 @@ const PagePreview = memo(
           </div>
           <div
             className="flex-1 px-2 py-1 flex flex-col items-center justify-center text-center"
-            style={{ backgroundColor: frontCoverPreview.coverColor, fontFamily: frontCoverPreview.fontFamily || 'serif' }}
+            style={{
+              backgroundColor: frontCoverPreview.coverColor,
+              fontFamily: frontCoverPreview.fontOption?.fontFamily || 'serif',
+            }}
           >
             <p className="text-[10px] font-semibold text-white italic truncate">
               {frontCoverPreview.albumTitle || 'Stories For You'}

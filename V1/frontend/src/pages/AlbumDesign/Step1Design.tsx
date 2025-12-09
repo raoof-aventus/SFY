@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, UploadCloud } from 'lucide-react';
 import { useDesignAlbum } from '../../context/DesignAlbumContext';
-import {
-  coverColors,
-  defaultCover,
-  fontOptions,
-  getTotalPages,
-  pageOptions,
-  lightCoverFontColors,
-  darkCoverFontColors,
-} from './constants';
+import { coverColors, defaultCover, fontOptions, getTotalPages, pageOptions } from './constants';
+import { FrontCoverPreviewCanvas } from './FrontCoverPreview';
 import './Step1Design.css';
 
 const TITLE_CHAR_LIMIT = 30;
@@ -21,15 +14,6 @@ const clampTextLength = (value: string, limit: number) => {
   }
   return value.length > limit ? value.slice(0, limit) : value;
 };
-
-type FontPreviewConfig = {
-  family: string;
-  title: { size: string; lineHeight: string };
-  subtitle: { size: string; lineHeight: string };
-};
-
-const PREVIEW_CARD_HEIGHT = 400;
-const PREVIEW_CARD_WIDTH = 520;
 
 type Step1Props = {
   onNavigateNext: () => void;
@@ -61,71 +45,14 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
   const trimmedTitle = limitedAlbumTitle.trim();
   const trimmedSubtitle = limitedAlbumSubtitle.trim();
 
-  const fontSettings: Record<string, FontPreviewConfig> = {
-    Canyon: {
-      family: "'Buffalo', cursive",
-      title: { size: '50px', lineHeight: '1.1' },
-      subtitle: { size: '30px', lineHeight: '0.5' },
-    },
-    Moon: {
-      family: "'Luna', cursive",
-      title: { size: '18px', lineHeight: '1.35' },
-      subtitle: { size: '14px', lineHeight: '2.5' },
-    },
-    Rova: {
-      family: "'Rumba', cursive",
-      title: { size: '26px', lineHeight: '1.25' },
-      subtitle: { size: '20px', lineHeight: '1.9' },
-    },
-    Ember: {
-      family: "'Candal', cursive",
-      title: { size: '22px', lineHeight: '1.3' },
-      subtitle: { size: '18px', lineHeight: '1.9' },
-    },
-  };
-
   const defaultFont = fontOptions[0];
   const selectedFont = coverInfo.selectedFont ?? defaultFont;
   const selectedFontLabel = selectedFont?.label || '';
-  const fallbackFontConfig =
-    defaultFont
-      ? fontSettings[defaultFont.label] ?? {
-          family: defaultFont.fontFamily,
-          title: { size: '24px', lineHeight: '1.2' },
-          subtitle: { size: '24px', lineHeight: '1.2' },
-        }
-      : {
-          family: "'Buffalo', cursive",
-          title: { size: '24px', lineHeight: '1.2' },
-          subtitle: { size: '24px', lineHeight: '1.2' },
-        };
-  const selectedFontConfig =
-    (selectedFontLabel ? fontSettings[selectedFontLabel] : undefined) ??
-    (selectedFont
-      ? {
-          family: selectedFont.fontFamily,
-          title: { ...fallbackFontConfig.title },
-          subtitle: { ...fallbackFontConfig.subtitle },
-        }
-      : fallbackFontConfig);
 
   const isCoverPhotoCustom = Boolean(coverInfo.coverPhoto) && coverInfo.coverPhoto !== defaultCover;
   const hasCoverColor = Boolean(coverInfo.coverColor);
   const hasFontSelection = Boolean(selectedFontLabel);
   const isFormValid = isCoverPhotoCustom && trimmedTitle.length > 0 && hasCoverColor && hasFontSelection;
-  const previewTextColor = (() => {
-    const selectedColor = coverInfo.coverColor;
-    if (!selectedColor) {
-      return '#ffffff';
-    }
-    if (lightCoverFontColors.includes(selectedColor)) {
-      return '#ffffff';
-    }
-    if (darkCoverFontColors.includes(selectedColor)) {
-      return '#000000';
-    }
-    return '#ffffff';
-  })();
 
   const openFilePicker = () => {
     fileInputRef.current?.click();
@@ -393,62 +320,14 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
           </form>
         </section>
 
-        <aside
-          className="flex flex-col rounded-1xl border border-[#e0eadf] p-6 shadow-xl shadow-[#133a27]/10"
-          style={{
-            backgroundColor: coverInfo.coverColor || '#0d3b2e',
-            height: PREVIEW_CARD_HEIGHT,
-            width: PREVIEW_CARD_WIDTH,
-            color: previewTextColor,
-          }}
-        >
-          <div className="overflow-hidden rounded-none flex-shrink-0">
-            <img
-              src={coverInfo.coverPhoto || '/placeholder.jpg'}
-              alt="Album preview cover"
-              className="w-full h-56 object-cover sm:h-60"
-            />
-          </div>
-
-          <div
-            className="mt-4 flex flex-1 flex-col justify-center text-center"
-            style={{ fontFamily: selectedFontConfig.family }}
-          >
-            <p
-              className="italic font-semibold"
-              style={{
-                fontFamily: selectedFontConfig.family,
-                fontSize: selectedFontConfig.title.size,
-                lineHeight: selectedFontConfig.title.lineHeight,
-                color: previewTextColor,
-              }}
-            >
-              {limitedAlbumTitle || 'Stories For You'}
-            </p>
-
-            <p
-              className="mt-1"
-              style={{
-                fontFamily: selectedFontConfig.family,
-                fontSize: selectedFontConfig.subtitle.size,
-                lineHeight: selectedFontConfig.subtitle.lineHeight,
-                color: previewTextColor,
-              }}
-            >
-              {limitedAlbumSubtitle || '2025'}
-            </p>
-
-            <p
-              className="text-xs mt-3 opacity-90"
-              style={{
-                fontFamily: 'Sarabun, sans-serif',
-                fontSize: '14px',
-                color: previewTextColor,
-              }}
-            >
-              Storiesforyou
-            </p>
-          </div>
+        <aside className="flex items-start justify-center">
+          <FrontCoverPreviewCanvas
+            albumTitle={trimmedTitle}
+            albumSubtitle={trimmedSubtitle}
+            coverPhoto={coverInfo.coverPhoto}
+            coverColor={coverInfo.coverColor}
+            fontOption={selectedFont}
+          />
         </aside>
 
 

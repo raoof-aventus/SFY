@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Image as ImageIcon, LayoutGrid, ShoppingCart
 import { BuilderState, AlbumPage, AlbumSlot, getLayoutTemplate } from './layouts';
 import { useDesignAlbum } from '../../context/DesignAlbumContext';
 import { calculateAlbumPrice } from './pricing';
+import type { FrontCoverPreviewContent } from './FrontCoverPreview';
 
 type EditMode = 'layout' | 'image' | 'text';
 
@@ -24,15 +25,15 @@ const getPageLabel = (index: number) => {
 export default function Step4Preview({ builderState, onBackToBuilder, onEditPage, onProceedToCart }: Step4PreviewProps) {
   const { coverInfo, photos } = useDesignAlbum();
 
-  const frontCoverPreview = useMemo(
+  const frontCoverPreview = useMemo<FrontCoverPreviewContent>(
     () => ({
       coverPhoto: coverInfo.coverPhoto,
       albumTitle: coverInfo.albumTitle || 'Stories For You',
       albumSubtitle: coverInfo.albumSubtitle || '-',
       coverColor: coverInfo.coverColor,
-      fontFamily: coverInfo.selectedFont.fontFamily,
+      fontOption: coverInfo.selectedFont,
     }),
-    [coverInfo.albumTitle, coverInfo.albumSubtitle, coverInfo.coverColor, coverInfo.coverPhoto, coverInfo.selectedFont.fontFamily]
+    [coverInfo.albumTitle, coverInfo.albumSubtitle, coverInfo.coverColor, coverInfo.coverPhoto, coverInfo.selectedFont]
   );
 
   const photoLookup = useMemo(() => {
@@ -81,7 +82,10 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
                 </div>
                 <div
                   className="p-1 text-center flex flex-col gap-1"
-                  style={{ backgroundColor: frontCoverPreview.coverColor, fontFamily: frontCoverPreview.fontFamily || 'serif' }}
+                  style={{
+                    backgroundColor: frontCoverPreview.coverColor,
+                    fontFamily: frontCoverPreview.fontOption?.fontFamily || 'serif',
+                  }}
                 >
                   <p className="text-sm font-semibold text-white leading-tight">{frontCoverPreview.albumTitle}</p>
                   <p className="text-[11px] text-white/80">{frontCoverPreview.albumSubtitle}</p>
