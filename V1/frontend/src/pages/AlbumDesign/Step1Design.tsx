@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, UploadCloud } from 'lucide-react';
 import { useDesignAlbum } from '../../context/DesignAlbumContext';
-import { coverColors, defaultCover, fontOptions, getTotalPages, pageOptions } from './constants';
+import {
+  coverColors,
+  defaultCover,
+  fontOptions,
+  getTotalPages,
+  pageOptions,
+  lightCoverFontColors,
+  darkCoverFontColors,
+} from './constants';
 import './Step1Design.css';
 
 const TITLE_CHAR_LIMIT = 30;
@@ -105,6 +113,19 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
   const hasCoverColor = Boolean(coverInfo.coverColor);
   const hasFontSelection = Boolean(selectedFontLabel);
   const isFormValid = isCoverPhotoCustom && trimmedTitle.length > 0 && hasCoverColor && hasFontSelection;
+  const previewTextColor = (() => {
+    const selectedColor = coverInfo.coverColor;
+    if (!selectedColor) {
+      return '#ffffff';
+    }
+    if (lightCoverFontColors.includes(selectedColor)) {
+      return '#ffffff';
+    }
+    if (darkCoverFontColors.includes(selectedColor)) {
+      return '#000000';
+    }
+    return '#ffffff';
+  })();
 
   const openFilePicker = () => {
     fileInputRef.current?.click();
@@ -373,11 +394,12 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
         </section>
 
         <aside
-          className="flex flex-col rounded-1xl border border-[#e0eadf] p-6 text-white shadow-xl shadow-[#133a27]/10"
+          className="flex flex-col rounded-1xl border border-[#e0eadf] p-6 shadow-xl shadow-[#133a27]/10"
           style={{
             backgroundColor: coverInfo.coverColor || '#0d3b2e',
             height: PREVIEW_CARD_HEIGHT,
             width: PREVIEW_CARD_WIDTH,
+            color: previewTextColor,
           }}
         >
           <div className="overflow-hidden rounded-none flex-shrink-0">
@@ -393,32 +415,35 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
             style={{ fontFamily: selectedFontConfig.family }}
           >
             <p
-              className="italic font-semibold text-white"
+              className="italic font-semibold"
               style={{
                 fontFamily: selectedFontConfig.family,
                 fontSize: selectedFontConfig.title.size,
                 lineHeight: selectedFontConfig.title.lineHeight,
+                color: previewTextColor,
               }}
             >
               {limitedAlbumTitle || 'Stories For You'}
             </p>
 
             <p
-              className="text-white mt-1"
+              className="mt-1"
               style={{
                 fontFamily: selectedFontConfig.family,
                 fontSize: selectedFontConfig.subtitle.size,
                 lineHeight: selectedFontConfig.subtitle.lineHeight,
+                color: previewTextColor,
               }}
             >
               {limitedAlbumSubtitle || '2025'}
             </p>
 
             <p
-              className="text-xs mt-3 text-white opacity-90"
+              className="text-xs mt-3 opacity-90"
               style={{
                 fontFamily: 'Sarabun, sans-serif',
                 fontSize: '14px',
+                color: previewTextColor,
               }}
             >
               Storiesforyou
