@@ -49,8 +49,10 @@ type MainCanvasProps = {
 type CropPosition = Pick<Area, 'x' | 'y'>;
 
 const clampZoom = (value: number) => Math.min(2, Math.max(0.5, Number(value.toFixed(2))));
-const PAGE_PREVIEW_WIDTH = 480;
-const PAGE_PREVIEW_HEIGHT = 420;
+const PAGE_PREVIEW_SIZE = {
+  width: 480,
+  height: 400,
+} as const;
 
 const getPageLabel = (index: number) => {
   if (index === 0) return 'Back Cover';
@@ -433,10 +435,10 @@ export default function MainCanvas({
   );
 
   const renderLockedBackCover = (backgroundColor: string) => (
-    <div className="flex flex-col items-center" style={{ width: PAGE_PREVIEW_WIDTH }}>
+    <div className="flex flex-col items-center" style={{ width: PAGE_PREVIEW_SIZE.width }}>
       <div
         className="w-full h-full rounded-1xl border border-white/40 shadow-inner flex flex-col items-center justify-center text-center px-6"
-        style={{ width: PAGE_PREVIEW_WIDTH, height: PAGE_PREVIEW_HEIGHT, backgroundColor }}
+        style={{ width: PAGE_PREVIEW_SIZE.width, height: PAGE_PREVIEW_SIZE.height, backgroundColor }}
       >
         <p className="text-lg font-semibold text-white drop-shadow-sm">Back cover</p>
         <p className="text-sm text-white/80 mt-2 max-w-sm">
@@ -453,7 +455,7 @@ export default function MainCanvas({
       return (
         <div
           className="bg-gray-100 border border-dashed border-gray-300 rounded-1xl flex items-center justify-center text-gray-400"
-          style={{ width: PAGE_PREVIEW_WIDTH, height: PAGE_PREVIEW_HEIGHT }}
+          style={{ width: PAGE_PREVIEW_SIZE.width, height: PAGE_PREVIEW_SIZE.height }}
         >
           No page
         </div>
@@ -472,13 +474,13 @@ export default function MainCanvas({
     const hasCaption = captionText.length > 0;
     const captionSizeClass = hasCaption ? getCaptionSizeClass(captionText) : '';
     const pageStyle: CSSProperties = {
-      width: PAGE_PREVIEW_WIDTH,
-      height: PAGE_PREVIEW_HEIGHT,
+      width: PAGE_PREVIEW_SIZE.width,
+      height: PAGE_PREVIEW_SIZE.height,
       backgroundColor: page.background || '#ffffff',
     };
 
     return (
-      <div className="flex flex-col items-center" style={{ width: PAGE_PREVIEW_WIDTH }}>
+      <div className="flex flex-col items-center" style={{ width: PAGE_PREVIEW_SIZE.width }}>
         <div className="shadow-1xl rounded-1xl p-4 sm:p-5 relative border border-white/40 overflow-hidden" style={pageStyle}>
           <div className={`flex h-full flex-col ${hasCaption ? 'gap-3' : ''}`}>
             <div className={`grid flex-1 ${template.canvasClass}`}>{page.slots.map((slot, slotIndex) => renderSlot(page, slot, slotIndex))}</div>

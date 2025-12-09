@@ -125,10 +125,11 @@ export const FrontCoverPreviewCanvas = ({
         <img src={previewImage} alt="Album preview cover" className="w-full h-56 object-cover sm:h-60" />
       </div>
 
-      <div className="mt-4 flex flex-1 flex-col justify-center text-center" style={{ fontFamily: typography.family }}>
+      <div className="mt-4 flex flex-1 flex-col justify-center text-center">
         <p
           className="italic font-semibold"
           style={{
+            fontFamily: typography.family,
             fontSize: typography.title.size,
             lineHeight: typography.title.lineHeight,
             color: previewTextColor,
@@ -139,6 +140,7 @@ export const FrontCoverPreviewCanvas = ({
         <p
           className="mt-1"
           style={{
+            fontFamily: typography.family,
             fontSize: typography.subtitle.size,
             lineHeight: typography.subtitle.lineHeight,
             color: previewTextColor,

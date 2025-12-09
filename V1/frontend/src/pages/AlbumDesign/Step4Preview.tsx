@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Image as ImageIcon, LayoutGrid, ShoppingCart
 import { BuilderState, AlbumPage, AlbumSlot, getLayoutTemplate } from './layouts';
 import { useDesignAlbum } from '../../context/DesignAlbumContext';
 import { calculateAlbumPrice } from './pricing';
+import { FrontCoverPreviewCanvas, FRONT_COVER_CANVAS_HEIGHT, FRONT_COVER_CANVAS_WIDTH } from './FrontCoverPreview';
 import type { FrontCoverPreviewContent } from './FrontCoverPreview';
 
 type EditMode = 'layout' | 'image' | 'text';
@@ -15,6 +16,8 @@ type Step4PreviewProps = {
 };
 
 const clampZoom = (value: number) => Math.min(2, Math.max(0.6, Number(value.toFixed(2))));
+const PAGE_PREVIEW_WIDTH = 480;
+const PAGE_PREVIEW_HEIGHT = 400;
 
 const getPageLabel = (index: number) => {
   if (index === 0) return 'Back Cover';
@@ -58,6 +61,14 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
         page.slots.length > 0 ? page.slots : Array.from({ length: template.slotCount }, () => null);
       const isFrontCover = page.id === 'front-cover';
       const isBackCover = page.id === 'back-cover';
+      const previewWidth = isFrontCover ? FRONT_COVER_CANVAS_WIDTH : PAGE_PREVIEW_WIDTH;
+      const previewHeight = isFrontCover ? FRONT_COVER_CANVAS_HEIGHT : PAGE_PREVIEW_HEIGHT;
+      const previewContainerClasses = [
+        'relative rounded-2xl flex items-center justify-center',
+        isFrontCover ? 'bg-transparent p-0' : 'border border-[#d7e3db] bg-white p-1',
+      ]
+        .filter(Boolean)
+        .join(' ');
 
       return (
         <div
@@ -65,32 +76,20 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
           className="flex flex-col gap-3 rounded-2xl border border-[#e0eadf] bg-[#fcfaf4] p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md " 
         >
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[#133a27]">
-            <span>{getPageLabel(index)}</span>
-            <span className="text-[10px] text-[#6b7f7a]">{template.slotCount} photo{template.slotCount === 1 ? '' : 's'}</span>
-          </div>
-          <div className="relative rounded-2xl border border-[#d7e3db] bg-white p-1 min-w-[480px]" style={{ height: '480px' }}>
-            {isFrontCover ? (
-              <div className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[#d7e3db] bg-white">
-                <div className="flex-1 overflow-hidden">
-                  {frontCoverPreview.coverPhoto ? (
-                    <img src={frontCoverPreview.coverPhoto} alt="Front cover preview" className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="h-full w-full flex items-center justify-center text-[11px] text-[#6b7f7a] bg-[#f9f6f0]">
-                      Front cover photo
-                    </div>
-                  )}
-                </div>
-                <div
-                  className="p-1 text-center flex flex-col gap-1"
-                  style={{
-                    backgroundColor: frontCoverPreview.coverColor,
-                    fontFamily: frontCoverPreview.fontOption?.fontFamily || 'serif',
-                  }}
-                >
-                  <p className="text-sm font-semibold text-white leading-tight">{frontCoverPreview.albumTitle}</p>
-                  <p className="text-[11px] text-white/80">{frontCoverPreview.albumSubtitle}</p>
-                </div>
+                <span>{getPageLabel(index)}</span>
+                <span className="text-[10px] text-[#6b7f7a]">{template.slotCount} photo{template.slotCount === 1 ? '' : 's'}</span>
               </div>
+          <div className={previewContainerClasses} style={{ width: `${previewWidth}px`, height: `${previewHeight}px` }}>
+            {isFrontCover ? (
+              <FrontCoverPreviewCanvas
+                albumTitle={frontCoverPreview.albumTitle}
+                albumSubtitle={frontCoverPreview.albumSubtitle}
+                coverColor={frontCoverPreview.coverColor}
+                coverPhoto={frontCoverPreview.coverPhoto}
+                fontOption={frontCoverPreview.fontOption}
+                width={FRONT_COVER_CANVAS_WIDTH}
+                height={FRONT_COVER_CANVAS_HEIGHT}
+              />
             ) : isBackCover ? (
               <div className="flex h-full w-full items-center justify-center rounded-2xl border-2 border-dashed border-[#d7e3db] bg-[#f9f6f0] text-center text-[11px] text-[#6b7f7a] px-4">
                 Back cover prints blank by design.
@@ -114,7 +113,7 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
                 })}
               </div>
             )}
-            <div className="pointer-events-none absolute inset-1 rounded-2xl border border-black/5" />
+            {!isFrontCover && <div className="pointer-events-none absolute inset-1 rounded-2xl border border-black/5" />}
           </div>
           {page.text && <p className="text-xs text-center text-[#133a27] line-clamp-2">{page.text}</p>}
           <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-[#133a27]">
