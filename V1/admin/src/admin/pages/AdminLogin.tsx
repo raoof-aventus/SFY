@@ -37,11 +37,11 @@ export default function AdminLogin() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-5xl grid gap-8 rounded-[32px] bg-white/5 p-2 shadow-2xl shadow-black/40 backdrop-blur-md sm:p-4 lg:grid-cols-2">
-        <div className="hidden rounded-[28px] bg-emerald-950/90 p-10 text-center text-white lg:flex lg:flex-col lg:items-center lg:justify-center"style={{backgroundColor:"#f4efdc"}}>
+        <div className="hidden rounded-[32px] bg-emerald-950/90 p-10 text-center text-white lg:flex lg:flex-col lg:items-center lg:justify-center"style={{backgroundColor:"#f4efdc"}}>
           <div className="flex flex-col items-center gap-6"style={{}}>
             <img src={logo} alt="Stories For You" className="w-40" />
             <div>
-              <p className="text-xl font-semibold tracking-wide uppercase text-emerald-200"style={{color: "rgba(45, 59, 53, 1)"}}>Stories For You</p>
+              
               <p className="text-sm text-emerald-100/80"style={{color: "rgba(45, 59, 53, 1)"}}>Admin Control Center</p>
             </div>
           </div>
