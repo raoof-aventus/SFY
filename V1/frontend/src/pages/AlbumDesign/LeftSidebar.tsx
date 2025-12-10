@@ -63,7 +63,7 @@ export default function LeftSidebar({
     viewMode === 'large' ? 'h-24' : viewMode === 'small' ? 'h-16' : 'h-12';
 
   return (
-    <div className={`flex h-full flex-col bg-white left-sidebar${className ?? ''}`} style={style}>
+    <div className={`flex h-full flex-col bg-white left-sidebar ${className ?? ''}`} style={style}>
       <div className="p-4 border-b border-gray-200">
         <div className="flex items-center justify-between mb-4">
           <span className="text-sm font-medium">Upload</span>
@@ -144,11 +144,8 @@ export default function LeftSidebar({
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 "style={{  height: "577px",
-  maxHeight: "545px",
-  overflowY: "scroll",
-}}>
-        <div className={`grid gap-2 ${gridClass}`}>
+      <div className="flex-1 overflow-y-auto p-4  sss">
+        <div className={`grid  dfh gap-2 ${gridClass}`}>
           {images.map((image) => (
             <div
               key={image.id}

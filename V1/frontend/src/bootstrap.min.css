@@ -160,6 +160,12 @@ html, body {
 
 @media (max-width: 767px) {
 
+.dfh{
+
+  max-height: 300px;
+  overflow-y: scroll;
+}
+
   /* ✅ Sidebar full width */
   .right-sidebar-wrapper {
     width: 100% !important;

@@ -46,8 +46,8 @@ export default function RightSidebar({
 
   if (isLocked) {
     return (
-      <div className={`bg-white flex flex-col h-full ${className ?? 'w-80 border-l border-gray-200'}`} style={{ borderLeftWidth: 0,borderRightWidth:130, ...style }}>
-        <div className="p-6 space-y-3">
+      <div className={`bg-white flex flex-col h-full ${className ?? 'w-80 border-l border-gray-200'}`} style={style}>
+        <div className="p-2 space-y-3">
           <p className="text-base font-semibold text-gray-800">{lockedCopy?.title ?? 'Editing locked'}</p>
           <p className="text-sm text-gray-600">
             {lockedCopy?.message ?? 'This page cannot be edited in the builder.'}
@@ -63,7 +63,7 @@ export default function RightSidebar({
   return (
     <div
   className={`bg-white flex flex-col h-full min-h-0 overflow-y-auto right-sidebar-wrapper ${className ?? 'w-80 border-l border-gray-200'}`}
-  style={{ borderLeftWidth: 2, borderRightWidth: 19, ...style }}
+  style={style}
 >
 
       <div id="rs-caption" className="p-1 border-b border-gray-200 space-y-3">

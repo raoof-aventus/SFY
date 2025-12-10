@@ -201,7 +201,7 @@ export const DesignAlbumStep3 = ({
     if (isFrontCover(activePage.id)) {
       return {
         title: 'Front cover locked',
-        message: 'Update the cover photo, title, subtitle, color, or font back in Step 1 to change how this front cover looks.',
+        message: 'frontcover Design Fixed.',
       };
     }
     return {
@@ -228,10 +228,10 @@ export const DesignAlbumStep3 = ({
     if (isDesktop) {
       style.width = rightSidebarWidth;
       style.minWidth = rightSidebarWidth;
-    }
-    if (isPageTwoOrGreater) {
-      style.borderLeftWidth = 0;
-      style.borderRightWidth = 130;
+      if (isPageTwoOrGreater) {
+        style.borderLeftWidth = 0;
+        style.borderRightWidth = 124;
+      }
     }
     return Object.keys(style).length > 0 ? style : undefined;
   }, [isDesktop, rightSidebarWidth, isPageTwoOrGreater]);
@@ -926,7 +926,7 @@ export const DesignAlbumStep3 = ({
           onTextChange={handleTextChange}
           onLayoutChange={handleLayoutChange}
           onBackgroundChange={handleBackgroundChange}
-          className="w-full lg:flex-shrink-0 border-t lg:border-t-0 lg:border-l border-gray-200"
+          className="w-[30px] lg:flex-shrink-0 border-t lg:border-t-0 lg:border-l border-gray-200"
           isLocked={isActivePageLocked}
           lockedCopy={lockedSidebarCopy}
           style={rightSidebarStyle}
