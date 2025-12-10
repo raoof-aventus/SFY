@@ -44,7 +44,7 @@ export const layoutTemplates: LayoutTemplate[] = [
     previewClass: 'grid-cols-1 p-2 place-items-center',
     previewSlotClassNames: ['h-16 w-14 max-w-full justify-self-center self-center'],
     canvasClass: 'grid-cols-1 place-items-center h-full',
-    slotClassNames: ['w-[420px] h-full max-h-full rounded-2xl overflow-hidden justify-self-center'],
+    slotClassNames: ['w-[320px] h-full max-h-full rounded-2xl overflow-hidden justify-self-center'],
   },
   {
     id: 'double',

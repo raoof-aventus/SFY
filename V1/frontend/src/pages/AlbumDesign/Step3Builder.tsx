@@ -867,6 +867,11 @@ export const DesignAlbumStep3 = ({
       />
 
       <div className="flex flex-1 overflow-hidden flex-col lg:flex-row min-h-0">
+        <div className='row'>
+
+        <div className='col-md-3'>
+
+        
         <LeftSidebar
           images={sidebarImages}
           viewMode={viewMode}
@@ -877,16 +882,11 @@ export const DesignAlbumStep3 = ({
           uploadProgress={uploadProgress}
           onReplaceImage={handleReplaceRequest}
           className="w-full lg:flex-shrink-0 border-b lg:border-b-0 lg:border-r border-gray-200"
-          style={
-            isDesktop
-              ? {
-                  width: leftSidebarWidth,
-                  minWidth: leftSidebarWidth,
-                }
-              : undefined
-          }
+          
         />
+        </div>
 
+<div className="col-md-7">
         <div className="flex-1 flex flex-col min-h-0">
           <MainCanvas
             pages={builderState.pages}
@@ -918,6 +918,9 @@ export const DesignAlbumStep3 = ({
             onOrganizePages={() => setIsOrganizeOpen(true)}
           />
         </div>
+        </div>
+
+        <div className="col-md-2">
 
         <RightSidebar
           page={activePage}
@@ -926,11 +929,16 @@ export const DesignAlbumStep3 = ({
           onTextChange={handleTextChange}
           onLayoutChange={handleLayoutChange}
           onBackgroundChange={handleBackgroundChange}
-          className="w-[30px] lg:flex-shrink-0 border-t lg:border-t-0 lg:border-l border-gray-200"
+          className=" lg:flex-shrink-0 border-t lg:border-t-0 lg:border-l border-gray-200"
           isLocked={isActivePageLocked}
           lockedCopy={lockedSidebarCopy}
-          style={rightSidebarStyle}
+          
         />
+        </div>
+        </div>
+
+
+
       </div>
 
       {isOrganizeOpen && (

@@ -52,7 +52,7 @@ type CropPosition = Pick<Area, 'x' | 'y'>;
 
 const clampZoom = (value: number) => Math.min(2, Math.max(0.5, Number(value.toFixed(2))));
 const PAGE_PREVIEW_SIZE = {
-  width: 480,
+  width: 350,
   height: 400,
 } as const;
 
@@ -555,7 +555,7 @@ export default function MainCanvas({
           style={{ transform: `scale(${zoom})`, transformOrigin: 'center' }}
         >
           {renderPage(currentPage, primaryIndex ?? 0)}
-          {nextPage && <div className="hidden md:block">{renderPage(nextPage, secondaryIndex ?? 0)}</div>}
+          {nextPage && <>{renderPage(nextPage, secondaryIndex ?? 0)}</>}
         </div>
 
         {nextPage && (

@@ -46,7 +46,7 @@ const lightColorSet = new Set(lightCoverFontColors.map((color) => color.trim().t
 const darkColorSet = new Set(darkCoverFontColors.map((color) => color.trim().toLowerCase()));
 
 export const FRONT_COVER_CANVAS_HEIGHT = 400;
-export const FRONT_COVER_CANVAS_WIDTH = 520;
+export const FRONT_COVER_CANVAS_WIDTH = 350;
 
 export type FrontCoverPreviewContent = {
   coverPhoto?: string | null;
