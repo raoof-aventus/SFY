@@ -144,7 +144,9 @@ export default function LeftSidebar({
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4  sss">
+      <div className="flex-1 overflow-y-auto p-4  sss"style={{height: "577px",
+  maxHeight: "545px",
+  overflowY: "scroll",}}>
         <div className={`grid  dfh gap-2 ${gridClass}`}>
           {images.map((image) => (
             <div
