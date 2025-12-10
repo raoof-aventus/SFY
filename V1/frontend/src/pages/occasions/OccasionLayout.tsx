@@ -117,7 +117,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
         </div>
       </section>
 
-      <section className="mx-auto">
+      <section className="mx-auto akuDnone">
         <div className="container"style={{padding:"4rem"}}>
           <div className="row">
             <div className="col-md-6">
@@ -164,7 +164,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
               </div>
             </div>
             
-            <div className="col-md-6">
+            <div className="col-md-6 ">
               <div className="flex items-center justify-center gap-2 lg:justify-start">
                 <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-[#6b7f7a] sm:text-base">
                   {feature.eyebrow || 'Crafted With Love'}
