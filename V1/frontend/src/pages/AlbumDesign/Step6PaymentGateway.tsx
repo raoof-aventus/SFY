@@ -28,6 +28,8 @@ const razorpayKeyId = import.meta.env.VITE_RAZORPAY_KEY_ID;
 const ordersApiBase = resolveApiUrl('/api/orders', import.meta.env.VITE_ORDERS_BASE_URL);
 export default function Step6PaymentGateway({ builderState, cartItems, discountValue = 0, onBackToCart, onPlaceOrder }: Step6PaymentGatewayProps) {
   const { coverInfo } = useDesignAlbum();
+  const session = useMemo(() => loadUserSession(), []);
+  const isLoggedIn = Boolean(session?.id);
 
   const hydratedItems = useMemo<CartItem[]>(() => {
     if (cartItems.length) {
@@ -49,6 +51,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
   }, [
     cartItems,
     builderState.activePageId,
+    builderState.pages.length,
     coverInfo.albumTitle,
     coverInfo.coverColor,
     coverInfo.coverPhoto,
@@ -95,8 +98,8 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
     if (!ordersApiBase) {
       return;
     }
-    const session = loadUserSession();
-    if (!session?.id) {
+    const currentSession = session ?? loadUserSession();
+    if (!currentSession?.id) {
       return;
     }
 
@@ -112,7 +115,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          userId: Number(session.id),
+          userId: Number(currentSession.id),
           orderNumber,
           status: 'processing',
           totalAmount: Number(total),
@@ -242,7 +245,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
         notes,
         theme: { color: '#133a27' },
         handler: (payload: RazorpaySuccessResponse) => {
-          const updatedForm = {
+          const updatedForm: CheckoutFormData = {
             ...form,
             paymentProvider: 'razorpay',
             paymentReferenceId: payload.razorpay_payment_id,
@@ -286,7 +289,8 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
         },
       });
       razorpay.on('payment.failed', (failure) => {
-        setPaymentError(failure?.error?.description || 'Payment failed. Please try again.');
+        const failureDetails = failure as { error?: { description?: string } } | undefined;
+        setPaymentError(failureDetails?.error?.description || 'Payment failed. Please try again.');
       });
       razorpay.open();
     } catch (error) {
@@ -336,15 +340,17 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                   <h2 className="text-lg font-semibold text-[#133a27]">Contact</h2>
                   <p className="text-sm text-[#6b7f7a]">We&apos;ll send digital proofs &amp; shipping updates.</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    window.location.href = '/login';
-                  }}
-                  className="text-sm font-semibold text-[#133a27] underline decoration-dotted"
-                >
-                  Sign in/Login
-                </button>
+                {!isLoggedIn && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      window.location.href = '/login';
+                    }}
+                    className="text-sm font-semibold text-[#133a27] underline decoration-dotted"
+                  >
+                    Sign in/Login
+                  </button>
+                )}
               </div>
               <label className="text-xs uppercase text-[#6b7f7a] font-semibold">Email</label>
               <input
@@ -503,7 +509,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                 disabled={isPaymentProcessing}
                 className="w-full rounded-full bg-[#0f3b2c] px-6 py-3 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isPaymentProcessing ? 'Redirecting to Razorpay…' : `Pay ${formatCurrency(total)} via Razorpay`}
+                {isPaymentProcessing ? 'Redirecting to Razorpay...' : `Pay ${formatCurrency(total)} via Razorpay`}
               </button>
             </section>
           </div>
@@ -522,7 +528,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
                     <p className="text-sm font-semibold text-[#133a27]">{item.title}</p>
                     <p className="text-xs text-[#6b7f7a]">{item.subtitle}</p>
                     <p className="mt-1 text-xs text-[#6b7f7a]">
-                      Color: {item.color} · Size: {item.size}
+                      Color: {item.color} | Size: {item.size}
                     </p>
                   </div>
                   <div className="text-sm font-semibold text-[#133a27]">{formatCurrency(item.price * item.quantity)}</div>
