@@ -373,7 +373,7 @@ function AppContent() {
                     <div className="hero-single">
                       <div className="container">
                         <div className="row align-items-center">
-                          <div className="col-md-6 col-lg-6 order-md-1 order-2">
+                          <div className="col-md-6 col-lg-6 ">
                             <div className="hero-content">
                               <h6 className="hero-sub-title">
                                 Welcome To Stories For You!
@@ -412,7 +412,7 @@ function AppContent() {
                     <div className="hero-single">
                       <div className="container">
                         <div className="row align-items-center">
-                          <div className="col-md-6 col-lg-6 order-md-1 order-2">
+                          <div className="col-md-6 col-lg-6 ">
                             <div className="hero-content">
                               <h6 className="hero-sub-title">
                                 Welcome To Stories For You!
