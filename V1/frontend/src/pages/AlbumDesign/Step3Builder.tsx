@@ -869,7 +869,7 @@ export const DesignAlbumStep3 = ({
       <div className="flex flex-1 overflow-hidden flex-col lg:flex-row min-h-0">
         <div className='row'>
 
-        <div className='col-md-3'>
+        <div className='col-md-3 akup0'>
 
         
         <LeftSidebar
@@ -886,7 +886,7 @@ export const DesignAlbumStep3 = ({
         />
         </div>
 
-<div className="col-md-7">
+<div className="col-md-7 akup0">
         <div className="flex-1 flex flex-col min-h-0">
           <MainCanvas
             pages={builderState.pages}
@@ -920,7 +920,7 @@ export const DesignAlbumStep3 = ({
         </div>
         </div>
 
-        <div className="col-md-2">
+        <div className="col-md-2 akup0">
 
         <RightSidebar
           page={activePage}

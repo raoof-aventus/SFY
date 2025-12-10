@@ -9,6 +9,9 @@ html, body {
 .akuDnone{
   display: none;
 }
+.akup0{
+  padding: 0 !important;
+}
 .theme-btn.theme-btn-one {
     background: #133a27;
 }
