@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import Cropper, { type Area } from 'react-easy-crop';
 import 'react-easy-crop/react-easy-crop.css';
+
+import '../../bootstrap.min.css';
 import {
   ArrowLeftRight,
   Move,
@@ -53,6 +55,7 @@ const PAGE_PREVIEW_SIZE = {
   width: 480,
   height: 400,
 } as const;
+
 
 const getPageLabel = (index: number) => {
   if (index === 0) return 'Back Cover';
@@ -502,7 +505,7 @@ export default function MainCanvas({
   }
 
   return (
-    <div className="flex-1 flex flex-col bg-gray-50">
+    <div className="flex-1 flex flex-col bg-gray-50 main-canvas-wrapper">
       <div className="p-3 sm:p-4 bg-white border-b border-gray-200 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           <button

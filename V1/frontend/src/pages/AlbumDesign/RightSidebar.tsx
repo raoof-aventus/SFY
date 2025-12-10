@@ -62,10 +62,11 @@ export default function RightSidebar({
 
   return (
     <div
-      className={`bg-white flex flex-col h-full min-h-0 overflow-y-auto ${className ?? 'w-80 border-l border-gray-200'}`}
-      style={{ borderLeftWidth: 2,borderRightWidth:19, ...style }}
-    >
-      <div className="p-1 border-b border-gray-200 space-y-3">
+  className={`bg-white flex flex-col h-full min-h-0 overflow-y-auto right-sidebar-wrapper ${className ?? 'w-80 border-l border-gray-200'}`}
+  style={{ borderLeftWidth: 2, borderRightWidth: 19, ...style }}
+>
+
+      <div id="rs-caption" className="p-1 border-b border-gray-200 space-y-3">
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-semibold flex items-center gap-1">
             <Type className="w-4 h-4" />
@@ -99,7 +100,7 @@ export default function RightSidebar({
           </div>
         </div>
       </div>
-        <div className="p-1 border-b border-gray-200">
+        <div id="rs-layout" className="p-1 border-b border-gray-200">
         <h3 className="text-sm font-semibold mb-3 flex items-center gap-1">
           <LayoutGrid className="w-4 h-4" />
           Layout
@@ -146,7 +147,7 @@ export default function RightSidebar({
           })}
         </div>
       </div>
-      <div className="p-1 border-b border-gray-200">
+      <div id="rs-zoom" className="p-1 border-b border-gray-200">
         <h3 className="text-sm font-semibold mb-3 flex items-center gap-1">
           <ZoomIn className="w-4 h-4" />
           Image zoom
@@ -187,7 +188,7 @@ export default function RightSidebar({
 
       
 
-      <div className="p-1">
+      <div id="rs-bg" className="p-1">
         <h3 className="text-sm font-semibold mb-3 flex items-center gap-1">
           <Palette className="w-4 h-4" />
           Background
