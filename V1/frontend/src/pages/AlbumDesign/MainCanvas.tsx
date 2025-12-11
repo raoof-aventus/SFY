@@ -11,7 +11,7 @@ import {
   Redo2,
   RotateCcw,
   RotateCw,
-  SlidersHorizontal,
+  
   Trash2,
   Undo2,
   ZoomIn,
@@ -240,29 +240,7 @@ export default function MainCanvas({
       onRotateSlot(page.id, slot.id, delta);
     };
 
-    const handleAdjust = (event: React.MouseEvent) => {
-      event.preventDefault();
-      event.stopPropagation();
-      onSetActivePage(page.id);
-      onSelectSlot(slot.id);
-      setSwapSource(null);
-      if (activeCropSlotId === slot.id) {
-        setActiveCropSlotId(null);
-        return;
-      }
-      const slotElement = event.currentTarget.closest('[data-slot-id]') as HTMLElement | null;
-      const bounds = slotElement?.getBoundingClientRect();
-      if (bounds?.width && bounds?.height) {
-        setCropperAspect(bounds.width / bounds.height);
-      } else {
-        setCropperAspect(1);
-      }
-      setCropperPosition({
-        x: -(offsetX ?? 0) * 100,
-        y: -(offsetY ?? 0) * 100,
-      });
-      setActiveCropSlotId(slot.id);
-    };
+    
 
     const handleSwapToggle = (event: React.MouseEvent) => {
       event.preventDefault();
@@ -374,44 +352,9 @@ export default function MainCanvas({
               >
                 <ArrowLeftRight className="w-3.5 h-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={handleAdjust}
-                className="inline-flex items-center justify-center rounded-full p-1 text-gray-600 hover:bg-gray-100"
-                title="Adjust"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-              </button>
+              
             </div>
-            {isCropOpen && (
-              <div
-                className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-wrap items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-gray-700 shadow-lg"
-                onClick={(event) => event.stopPropagation()}
-              >
-                <span className="text-gray-500 font-medium">Use the crop tool to reposition</span>
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onCropSlot(page.id, slot.id, { offsetX: 0, offsetY: 0 });
-                    setCropperPosition({ x: 0, y: 0 });
-                  }}
-                  className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition"
-                >
-                  Center
-                </button>
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setActiveCropSlotId(null);
-                  }}
-                  className="px-2 py-0.5 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition"
-                >
-                  Done
-                </button>
-              </div>
-            )}
+            
           </>
         ) : (
           <div className="flex flex-col items-center text-center text-gray-400">
