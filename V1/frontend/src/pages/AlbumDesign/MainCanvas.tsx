@@ -105,7 +105,7 @@ export default function MainCanvas({
   const [swapSource, setSwapSource] = useState<{ pageId: string; slotId: string } | null>(null);
   const [activeCropSlotId, setActiveCropSlotId] = useState<string | null>(null);
   const [cropperPosition, setCropperPosition] = useState<CropPosition>({ x: 0, y: 0 });
-  const [cropperAspect, setCropperAspect] = useState(1);
+  const [cropperAspect, ] = useState(1);
   const totalPages = pages.length;
   const { primaryIndex, secondaryIndex } = getDisplaySpreadIndices(currentPageIndex, totalPages);
   const currentPage = typeof primaryIndex === 'number' ? pages[primaryIndex] : undefined;
