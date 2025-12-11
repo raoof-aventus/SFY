@@ -126,7 +126,7 @@ export const FrontCoverPreviewCanvas = ({
         <img src={previewImage} alt="Album preview cover" className="w-full h-56 object-cover sm:h-60" />
       </div>
 
-      <div className="mt-4 flex flex-1 flex-col justify-center text-center">
+      <div className=" flex flex-1 flex-col justify-center text-center"style={{marginBottom:'-3rem'}}>
         <p
           className="italic font-semibold"
           style={{
@@ -150,10 +150,10 @@ export const FrontCoverPreviewCanvas = ({
           {subtitleText}
         </p>
         <p
-          className="text-xs mt-3 opacity-90"
+          className="text-lg font-semibold text-white drop-shadow-sm"
           style={{
             fontFamily: 'Sarabun, sans-serif',
-            fontSize: '14px',
+            fontSize: '16px',
             color: previewTextColor,
           }}
         >

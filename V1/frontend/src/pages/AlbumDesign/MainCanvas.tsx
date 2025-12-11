@@ -384,12 +384,13 @@ export default function MainCanvas({
     <div className="flex flex-col items-center" style={{ width: PAGE_PREVIEW_SIZE.width }}>
       <div
         className="w-full h-full rounded-1xl border border-white/40 shadow-inner flex flex-col items-center justify-center text-center px-6"
-        style={{ width: PAGE_PREVIEW_SIZE.width, height: PAGE_PREVIEW_SIZE.height, backgroundColor }}
+        style={{ width: PAGE_PREVIEW_SIZE.width, height: PAGE_PREVIEW_SIZE.height, backgroundColor, justifyContent:'end' }}
       >
-        <p className="text-lg font-semibold text-white drop-shadow-sm">Back cover</p>
-        <p className="text-sm text-white/80 mt-2 max-w-sm">
-          This solid color extends edge-to-edge for a premium, seamless finish.
-        </p>
+        <p className="text-lg font-semibold text-white drop-shadow-sm"style={{fontFamily: "Sarabun, sans-serif",
+  fontSize: "16px",
+  color: "rgba(4, 4, 4, 1)",
+  }}>Storiesforyou</p>
+        
       </div>
       <p className="mt-3 text-sm font-medium text-gray-600">Back Cover (locked)</p>
       <p className="mt-1 text-xs text-gray-500 max-w-sm text-center">Interior spreads stay fully editable for your story.</p>
