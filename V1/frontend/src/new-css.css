@@ -585,9 +585,7 @@ a.theme-btn.theme-btn-one {
 .hero-single .hero-content .hero-title{
         font-size:32px;
     }    
-        .hero-single .hero-content .hero-title br{
-            display: none;
-        }
+        
         .hero-single{
             padding:40px 0;
         }
