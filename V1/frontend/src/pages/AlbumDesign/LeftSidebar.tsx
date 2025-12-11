@@ -181,19 +181,8 @@ export default function LeftSidebar({
         </div>
       </div>
 
-      <div className="p-4 border-t border-gray-200">
-        <label className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 px-4 rounded-lg cursor-pointer flex items-center justify-center gap-2 transition-colors">
-          <Upload className="w-4 h-4" />
-          Upload images
-          <input
-            type="file"
-            multiple
-            accept="image/*"
-            className="hidden"
-            onChange={handleFileInput}
-          />
-        </label>
-      </div>
+      
+      
     </div>
   );
 }
