@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
+import type { CoverPreviewTypography } from '../../AlbumDesign/FrontCoverPreview';
 import {
   defaultSubtitlePosition,
   defaultTitlePosition,
@@ -30,6 +31,48 @@ const bookFontFamilyMap: Record<string, string> = {
 };
 
 const getFontFamily = (font: string) => bookFontFamilyMap[font] ?? 'cursive';
+
+const fontPreviewSettings: Record<string, CoverPreviewTypography> = {
+  Canyon: {
+    family: "'Buffalo', cursive",
+    title: { size: '40px', lineHeight: '1.1' },
+    subtitle: { size: '30px', lineHeight: '0.5' },
+  },
+  Moon: {
+    family: "'Luna', cursive",
+    title: { size: '18px', lineHeight: '1.9' },
+    subtitle: { size: '14px', lineHeight: '1.5' },
+  },
+  Rova: {
+    family: "'Rumba', cursive",
+    title: { size: '26px', lineHeight: '1.25' },
+    subtitle: { size: '20px', lineHeight: '1.9' },
+  },
+  Ember: {
+    family: "'Candal', cursive",
+    title: { size: '28px', lineHeight: '1.2' },
+    subtitle: { size: '18px', lineHeight: '1.9' },
+  },
+};
+
+const defaultTypography: CoverPreviewTypography = {
+  family: "'Buffalo', cursive",
+  title: { size: '24px', lineHeight: '1.2' },
+  subtitle: { size: '18px', lineHeight: '1.4' },
+};
+
+const getFontPreviewTypography = (font?: string): CoverPreviewTypography => {
+  if (!font) {
+    return defaultTypography;
+  }
+  return (
+    fontPreviewSettings[font] ?? {
+      family: getFontFamily(font),
+      title: { ...defaultTypography.title },
+      subtitle: { ...defaultTypography.subtitle },
+    }
+  );
+};
 
 const LIGHT_COLOR_SET = new Set(lightCoverFontColors.map((color) => color.toLowerCase()));
 const DARK_COLOR_SET = new Set(darkCoverFontColors.map((color) => color.toLowerCase()));
@@ -66,9 +109,10 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
     }
     return '#ffffff';
   }, [normalizedCoverColor]);
-  const displayTitle = orderData.customTitle || 'Stories For Your';
+  const displayTitle = orderData.customTitle || 'Stories For You';
   const displaySubtitle = orderData.customSubtitle || '';
-  const selectedFontFamily = useMemo(() => getFontFamily(orderData.font), [orderData.font]);
+  const selectedTypography = useMemo(() => getFontPreviewTypography(orderData.font), [orderData.font]);
+  const selectedFontFamily = selectedTypography.family;
   const titlePosition = useMemo<TextPosition>(
     () => ({
       top: orderData.titlePosition?.top ?? defaultTitlePosition.top,
@@ -217,12 +261,19 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
               <>
                 <p
                   className="text-2xl italic font-semibold drop-shadow-md"
-                  style={{ ...getTextStyle('title', titlePosition), fontFamily: selectedFontFamily,     position: "absolute",
-    top: "-90%",
-    left: "50%",
-    transform: "translate(-50%, -50%)",
-    width: "90%",
-    transition: "transform 150ms, top 150ms, left 150ms", color: previewTextColor }}
+                  style={{
+                    ...getTextStyle('title', titlePosition),
+                    fontFamily: selectedFontFamily,
+                    fontSize: selectedTypography.title.size,
+                    lineHeight: selectedTypography.title.lineHeight,
+                    position: 'absolute',
+                    top: '-90%',
+                    left: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    width: '90%',
+                    transition: 'transform 150ms, top 150ms, left 150ms',
+                    color: previewTextColor,
+                  }}
                   onMouseDown={handlePointerDown('title')}
                   onTouchStart={handlePointerDown('title')}
                 >
@@ -230,12 +281,19 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
                 </p>
                 <p
                   className="text-sm mt-1 drop-shadow-sm"
-                  style={{ ...getTextStyle('subtitle', subtitlePosition), fontFamily: selectedFontFamily,     position: "absolute",
-    top: "0%",
-    left: "50%",
-    transform: "translate(-50%, -50%)",
-    width: "90%",
-    transition: "transform 150ms, top 150ms, left 150ms", color: previewTextColor }}
+                  style={{
+                    ...getTextStyle('subtitle', subtitlePosition),
+                    fontFamily: selectedFontFamily,
+                    fontSize: selectedTypography.subtitle.size,
+                    lineHeight: selectedTypography.subtitle.lineHeight,
+                    position: 'absolute',
+                    top: '0%',
+                    left: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    width: '90%',
+                    transition: 'transform 150ms, top 150ms, left 150ms',
+                    color: previewTextColor,
+                  }}
                   onMouseDown={handlePointerDown('subtitle')}
                   onTouchStart={handlePointerDown('subtitle')}
                 >

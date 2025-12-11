@@ -11,7 +11,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
   const canProceed = Boolean(orderData.bookSize) && typeof orderData.pages === 'number';
 
   return (
-    <section className="bg-white rounded-1xl shadow-xl p-6 sm:p-6 step2aku max-w-3xl w-full" >
+    <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-6 step2aku max-w-3xl w-full" >
       <h2 className="text-3xl sm:text-4xl mb-3  akuStep1Title" 
       >
         Step 2: Select Size &amp; Pages

@@ -29,7 +29,7 @@ const childAgeGroupOptions = [
   { value: 10, label: '10-12 Years' },
 ];
 
-const adultAgeGroupOptions = [{ value: 13, label: '13+ (Adult)' }];
+const adultAgeGroupOptions = [{ value: 13, label: '13+ (ADULT)' }];
 const ADULT_AGE_GROUP_DEFAULT = adultAgeGroupOptions[0]?.value ?? 13;
 
 type Step1Props = {
@@ -115,7 +115,10 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
                 <div className="w-full h-28 sm:h-28 bg-gray-100 rounded-0 mb-0 overflow-hidden">
                   <img src={image} alt={label} className="w-full h-full object-cover" />
                 </div>
-                <p className="text-center font-bold" style={{ fontFamily: "'Caveat', cursive" }}>
+                <p
+                  className="text-center font-bold"
+                  style={{ fontFamily: "'Caveat', cursive", textTransform: 'capitalize' }}
+                >
                   {label}
                 </p>
               </button>
@@ -134,7 +137,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
               key={type}
               type="button"
               onClick={() => updateOrderData({ imageType: type })}
-              className={`flex-1 border-2 rounded-1xl px-2 py-2 transition-all  ${
+              className={`flex-1 border-2 rounded-2xl px-2 py-2 transition-all  ${
                 orderData.imageType === type ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400' 
               }`}style={{maxWidth:'130px'}}
             >

@@ -7,6 +7,21 @@ type Step5Props = {
   onBack: () => void;
 };
 
+const capitalizeWord = (input: string) => {
+  if (!input) {
+    return input;
+  }
+  const lowered = input.toLowerCase();
+  return `${lowered.charAt(0).toUpperCase()}${lowered.slice(1)}`;
+};
+
+const shouldCapitalize = (label: string, value: string) => {
+  if (label === 'Recipient Type' || label === 'Image Type') {
+    return capitalizeWord(value);
+  }
+  return value;
+};
+
 export function Step5({ orderData, onNext, onBack }: Step5Props) {
   const [confirmed, setConfirmed] = useState(false);
 
@@ -24,18 +39,25 @@ export function Step5({ orderData, onNext, onBack }: Step5Props) {
           { label: 'Image Type', value: orderData.imageType || '—' },
           { label: 'Age Group', value: orderData.ageGroup ? orderData.ageGroup.toString() : '—' },
           { label: 'Name', value: orderData.recipientName || '—' },
-          { label: 'Notebook Size', value: orderData.bookSize ? (orderData.bookSize === '8x8' ? '8" x 8"' : '10" x 10"') : '—' },
+          {
+            label: 'Notebook Size',
+            value: orderData.bookSize ? (orderData.bookSize === '8x8' ? '8" x 8"' : '10" x 10"') : '—',
+          },
           { label: 'Pages', value: orderData.pages ?? '—' },
           { label: 'Colour', value: orderData.coverColor || '—' },
           { label: 'Font', value: orderData.font || '—' },
-        ].map(({ label, value }) => (
-          <div key={label} className='reviewContentList'>
-            <span className="font-semibold" style={{ fontFamily: 'cursive' }}>
-              {label}:{' '}
-            </span>
-            <span style={{ fontFamily: 'cursive' }}>{value}</span>
-          </div>
-        ))}
+        ].map(({ label, value }) => {
+          const stringValue = String(value);
+          const displayValue = shouldCapitalize(label, stringValue);
+          return (
+            <div key={label} className='reviewContentList'>
+              <span className="font-semibold" style={{ fontFamily: 'cursive', textTransform: 'capitalize' }}>
+                {label}:{' '}
+              </span>
+              <span style={{ fontFamily: 'cursive' }}>{displayValue}</span>
+            </div>
+          );
+        })}
         <div className='reviewContentList'>
           <span className="font-semibold" style={{ fontFamily: 'cursive' }}>
             Special Note:
