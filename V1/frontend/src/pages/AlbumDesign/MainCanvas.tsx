@@ -179,7 +179,7 @@ export default function MainCanvas({
     const offsetY = slot.offsetY ?? 0;
     const isCropOpen = activeCropSlotId === slot.id && Boolean(assignedImage);
     const slotClasses = [
-      'relative group flex items-center justify-center rounded-1xl border-2 bg-white/80 p-4 text-sm text-gray-500 transition overflow-hidden',
+      'relative group flex items-center justify-center rounded-1xl border-2 bg-white/80  text-sm text-gray-500 transition overflow-hidden',
       isSwapSource
         ? 'border-orange-500 ring-2 ring-orange-200'
         : isCropOpen

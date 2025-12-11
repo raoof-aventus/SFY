@@ -167,8 +167,11 @@ html, body {
 
   max-height: 300px;
   overflow-y: scroll;
-}
 
+}
+.akup0{
+  padding: 0 15px !important;
+}
   /* ✅ Sidebar full width */
   .right-sidebar-wrapper {
     width: 100% !important;

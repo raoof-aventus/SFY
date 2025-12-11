@@ -9,23 +9,23 @@ export type CoverPreviewTypography = {
 const fontPreviewSettings: Record<string, CoverPreviewTypography> = {
   Canyon: {
     family: "'Buffalo', cursive",
-    title: { size: '50px', lineHeight: '1.1' },
-    subtitle: { size: '30px', lineHeight: '0.5' },
+    title: { size: '30px', lineHeight: '1.1' },
+    subtitle: { size: '20px', lineHeight: '1.5' },
   },
   Moon: {
     family: "'Luna', cursive",
-    title: { size: '18px', lineHeight: '1.35' },
-    subtitle: { size: '14px', lineHeight: '2.5' },
+    title: { size: '16px', lineHeight: '1.65' },
+    subtitle: { size: '10px', lineHeight: '1.9' },
   },
   Rova: {
     family: "'Rumba', cursive",
-    title: { size: '26px', lineHeight: '1.25' },
-    subtitle: { size: '20px', lineHeight: '1.9' },
+    title: { size: '20px', lineHeight: '1.25' },
+    subtitle: { size: '16px', lineHeight: '1.9' },
   },
   Ember: {
     family: "'Candal', cursive",
-    title: { size: '22px', lineHeight: '1.3' },
-    subtitle: { size: '18px', lineHeight: '1.9' },
+    title: { size: '18px', lineHeight: '1.3' },
+    subtitle: { size: '14px', lineHeight: '1.4' },
   },
 };
 

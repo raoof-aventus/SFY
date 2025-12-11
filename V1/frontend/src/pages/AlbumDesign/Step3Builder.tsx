@@ -206,7 +206,7 @@ export const DesignAlbumStep3 = ({
     }
     return {
       title: 'Back cover locked',
-      message: 'The back cover is intentionally left blank for printing. Interior pages remain fully editable.',
+      message: 'Stories For You',
     };
   }, [activePage]);
 

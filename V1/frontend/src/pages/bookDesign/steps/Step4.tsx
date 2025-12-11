@@ -18,13 +18,17 @@ const fontFamilyMap: Record<FontLabel, string> = {
 };
 
 const MIN_DESCRIPTION = 500;
-const MAX_DESCRIPTION = 501;
+const MAX_DESCRIPTION = 2000;
+const TITLE_CHAR_LIMIT = 30;
+const SUBTITLE_CHAR_LIMIT = 22;
 
 export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props) {
   const trimmedDescription = orderData.storyDescription.trim();
   const charCount = orderData.storyDescription.length;
   const isDescriptionAtLeastMin = trimmedDescription.length >= MIN_DESCRIPTION;
   const canProceed = Boolean(orderData.font) && isDescriptionAtLeastMin;
+  const titleCharCount = orderData.customTitle.length;
+  const subtitleCharCount = orderData.customSubtitle.length;
   
 
   return (
@@ -98,10 +102,15 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
             <input
               type="text"
               value={orderData.customTitle}
-              onChange={(event) => updateOrderData({ customTitle: event.target.value })}
+              onChange={(event) =>
+                updateOrderData({
+                  customTitle: event.target.value.slice(0, TITLE_CHAR_LIMIT),
+                })
+              }
               className="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none"
-             
+              maxLength={TITLE_CHAR_LIMIT}
             />
+            <p className="text-xs text-gray-500 mt-1">{titleCharCount} / {TITLE_CHAR_LIMIT}</p>
           </div>
           <div>
             <h3 className="akuStep1subTitle text-gray-500 mb-1" 
@@ -111,10 +120,15 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
             <input
               type="text"
               value={orderData.customSubtitle}
-              onChange={(event) => updateOrderData({ customSubtitle: event.target.value })}
+              onChange={(event) =>
+                updateOrderData({
+                  customSubtitle: event.target.value.slice(0, SUBTITLE_CHAR_LIMIT),
+                })
+              }
               className="w-full border-2 border-gray-300 rounded-xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none"
-              
+              maxLength={SUBTITLE_CHAR_LIMIT}
             />
+            <p className="text-xs text-gray-500 mt-1">{subtitleCharCount} / {SUBTITLE_CHAR_LIMIT}</p>
           </div>
         </div>
       </div>

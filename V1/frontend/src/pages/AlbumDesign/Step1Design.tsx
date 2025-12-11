@@ -136,19 +136,19 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   className="hidden"
                   onChange={handleCoverPhotoChange}
                 />
-                <p className="text-xs font-normal text-[#6b7f7a]">
+                <p className="text-xs font-normal text-[#6b7f7a]" style={{fontFamily: "'Caveat', cursive"}}>
                   {coverInfo.coverPhotoName
                     ? `Selected: ${coverInfo.coverPhotoName}`
                     : 'JPG or PNG - up to 10MB'}
                 </p>
                 {coverInfo.coverPhotoStatus === 'uploading' && (
-                  <p className="text-xs font-semibold text-[#133a27]">Uploading cover photo...</p>
+                  <p className="text-xs font-semibold text-[#133a27]"style={{fontFamily: "'Caveat', cursive"}}>Uploading cover photo...</p>
                 )}
                 {coverInfo.coverPhotoStatus === 'error' && (
-                  <p className="text-xs font-semibold text-red-600">Upload failed. Please try again.</p>
+                  <p className="text-xs font-semibold text-red-600"style={{fontFamily: "'Caveat', cursive"}}>Upload failed. Please try again.</p>
                 )}
                 {!isCoverPhotoCustom && (
-                  <p className="text-xs font-semibold text-red-600">Upload a custom cover</p>
+                  <p className="text-xs font-semibold text-red-600"style={{fontFamily: "'Caveat', cursive"}}>Upload a custom cover</p>
                 )}
               </div>
 
@@ -174,11 +174,11 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   className="rounded-lg border border-[#d7e3db] px-4 py-2 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/40"
                   style={{ fontSize: '24px' }}
                 />
-                <p className="text-xs font-normal text-[#6b7f7a]">
+                <p className="text-xs font-normal text-[#6b7f7a]"style={{fontFamily: "'Caveat', cursive"}}>
                   Up to {TITLE_CHAR_LIMIT} characters.
                 </p>
                 {!trimmedTitle && (
-                  <p className="text-xs font-semibold text-red-600">
+                  <p className="text-xs font-semibold text-red-600"style={{fontFamily: "'Caveat', cursive"}}>
                     Album title is required.
                   </p>
                 )}
@@ -206,7 +206,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   className="rounded-lg border border-[#d7e3db] px-4 py-2 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/40"
                   style={{ fontSize: '24px' }}
                 />
-                <p className="text-xs font-normal text-[#6b7f7a]">
+                <p className="text-xs font-normal text-[#6b7f7a]"style={{fontFamily: "'Caveat', cursive"}}>
                   Up to {SUBTITLE_CHAR_LIMIT} characters. Optional
                 </p>
                 {!trimmedSubtitle && (
@@ -319,13 +319,13 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                         ? 'bg-[#133a27] text-white shadow-lg shadow-[#133a27]/30'
                         : 'border border-[#d7e3db] bg-white text-[#133a27] hover:-translate-y-1'
                     }`}
-                  >
+                  style={{fontFamily: "'Caveat', cursive"}}>
                     <span>{option}</span>
                     <span className="text-xs font-normal text-[#f5c454]"></span>
                   </button>
                 ))}
               </div>
-              <p className="mt-3 text-xs text-[#6b7f7a]">
+              <p className="mt-3 text-xs text-[#6b7f7a]"style={{fontFamily: "'Caveat', cursive"}}>
                 Your album will include{' '}
                 <span className="font-semibold text-[#133a27]">{totalPages}</span> total pages
                 (including front and back covers).
@@ -351,7 +351,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
               <ArrowRight size={18} />
             </button>
             {!isFormValid && (
-              <p className="text-xs font-semibold text-red-600">
+              <p className="text-xs font-semibold text-red-600"style={{fontFamily: "'Caveat', cursive"}}>
                 Complete the cover photo, album title, color, and font selections to continue.
               </p>
             )}
