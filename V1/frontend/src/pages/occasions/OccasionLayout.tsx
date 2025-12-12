@@ -271,47 +271,74 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
             <h3 className="site-title my-3">Your Questions, Answered With Love</h3>
           </header>
           <div className="space-y-4">
-            {faqs.map((faq, index) => {
-              const isActive = index === activeFaqIndex;
-              const answerId = `occasion-faq-${faq.id}`;
-              return (
-                <div
-                  key={faq.id}
-                  className={`rounded-3xl border border-[#e0eadf] bg-white px-5 py-4 shadow transition ${
-                    isActive ? 'shadow-lg' : ''
-                  }`}
-                >
-                  <button
-                    type="button"
-                    className="flex w-full items-center justify-between gap-4 text-left"
-                    
-                    onClick={() => setActiveFaqIndex(isActive ? null : index)}
-                    aria-expanded={isActive}
-                    aria-controls={answerId}
-                  style={{borderRadius: "8px",
-  background: "transparent",
-  fontWeight: 700,
-  fontSize: "18px",
-  color: "#133a27",
-  boxShadow: "none",
-  padding: "7px 20px",}}>
-                    <span className="text-base font-semibold text-[#133a27]">{faq.question}</span>
-                    <ChevronDown
-                      className={`h-5 w-5 text-[#133a27] transition-transform ${isActive ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-                  <div
-                    id={answerId}
-                    role="region"
-                    aria-hidden={!isActive}
-                    className={`mt-3 text-sm text-[#6b7f7a] ${isActive ? 'block' : 'hidden'}`}
-                  >
-                    {faq.answer}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+  {faqs.map((faq, index) => {
+    const isActive = index === activeFaqIndex;
+    const answerId = `occasion-faq-${faq.id}`;
+    const triggerId = `occasion-faq-trigger-${faq.id}`;
+
+    return (
+      <div
+        key={faq.id}
+        className={`rounded-[10px] border border-[#efe9dd] bg-[#fdfbf6]
+        shadow-[0_10px_30px_rgba(17,51,35,0.08)] transition-shadow duration-300
+        ${isActive ? "shadow-[0_14px_38px_rgba(17,51,35,0.15)]" : ""}`}
+      >
+        <button
+          type="button"
+          id={triggerId}
+          aria-expanded={isActive}
+          aria-controls={answerId}
+          onClick={() => setActiveFaqIndex(isActive ? null : index)}
+          className="flex w-full items-center gap-4 rounded-[6px] px-6 py-5 text-left sm:px-10"
+          style={{ paddingTop: "5px", paddingBottom: "5px" }}
+        >
+          {/* ICON CIRCLE */}
+          <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#f0e7cf] text-lg font-semibold text-[#133a27]">
+            ?
+          </span>
+
+          {/* QUESTION TEXT */}
+          <span
+            className="flex-1 text-left text-lg font-semibold text-[#133a27]"
+            style={{
+              borderRadius: "8px",
+              background: "transparent",
+              fontWeight: 640,
+              fontFamily: "'Playfair Display', serif",
+              fontSize: "18px",
+              color: "#133a27",
+              boxShadow: "none",
+              padding: "7px 20px",
+              cursor: "pointer",
+            }}
+          >
+            {faq.question}
+          </span>
+
+          {/* ARROW ICON */}
+          <ChevronDown
+            className={`h-5 w-5 flex-shrink-0 text-[#133a27] transition-transform duration-300 ${
+              isActive ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+
+        {/* ANSWER PANEL */}
+        <div
+          id={answerId}
+          aria-labelledby={triggerId}
+          aria-hidden={!isActive}
+          className={`px-6 pt-1 pb-1 text-sm leading-relaxed text-[#6b7f7a] sm:px-10 ${
+            isActive ? "block" : "hidden"
+          }`}
+        >
+          <p>{faq.answer}</p>
+        </div>
+      </div>
+    );
+  })}
+</div>
+
           <div className="mt-10 text-center">
             <button
               type="button"
