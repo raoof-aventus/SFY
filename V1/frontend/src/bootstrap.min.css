@@ -474,6 +474,8 @@ font-family: 'Playfair Display', serif;
     background: #23231e;
     box-shadow: 0 3px 24px rgb(0 0 0 / 10%);
     display: inline-block;
+     font-family: "Kanit", sans-serif !important;
+
 }
 .theme-btn i {
     margin-left: 8px;
