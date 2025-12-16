@@ -11,6 +11,7 @@ import Step6PaymentGateway from './Step6PaymentGateway';
 import { CartItem, CheckoutFormData } from './types';
 import { useProjectDraftPersist, DraftRecord } from '../../hooks/useProjectDraftPersist';
 import { loadUserSession, StoredUserSession } from '../../utils/userSession';
+import { useDesignActivityLogger } from '../../hooks/useDesignActivityLogger';
 import type { SerializableAsset } from '../../types/media';
 
 type Step = 1 | 2 | 3 | 4 | 5 | 6;
@@ -88,6 +89,9 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
   const [isLoadingDraft, setLoadingDraft] = useState(false);
   const [draftError, setDraftError] = useState<string | null>(null);
   const [hasAutoLoadedLatestDraft, setHasAutoLoadedLatestDraft] = useState(false);
+  const logAlbumActivity = useDesignActivityLogger('album', session?.id);
+  const albumNavigationRef = useRef<{ method: string; from: Step; to: Step; metadata?: Record<string, unknown> } | null>(null);
+  const albumPreviousStepRef = useRef<Step>(step);
 
   useEffect(() => {
     setHasAutoLoadedLatestDraft(false);
@@ -137,8 +141,54 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
     [onChromeVisibilityChange]
   );
 
+  const recordStepNavigation = useCallback(
+    (targetStep: Step, method: string, metadata?: Record<string, unknown>) => {
+      setStep((previousStep) => {
+        if (previousStep === targetStep) {
+          return previousStep;
+        }
+        albumNavigationRef.current = {
+          method,
+          from: previousStep,
+          to: targetStep,
+          metadata,
+        };
+        return targetStep;
+      });
+    },
+    []
+  );
+
+  const goToStep = useCallback(
+    (targetStep: Step, method: string, metadata?: Record<string, unknown>) => {
+      recordStepNavigation(targetStep, method, metadata);
+      notifyChrome(targetStep);
+    },
+    [notifyChrome, recordStepNavigation]
+  );
+
+  useEffect(() => {
+    if (albumPreviousStepRef.current === step) {
+      return;
+    }
+    const navigation = albumNavigationRef.current;
+    const from = navigation?.from ?? albumPreviousStepRef.current;
+    const to = navigation?.to ?? step;
+    const method = navigation?.method ?? 'programmatic';
+    const skippedSteps = Math.max(0, Math.abs(to - from) - 1);
+    logAlbumActivity('step_navigation', {
+      from,
+      to,
+      method,
+      skippedSteps,
+      ...(navigation?.metadata ?? {}),
+    });
+    albumPreviousStepRef.current = step;
+    albumNavigationRef.current = null;
+  }, [logAlbumActivity, step]);
+
   const handleRestart = useCallback(() => {
-    setStep(1);
+    goToStep(1, 'restart');
     registerDraft(null, null);
     setBuilderSnapshot(null);
     setBuilderResetToken((token) => token + 1);
@@ -147,8 +197,7 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
     setCartDiscount(0);
     setDraftBootstrap(null);
     setDraftError(null);
-    notifyChrome(1);
-  }, [notifyChrome, registerDraft]);
+  }, [goToStep, registerDraft]);
 
   const handleNavigateHome = useCallback(() => {
     onNavigateHome?.();
@@ -186,7 +235,7 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
         });
         const allowedSteps: Step[] = [1, 2, 3, 4, 5, 6];
         const nextStep = payload?.step && allowedSteps.includes(payload.step as Step) ? (payload.step as Step) : 1;
-        setStep(nextStep);
+        goToStep(nextStep, 'resume');
         setBuilderSnapshot(payload?.builderState ?? null);
         setBuilderResetToken((token) => token + 1);
         setResumePageId(payload?.resumePageId ?? null);
@@ -204,7 +253,7 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
         setLoadingDraft(false);
       });
     return () => controller.abort();
-  }, [draftIdParam, registerDraft, session?.id]);
+  }, [draftIdParam, goToStep, registerDraft, session?.id]);
 
   useEffect(() => {
     notifyChrome(step);
@@ -220,56 +269,60 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
       const snapshot = cloneState(state);
       setBuilderSnapshot(snapshot);
       setResumePageId(snapshot?.activePageId ?? null);
-      setStep(targetStep);
-      notifyChrome(targetStep);
+      goToStep(targetStep, 'preview_opened');
+      logAlbumActivity('preview_opened', { fromStep: 3, toStep: targetStep });
     },
-    [notifyChrome]
+    [goToStep, logAlbumActivity]
   );
 
   const handleEditFromPreview = useCallback(
     (pageId?: string, _mode?: 'layout' | 'image' | 'text') => {
       setResumePageId(pageId ?? builderSnapshot?.activePageId ?? null);
-      setStep(3);
       setBuilderResetToken((token) => token + 1);
-      notifyChrome(3);
+      goToStep(3, 'return_from_preview', { pageId });
+      logAlbumActivity('returned_to_builder', { pageId });
     },
-    [builderSnapshot?.activePageId, notifyChrome]
+    [builderSnapshot?.activePageId, goToStep, logAlbumActivity]
   );
 
   const handleProceedToCart = useCallback(() => {
     if (!builderSnapshot) {
       return;
     }
-    setStep(5);
-    notifyChrome(5);
-  }, [builderSnapshot, notifyChrome]);
+    goToStep(5, 'cart_review');
+    logAlbumActivity('cart_review', { totalPages: builderSnapshot.pages.length });
+  }, [builderSnapshot, goToStep, logAlbumActivity]);
 
   const handleCartProceedToCheckout = useCallback(
     (cart: CartItem[], discount: number) => {
       setCartSnapshot(cart);
       setCartDiscount(discount);
-      setStep(6);
-      notifyChrome(6);
+      goToStep(6, 'checkout_started', { cartSize: cart.length, discount });
+      logAlbumActivity('checkout_started', { cartSize: cart.length, discount });
     },
-    [notifyChrome]
+    [goToStep, logAlbumActivity]
   );
 
   const handleBackToPreview = useCallback(() => {
-    setStep(4);
-    notifyChrome(4);
-  }, [notifyChrome]);
+    goToStep(4, 'return_to_preview');
+    logAlbumActivity('returned_to_preview');
+  }, [goToStep, logAlbumActivity]);
 
   const handleBackToCart = useCallback(() => {
-    setStep(5);
-    notifyChrome(5);
-  }, [notifyChrome]);
+    goToStep(5, 'return_to_cart');
+    logAlbumActivity('returned_to_cart');
+  }, [goToStep, logAlbumActivity]);
 
   const handleCheckoutComplete = useCallback(
     (form: CheckoutFormData) => {
       console.info('Checkout submitted', { cart: cartSnapshot, form, album: builderSnapshot });
-      handleNavigateHome();
+      logAlbumActivity('checkout_completed', {
+        items: cartSnapshot?.length ?? 0,
+        discount: cartDiscount,
+        paymentProvider: form.paymentProvider ?? 'unknown',
+      });
     },
-    [builderSnapshot, cartSnapshot, handleNavigateHome]
+    [builderSnapshot, cartDiscount, cartSnapshot, logAlbumActivity]
   );
 
   let content: JSX.Element;
@@ -287,12 +340,19 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
   );
 
   if (step === 1) {
-    content = <DesignAlbumStep1 onNavigateNext={() => setStep(3)} />;
+    content = (
+      <DesignAlbumStep1
+        onNavigateNext={() => {
+          logAlbumActivity('cover_completed', { step: 1 });
+          goToStep(3, 'cover_complete');
+        }}
+      />
+    );
   } else if (step === 3) {
     content = (
       <DesignAlbumStep3
         key={`step3-${builderResetToken}`}
-        onNavigateBack={() => setStep(1)}
+        onNavigateBack={() => goToStep(1, 'exit_builder')}
         onNavigateHome={handleNavigateHome}
         onPreview={(state) => handlePreviewOrFinish(state, 4)}
         onFinish={(state) => handlePreviewOrFinish(state, 4)}
@@ -321,6 +381,7 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
         onBackToPreview={handleBackToPreview}
         onEditDesign={() => handleEditFromPreview()}
         onProceedToCheckout={handleCartProceedToCheckout}
+        logActivity={logAlbumActivity}
       />
     ) : (
       missingPreview
@@ -333,6 +394,7 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
         discountValue={cartDiscount}
         onBackToCart={handleBackToCart}
         onPlaceOrder={handleCheckoutComplete}
+        logActivity={logAlbumActivity}
       />
     ) : (
       missingPreview

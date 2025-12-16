@@ -12,6 +12,7 @@ import { Step6 } from './steps/Step6';
 import { Step7 } from './steps/Step7';
 import { useProjectDraftPersist, DraftRecord } from '../../hooks/useProjectDraftPersist';
 import { loadUserSession, StoredUserSession } from '../../utils/userSession';
+import { useDesignActivityLogger } from '../../hooks/useDesignActivityLogger';
 import { projectDraftsBaseUrl } from '../dashboardHelpers';
 import { hydrateAssets, serializeAsset } from '../../types/media';
 import {
@@ -64,6 +65,57 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
   const [questionnaireAnswers, setQuestionnaireAnswers] = useState<OccasionAnswersSnapshot | null>(() =>
     loadOccasionAnswers()
   );
+  const logBookActivity = useDesignActivityLogger('book', session?.id);
+  const bookNavigationRef = useRef<{ method: string; from: number; to: number; metadata?: Record<string, unknown> } | null>(null);
+  const bookPreviousStepRef = useRef<number>(currentStep);
+  const clampBookStep = useCallback((value: number) => Math.max(1, Math.min(value, TOTAL_STEPS)), []);
+
+  const recordBookStepChange = useCallback(
+    (targetStep: number, method: string, metadata?: Record<string, unknown>) => {
+      setCurrentStep((previous) => {
+        if (previous === targetStep) {
+          return previous;
+        }
+        bookNavigationRef.current = {
+          method,
+          from: previous,
+          to: targetStep,
+          metadata,
+        };
+        setFurthestStep((furthest) => Math.max(furthest, targetStep));
+        return targetStep;
+      });
+    },
+    []
+  );
+
+  const moveToBookStep = useCallback(
+    (targetStep: number, method: string, metadata?: Record<string, unknown>) => {
+      const normalized = clampBookStep(targetStep);
+      recordBookStepChange(normalized, method, metadata);
+    },
+    [clampBookStep, recordBookStepChange]
+  );
+
+  useEffect(() => {
+    if (bookPreviousStepRef.current === currentStep) {
+      return;
+    }
+    const navigation = bookNavigationRef.current;
+    const from = navigation?.from ?? bookPreviousStepRef.current;
+    const to = navigation?.to ?? currentStep;
+    const method = navigation?.method ?? 'programmatic';
+    const skippedSteps = Math.max(0, Math.abs(to - from) - 1);
+    logBookActivity('step_navigation', {
+      from,
+      to,
+      method,
+      skippedSteps,
+      ...(navigation?.metadata ?? {}),
+    });
+    bookPreviousStepRef.current = currentStep;
+    bookNavigationRef.current = null;
+  }, [currentStep, logBookActivity]);
 
   const handleClearQuestionnaireAnswers = useCallback(() => {
     clearOccasionAnswers();
@@ -127,30 +179,24 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
   );
 
   const goNext = useCallback(() => {
-    setCurrentStep((previous) => {
-      const next = Math.min(previous + 1, TOTAL_STEPS);
-      setFurthestStep((furthest) => Math.max(furthest, next));
-      return next;
-    });
-  }, []);
+    moveToBookStep(currentStep + 1, 'next');
+  }, [currentStep, moveToBookStep]);
 
   const goBack = useCallback(() => {
-    setCurrentStep((previous) => {
-      if (previous === 1) {
-        onNavigateHome?.();
-        return previous;
-      }
-      return Math.max(1, previous - 1);
-    });
-  }, [onNavigateHome]);
+    if (currentStep === 1) {
+      onNavigateHome?.();
+      return;
+    }
+    moveToBookStep(currentStep - 1, 'back');
+  }, [currentStep, moveToBookStep, onNavigateHome]);
 
   const handleStepClick = useCallback(
     (step: number) => {
       if (step <= furthestStep) {
-        setCurrentStep(step);
+        moveToBookStep(step, 'jump', { via: 'indicator' });
       }
     },
-    [furthestStep],
+    [furthestStep, moveToBookStep],
   );
 
   useEffect(() => {
@@ -187,8 +233,7 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
           }));
         }
         if (payload?.step) {
-          setCurrentStep(payload.step);
-          setFurthestStep(payload.step);
+          moveToBookStep(payload.step, 'resume');
         }
       })
       .catch((error) => {
@@ -202,7 +247,7 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
         setLoadingDraft(false);
       });
     return () => controller.abort();
-  }, [draftIdParam, registerDraft, session?.id]);
+  }, [draftIdParam, moveToBookStep, registerDraft, session?.id]);
 
   const stepContent = useMemo(() => {
     switch (currentStep) {
@@ -228,6 +273,7 @@ export function DesignBookPage({ onNavigateHome }: DesignBookPageProps) {
             onNavigateHome={onNavigateHome}
             questionnaireAnswers={questionnaireAnswers}
             onClearQuestionnaireAnswers={handleClearQuestionnaireAnswers}
+            logActivity={logBookActivity}
           />
         );
     }

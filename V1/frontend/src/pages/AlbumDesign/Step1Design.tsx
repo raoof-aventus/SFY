@@ -358,7 +358,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
           </form>
         </section>
 
-        <aside className="flex items-start justify-center mobileblock">
+        <aside className="flex flex-col items-center justify-top gap-2 mobileblock">
           <div className="front-cover-preview">
             <FrontCoverPreviewCanvas
               albumTitle={trimmedTitle}
@@ -367,6 +367,15 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
               coverColor={coverInfo.coverColor}
               fontOption={selectedFont}
             />
+          </div>
+          <div className="mt-4 text-center px-2">
+            <p
+              className="desclaimertext"
+              style={{ fontFamily: "'Caveat', cursive" }}
+            >
+              Disclaimer : The picture above is just a sample of how your storybook will look. Your book will be
+              customized completely according to your preferences once the order is confirmed.
+            </p>
           </div>
         </aside>
       </div>

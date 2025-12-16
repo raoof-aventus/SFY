@@ -1,4 +1,5 @@
-import { ChangeEvent, FormEvent, useMemo, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Lock } from 'lucide-react';
 import { BuilderState } from './layouts';
 import { useDesignAlbum } from '../../context/DesignAlbumContext';
@@ -15,6 +16,7 @@ type Step6PaymentGatewayProps = {
   discountValue?: number;
   onBackToCart: () => void;
   onPlaceOrder: (form: CheckoutFormData) => void;
+  logActivity?: (action: string, metadata?: Record<string, unknown>) => void;
 };
 
 const formatCurrency = (value: number) =>
@@ -26,7 +28,14 @@ const RAZORPAY_SCRIPT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
 const paymentsApiBase = resolveApiUrl(import.meta.env.VITE_PAYMENTS_BASE_URL || '/api/payments');
 const razorpayKeyId = import.meta.env.VITE_RAZORPAY_KEY_ID;
 const ordersApiBase = resolveApiUrl('/api/orders', import.meta.env.VITE_ORDERS_BASE_URL);
-export default function Step6PaymentGateway({ builderState, cartItems, discountValue = 0, onBackToCart, onPlaceOrder }: Step6PaymentGatewayProps) {
+export default function Step6PaymentGateway({
+  builderState,
+  cartItems,
+  discountValue = 0,
+  onBackToCart,
+  onPlaceOrder,
+  logActivity,
+}: Step6PaymentGatewayProps) {
   const { coverInfo } = useDesignAlbum();
   const session = useMemo(() => loadUserSession(), []);
   const isLoggedIn = Boolean(session?.id);
@@ -77,6 +86,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
 
   const [isPaymentProcessing, setIsPaymentProcessing] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [orderPlaced, setOrderPlaced] = useState(false);
 
   const [discountStatus, setDiscountStatus] = useState<string | null>(null);
 
@@ -85,6 +95,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
   const discountedSubtotal = subtotal - effectiveDiscount;
   const total = discountedSubtotal;
   const hasCartDiscount = effectiveDiscount > 0;
+  const navigate = useNavigate();
 
   type BackendOrderMetadata = {
     orderNumber: string;
@@ -93,6 +104,16 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
     paymentId?: string;
     paymentOrderId?: string;
   };
+
+  useEffect(() => {
+    if (!orderPlaced) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      navigate('/dashboard/orders');
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [navigate, orderPlaced]);
 
   const persistOrderToBackend = async ({ orderNumber, shippingAddress, customerName, paymentId, paymentOrderId }: BackendOrderMetadata) => {
     if (!ordersApiBase) {
@@ -104,32 +125,79 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
     }
 
     try {
-      const itemsSnapshot = {
+      const fullName = customerName || [form.firstName, form.lastName].filter(Boolean).join(' ').trim() || form.email;
+      const snapshot = {
         cartItems: hydratedItems,
         builderState,
-        coverInfo,
-        discountValue,
+        coverDetails: {
+          albumTitle: coverInfo.albumTitle,
+          albumSubtitle: coverInfo.albumSubtitle,
+          coverColor: coverInfo.coverColor,
+          selectedPages: coverInfo.selectedPages,
+        },
+        discountApplied: discountValue,
+        total,
+      };
+      const itemsPayload = hydratedItems.map((item) => ({
+        product_id: item.id ?? null,
+        product_name: item.title,
+        quantity: item.quantity,
+        price: item.price,
+        metadata: {
+          subtitle: item.subtitle,
+          color: item.color,
+          size: item.size,
+          format: item.format,
+          image: item.image,
+        },
+      }));
+
+      const payload = {
+        userId: Number(currentSession.id),
+        orderNumber,
+        amount: total,
+        currency: 'INR',
+        paymentMethod: 'ONLINE',
+        paymentId,
+        paymentOrderId,
+        items: itemsPayload,
+        shippingAddress,
+        billingAddress: shippingAddress,
+        billingFullName: fullName,
+        billingEmail: form.email,
+        billingPhone: form.phone,
+        shippingFullName: fullName,
+        shippingEmail: form.email,
+        shippingPhone: form.phone,
+        shippingSameAsBilling: true,
+        discountAmount: discountValue,
+        taxAmount: 0,
+        itemsJson: snapshot,
+        notes: {
+          paymentProvider: 'razorpay',
+          paymentId,
+          paymentOrderId,
+          customerName: fullName,
+          shippingAddress,
+          discountValue,
+          snapshot,
+        },
+        metadata: {
+          orderType: 'album',
+          snapshot,
+          coverDetails: {
+            albumTitle: coverInfo.albumTitle,
+            albumSubtitle: coverInfo.albumSubtitle,
+            coverColor: coverInfo.coverColor,
+            selectedPages: coverInfo.selectedPages,
+          },
+        },
       };
 
-      const response = await fetch(ordersApiBase, {
+      const response = await fetch(`${ordersApiBase}/checkout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId: Number(currentSession.id),
-          orderNumber,
-          status: 'processing',
-          totalAmount: Number(total),
-          currency: 'INR',
-          itemsJson: JSON.stringify(itemsSnapshot),
-          shippingAddress: shippingAddress || null,
-          notes: JSON.stringify({
-            paymentProvider: 'razorpay',
-            paymentId,
-            paymentOrderId,
-            customerName,
-            discountValue,
-          }),
-        }),
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
@@ -193,6 +261,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
     }
     if (!razorpayKeyId) {
       setPaymentError('Razorpay key is not configured for this environment.');
+      logActivity?.('payment_failed', { reason: 'missing_key' });
       return;
     }
     const amountPaise = Math.max(1, Math.round(total * 100));
@@ -208,6 +277,7 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
 
     setPaymentError(null);
     setIsPaymentProcessing(true);
+    logActivity?.('payment_attempt', { amount: total, discount: effectiveDiscount });
 
     try {
       const createOrderResponse = await fetch(`${paymentsApiBase}/razorpay/order`, {
@@ -285,15 +355,31 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
             paymentId: payload.razorpay_payment_id,
             paymentOrderId: payload.razorpay_order_id ?? order.id,
           });
+          logActivity?.('payment_success', {
+            paymentId: payload.razorpay_payment_id,
+            paymentOrderId: payload.razorpay_order_id ?? order.id,
+            amount: total,
+          });
+          logActivity?.('order_completed', {
+            orderId: persistedOrderNumber,
+            amount: total,
+            paymentMethod: 'ONLINE',
+            paymentOrderId: payload.razorpay_order_id ?? order.id,
+          });
           onPlaceOrder(updatedForm);
+          setOrderPlaced(true);
         },
       });
       razorpay.on('payment.failed', (failure) => {
         const failureDetails = failure as { error?: { description?: string } } | undefined;
+        logActivity?.('payment_failed', { reason: failureDetails?.error?.description });
         setPaymentError(failureDetails?.error?.description || 'Payment failed. Please try again.');
       });
       razorpay.open();
     } catch (error) {
+      logActivity?.('payment_failed', {
+        reason: error instanceof Error ? error.message : 'unknown_error',
+      });
       setPaymentError(error instanceof Error ? error.message : 'Unable to start Razorpay checkout.');
     } finally {
       setIsPaymentProcessing(false);
@@ -301,17 +387,37 @@ export default function Step6PaymentGateway({ builderState, cartItems, discountV
   };
 
   const handleDiscountApply = () => {
-    if (!form.discountCode?.trim()) {
+    const normalizedCode = form.discountCode?.trim().toUpperCase() ?? '';
+    logActivity?.('discount_attempted', { code: normalizedCode || null });
+    if (!normalizedCode) {
       setDiscountStatus('Enter a code to apply savings');
+      logActivity?.('discount_failed', { reason: 'missing_code' });
       return;
     }
-    setDiscountStatus(`Discount code "${form.discountCode.trim()}" applied`);
+    setDiscountStatus(`Discount code "${normalizedCode}" applied`);
+    logActivity?.('discount_applied', { code: normalizedCode });
   };
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    logActivity?.('payment_form_submitted', { total, discount: effectiveDiscount });
     handlePayment();
   };
+
+  if (orderPlaced) {
+    return (
+      <main className="min-h-screen bg-[#f4efdc] px-4 py-10 sm:px-6">
+        <div className="mx-auto flex max-w-3xl items-center justify-center">
+          <section className="rounded-3xl border border-[#d7e3db] bg-white p-8 text-center shadow-xl sm:p-10">
+            <h2 className="text-3xl font-semibold text-green-600 sm:text-4xl">Thank you for your order</h2>
+            <p className="mt-4 text-sm text-[#6b7f7a]">
+              We&apos;re emailing your order confirmation and redirecting you to your orders dashboard shortly.
+            </p>
+          </section>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-[#f4efdc] py-10 px-4 sm:px-6">

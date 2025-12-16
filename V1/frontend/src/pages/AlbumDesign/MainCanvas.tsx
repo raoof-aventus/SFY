@@ -106,8 +106,22 @@ export default function MainCanvas({
   const [activeCropSlotId, setActiveCropSlotId] = useState<string | null>(null);
   const [cropperPosition, setCropperPosition] = useState<CropPosition>({ x: 0, y: 0 });
   const [cropperAspect, ] = useState(1);
+  
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth <= 767);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
   const totalPages = pages.length;
-  const { primaryIndex, secondaryIndex } = getDisplaySpreadIndices(currentPageIndex, totalPages);
+  const spreadIndices = getDisplaySpreadIndices(currentPageIndex, totalPages);
+  const { primaryIndex, secondaryIndex } = isMobile
+    ? { primaryIndex: currentPageIndex, secondaryIndex: null }
+    : spreadIndices;
+
   const currentPage = typeof primaryIndex === 'number' ? pages[primaryIndex] : undefined;
   const nextPage = typeof secondaryIndex === 'number' ? pages[secondaryIndex] : undefined;
 
@@ -450,7 +464,8 @@ export default function MainCanvas({
 
   return (
     <div className="flex-1 flex flex-col bg-gray-50 main-canvas-wrapper">
-      <div className="p-3 sm:p-4 bg-white border-b border-gray-200 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="p-3 sm:p-4 bg-white border-b border-gray-200 hidden xl:flex gap-3 items-center justify-between">
+        {/* Undo */}
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -471,7 +486,7 @@ export default function MainCanvas({
             <Redo2 className="w-5 h-5" />
           </button>
         </div>
-
+        {/* Zoom */}
         <div className="flex items-center justify-between sm:justify-end gap-3">
           <button
             type="button"

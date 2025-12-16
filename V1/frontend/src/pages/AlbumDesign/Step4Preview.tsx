@@ -112,7 +112,7 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
                   Back cover prints blank by design.
                 </div>
               ) : (
-                <div className={`grid h-full w-full ${template.canvasClass}`}>
+                <div className={`grid h-full w-full ${template.canvasClass} max-w-[200px] max-h-[233px]`}>
                   {slotsForPreview.map((slot, slotIndex) => {
                     const photoUrl = slot?.imageId ? photoLookup.get(slot.imageId) : undefined;
                     return (

@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '../../../lib/supabase';
 import { resolveApiUrl } from '../../../utils/apiBase';
 import { appendOrderReceipt, type OrderDataReceiptSnapshot } from '../../../utils/orderReceipt';
 import { loadUserSession } from '../../../utils/userSession';
-import { OrderData, UpdateOrderDataFn } from '../types';
+import { OrderData, PaymentMethod, UpdateOrderDataFn } from '../types';
 import type { OccasionAnswersSnapshot } from '../../../utils/designFlowAnswers';
 import type { RazorpaySuccessResponse } from '../../../types/razorpay';
+import { getCoupons } from '../../../api/marketing';
 
 type Step7Props = {
   orderData: OrderData;
@@ -15,6 +17,7 @@ type Step7Props = {
   onNavigateHome?: () => void;
   questionnaireAnswers?: OccasionAnswersSnapshot | null;
   onClearQuestionnaireAnswers?: () => void;
+  logActivity?: (action: string, metadata?: Record<string, unknown>) => void;
 };
 
 const RAZORPAY_SCRIPT_ID = 'razorpay-checkout-js';
@@ -31,6 +34,8 @@ type BackendOrderMetadata = {
   paymentId?: string;
   paymentOrderId?: string;
   snapshot: OrderDataReceiptSnapshot;
+  paymentMethod?: PaymentMethod | '';
+  questionnaireAnswers?: OccasionAnswersSnapshot['answers'] | null;
 };
 
 type PromoMessageTone = 'info' | 'success' | 'error';
@@ -87,7 +92,6 @@ const AVAILABLE_PAGE_OPTIONS = Object.keys(PAGE_PRICE_MAP)
   .sort((a, b) => a - b);
 const ADDITIONAL_PAGE_PRICE = 60;
 const FIRST_ORDER_PROMO_CODE = 'FIRSTUSER10';
-const FIRST_ORDER_DISCOUNT_RATE = 0.1;
 
 const IMAGE_RANGE_MAP: Record<number, { min: number; max: number }> = {
   20: { min: 20, max: 30 },
@@ -124,20 +128,21 @@ export function Step7({
   orderData,
   updateOrderData,
   onBack,
-  onNavigateHome,
   questionnaireAnswers,
   onClearQuestionnaireAnswers,
+  logActivity,
 }: Step7Props) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
-  const [shouldNavigateHome, setShouldNavigateHome] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [promoCode, setPromoCode] = useState('');
-  const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(null);
+  const [appliedPromo, setAppliedPromo] = useState<{ code: string; savings: number } | null>(null);
   const [promoMessage, setPromoMessage] = useState<string | null>(null);
   const [promoMessageTone, setPromoMessageTone] = useState<PromoMessageTone>('info');
+  const [isApplyingPromo, setIsApplyingPromo] = useState(false);
   const hasInitializedShippingRef = useRef(false);
+  const navigate = useNavigate();
 
   const hasShippingInfo =
     orderData.shippingSameAsBilling ||
@@ -172,37 +177,62 @@ export function Step7({
 
   const selectedPages = orderData.pages ?? 20;
   const subtotalAmount = useMemo(() => calculateBookPrice(selectedPages), [selectedPages]);
-  const discountAmount = useMemo(() => {
-    if (appliedPromoCode === FIRST_ORDER_PROMO_CODE) {
-      return Math.round(subtotalAmount * FIRST_ORDER_DISCOUNT_RATE);
-    }
-    return 0;
-  }, [appliedPromoCode, subtotalAmount]);
+  const discountAmount = appliedPromo?.savings ?? 0;
   const payableAmount = Math.max(0, subtotalAmount - discountAmount);
   const imageRequirement = IMAGE_RANGE_MAP[selectedPages] ?? {
     min: Math.max(1, selectedPages),
     max: selectedPages + 10,
   };
 
-  const handleApplyPromo = useCallback(() => {
+  const handleApplyPromo = useCallback(async () => {
     const normalized = promoCode.trim().toUpperCase();
+    logActivity?.('promo_attempted', { code: normalized || null });
     if (!normalized) {
-      setAppliedPromoCode(null);
-      setPromoMessage('Enter promo code FIRSTUSER10 to unlock 10% off your first storybook order.');
+      setAppliedPromo(null);
+      setPromoMessage(`Enter promo code ${FIRST_ORDER_PROMO_CODE} to unlock 10% off your first storybook order.`);
       setPromoMessageTone('info');
+      logActivity?.('promo_failed', { reason: 'missing_code' });
       return;
     }
-    if (normalized !== FIRST_ORDER_PROMO_CODE) {
-      setAppliedPromoCode(null);
-      setPromoMessage('Promo code not valid. Use FIRSTUSER10 for 10% off your first order.');
+
+    setIsApplyingPromo(true);
+    try {
+      const coupons = await getCoupons({ code: normalized, status: 'active' });
+      if (!coupons.length) {
+      setAppliedPromo(null);
+      setPromoMessage(`Promo code not valid. Use ${FIRST_ORDER_PROMO_CODE} for 10% off your first order.`);
+        setPromoMessageTone('error');
+        logActivity?.('promo_failed', { reason: 'invalid_code', code: normalized });
+        return;
+      }
+
+      const coupon = coupons[0];
+      const rawSavings =
+        coupon.discount_type === 'percentage'
+          ? Math.round(subtotalAmount * (coupon.discount_value / 100))
+          : Number(coupon.discount_value ?? 0);
+      const savings = Math.min(rawSavings, subtotalAmount);
+      if (savings <= 0) {
+        setAppliedPromo(null);
+        setPromoMessage('This promo cannot be applied to your current order.');
+        setPromoMessageTone('error');
+        logActivity?.('promo_failed', { reason: 'zero_savings', code: normalized });
+        return;
+      }
+
+      setAppliedPromo({ code: coupon.code, savings });
+      setPromoMessage(`Promo applied! You save ${formatCurrency(savings)} on this order.`);
+      setPromoMessageTone('success');
+      logActivity?.('promo_applied', { code: coupon.code, savings });
+    } catch (error) {
+      setAppliedPromo(null);
+      setPromoMessage('Unable to verify promo code right now. Please try again.');
       setPromoMessageTone('error');
-      return;
+      logActivity?.('promo_failed', { reason: 'coupon_service_error', code: normalized, error: String(error) });
+    } finally {
+      setIsApplyingPromo(false);
     }
-    setAppliedPromoCode(FIRST_ORDER_PROMO_CODE);
-    const savings = Math.round(subtotalAmount * FIRST_ORDER_DISCOUNT_RATE);
-    setPromoMessage(`Promo applied! You save ${formatCurrency(savings)} on this order.`);
-    setPromoMessageTone('success');
-  }, [promoCode, subtotalAmount]);
+  }, [logActivity, promoCode, subtotalAmount]);
 
   const persistOrderToBackend = useCallback(
     async (metadata: BackendOrderMetadata) => {
@@ -214,38 +244,83 @@ export function Step7({
         return;
       }
 
+      const shippingAddressText = metadata.shippingAddress || buildShippingAddress(orderData);
+      const billingAddressText = [orderData.address, orderData.city, orderData.state, orderData.pincode]
+        .filter(Boolean)
+        .join(', ');
+      const shippingContactName = orderData.shippingSameAsBilling
+        ? orderData.fullName
+        : orderData.shippingFullName || orderData.fullName;
+      const shippingEmail = orderData.shippingSameAsBilling
+        ? orderData.email
+        : orderData.shippingEmail || orderData.email;
+      const shippingPhone = orderData.shippingSameAsBilling ? orderData.phone : orderData.shippingPhone || orderData.phone;
+      const discountValue = appliedPromo?.savings ?? 0;
+      const snapshot = metadata.snapshot;
+      const questionnairePayload = metadata.questionnaireAnswers ?? questionnaireAnswers?.answers ?? null;
+
+      const payload = {
+        userId: Number(session.id),
+        orderNumber: metadata.orderNumber,
+        amount: metadata.amount,
+        currency: 'INR',
+        paymentMethod: metadata.paymentMethod ?? orderData.paymentMethod,
+        paymentId: metadata.paymentId,
+        paymentOrderId: metadata.paymentOrderId,
+        items: [
+          {
+            product_name: 'Personalized Storybook',
+            quantity: 1,
+            price: metadata.amount,
+            metadata: {
+              pages: orderData.pages,
+              bookSize: orderData.bookSize,
+              coverColor: orderData.coverColor,
+              photosUploaded: orderData.photos.length,
+              previewImage: orderData.photos[0]?.remoteUrl || orderData.photos[0]?.url || undefined,
+            },
+          },
+        ],
+        shippingAddress: shippingAddressText,
+        billingAddress: billingAddressText,
+        billingFullName: orderData.fullName,
+        billingEmail: orderData.email,
+        billingPhone: orderData.phone,
+        shippingFullName: shippingContactName,
+        shippingEmail,
+        shippingPhone,
+        shippingSameAsBilling: orderData.shippingSameAsBilling,
+        discountAmount: discountValue,
+        taxAmount: 0,
+        itemsJson: snapshot,
+        notes: {
+          questionnaireAnswers: questionnairePayload,
+          customerName: metadata.customerName,
+        },
+        metadata: {
+          snapshot,
+          questionnaireAnswers: questionnairePayload,
+        },
+      };
+
       try {
-        const response = await fetch(ordersApiBase, {
+        const response = await fetch(`${ordersApiBase}/checkout`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            userId: Number(session.id),
-            orderNumber: metadata.orderNumber,
-            status: 'processing',
-            totalAmount: Number(metadata.amount),
-            currency: 'INR',
-            itemsJson: JSON.stringify(metadata.snapshot),
-            shippingAddress: metadata.shippingAddress || null,
-            notes: JSON.stringify({
-              paymentProvider: 'razorpay',
-              paymentId: metadata.paymentId,
-              paymentOrderId: metadata.paymentOrderId,
-              customerName: metadata.customerName,
-            }),
-          }),
+          body: JSON.stringify(payload),
         });
         if (!response.ok) {
-          const errorText = await response.text().catch(() => null);
+          const errorBody = await response.json().catch(() => null);
           console.warn('Unable to persist book order to backend', {
             status: response.status,
-            body: errorText,
+            body: errorBody,
           });
         }
       } catch (error) {
         console.error('Failed to persist book order to backend', error);
       }
     },
-    [ordersApiBase]
+    [ordersApiBase, orderData, appliedPromo, questionnaireAnswers]
   );
 
   type PaymentDetails = {
@@ -325,42 +400,53 @@ export function Step7({
         paymentId: receipt.transactionId,
         paymentOrderId: receipt.paymentOrderId,
         snapshot,
+        paymentMethod: orderData.paymentMethod,
+        questionnaireAnswers: questionnaireAnswers?.answers ?? null,
+      });
+      logActivity?.('order_completed', {
+        orderId: receipt.orderId,
+        amount: receipt.amount,
+        paymentMethod: receipt.paymentMethod,
+        paymentOrderId: receipt.paymentOrderId,
       });
       setOrderPlaced(true);
       onClearQuestionnaireAnswers?.();
-      if (onNavigateHome) {
-        setShouldNavigateHome(true);
-      }
     },
-    [orderData, onNavigateHome, payableAmount, onClearQuestionnaireAnswers]
+    [logActivity, orderData, payableAmount, onClearQuestionnaireAnswers, persistOrderToBackend]
   );
 
   useEffect(() => {
-    if (shouldNavigateHome && onNavigateHome) {
-      onNavigateHome();
+    if (!orderPlaced) {
+      return;
     }
-  }, [onNavigateHome, shouldNavigateHome]);
+    const timer = window.setTimeout(() => {
+      navigate('/dashboard/orders');
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [navigate, orderPlaced]);
 
   const handlePayment = async () => {
     if (!razorpayKeyId) {
       setPaymentError('Razorpay key is not configured for this environment.');
       setIsSubmitting(false);
+      logActivity?.('payment_failed', { reason: 'missing_key' });
       return;
     }
 
     const amountPaise = Math.max(1, Math.round(payableAmount * 100));
     const shippingAddress = buildShippingAddress(orderData);
 
-    const notes: Record<string, string> = {
-      email: orderData.email,
-      phone: orderData.phone,
-      shippingAddress,
-      orderType: 'Storybook',
-    };
+      const notes: Record<string, string> = {
+        email: orderData.email,
+        phone: orderData.phone,
+        shippingAddress,
+        orderType: 'Storybook',
+      };
 
-    setPaymentError(null);
+      setPaymentError(null);
+      logActivity?.('payment_attempt', { amount: payableAmount, paymentMethod: 'ONLINE' });
 
-    try {
+      try {
       const createOrderResponse = await fetch(`${paymentsApiBase}/razorpay/order`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -402,6 +488,11 @@ export function Step7({
         handler: async (payload: RazorpaySuccessResponse) => {
           try {
             const createdOrder = await placeSupabaseOrder();
+            logActivity?.('payment_success', {
+              paymentId: payload.razorpay_payment_id,
+              paymentOrderId: payload.razorpay_order_id,
+              amount: payableAmount,
+            });
             handleOrderSuccess(createdOrder, {
               transactionId: payload.razorpay_payment_id,
               paymentOrderId: payload.razorpay_order_id,
@@ -417,12 +508,14 @@ export function Step7({
 
       razorpay.on('payment.failed', (failure) => {
         const failureEvent = failure as { error?: { description?: string } };
+        logActivity?.('payment_failed', { reason: failureEvent?.error?.description });
         setIsSubmitting(false);
         setPaymentError(failureEvent?.error?.description || 'Payment failed. Please try again.');
       });
 
       razorpay.open();
     } catch (error) {
+      logActivity?.('payment_failed', { reason: error instanceof Error ? error.message : 'unknown_error' });
       setIsSubmitting(false);
       setPaymentError(error instanceof Error ? error.message : 'Unable to start Razorpay checkout.');
     }
@@ -432,6 +525,11 @@ export function Step7({
     if (!canProceed || isSubmitting) {
       return;
     }
+
+    logActivity?.('order_submission_attempt', {
+      paymentMethod: orderData.paymentMethod,
+      amount: payableAmount,
+    });
 
     setErrorMessage(null);
     setPaymentError(null);
@@ -457,10 +555,10 @@ export function Step7({
     return (
       <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-3xl w-full text-center">
         <h2 className="text-3xl sm:text-4xl mb-6 text-green-600" style={{ fontFamily: 'cursive' }}>
-          Order Placed Successfully!
+          Thank you for your order
         </h2>
         <p className="text-lg mb-4" style={{ fontFamily: 'cursive' }}>
-          Thank you for your order. We will contact you soon with the next steps.
+          We're emailing your order summary and redirecting you to your orders dashboard now.
         </p>
       </section>
     );
@@ -764,12 +862,13 @@ export function Step7({
                   <p>
                     Subtotal for {selectedPages} pages: <span className="font-semibold">{formatCurrency(subtotalAmount)}</span>
                   </p>
-                  {discountAmount > 0 ? (
-                    <p className='promocodeContent'>
-                      FIRSTUSER10 applied: <span className="font-semibold text-green-600">-{formatCurrency(discountAmount)}</span>
+                  {discountAmount > 0 && appliedPromo ? (
+                    <p className="promocodeContent">
+                      {appliedPromo.code} applied:{' '}
+                      <span className="font-semibold text-green-600">-{formatCurrency(discountAmount)}</span>
                     </p>
                   ) : (
-                    <p className='promocodeContent'>Use promo code FIRSTUSER10 for 10% off your first storybook order.</p>
+                    <p className="promocodeContent">Use promo code {FIRST_ORDER_PROMO_CODE} for 10% off your first storybook order.</p>
                   )}
                   <p>
                     Payable today: <span className="font-semibold">{formatCurrency(payableAmount)}</span>
@@ -782,15 +881,18 @@ export function Step7({
                       type="text"
                       value={promoCode}
                       onChange={(event) => setPromoCode(event.target.value)}
-                      placeholder="FIRSTUSER10"
+                      placeholder={FIRST_ORDER_PROMO_CODE}
                       className="flex-1 rounded-full border border-[#d7e3db] px-4 py-2 text-sm outline-none focus:border-[#1a4d3f]"
                     />
                     <button
                       type="button"
                       onClick={handleApplyPromo}
-                      className="rounded-full bg-[#1a4d3f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2a5d4f] transition"
+                      disabled={isApplyingPromo}
+                      className={`rounded-full px-4 py-2 text-sm font-semibold text-white transition ${
+                        isApplyingPromo ? 'bg-[#1a4d3f]/70 cursor-not-allowed' : 'bg-[#1a4d3f] hover:bg-[#2a5d4f]'
+                      }`}
                     >
-                      Apply
+                      {isApplyingPromo ? 'Checking...' : 'Apply'}
                     </button>
                   </div>
                   {promoMessage && (

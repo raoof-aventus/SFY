@@ -164,40 +164,61 @@ export default function PageNavigation({
       );
     });
 
+  const renderPrevIcon = () =>(
+    <button
+      type="button"
+      onClick={handlePrevious}
+      disabled={!canGoPrevious}
+      className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+    >
+      <ChevronLeft className="w-5 h-5" />
+    </button>
+  );
+
+  const renderNextIcon = () =>(
+    <button
+      type="button"
+      onClick={handleNext}
+      disabled={!canGoNext}
+      className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+    >
+      <ChevronRight className="w-5 h-5" />
+    </button>
+  );
+
+  const renderOrganizePages = () =>(
+    <button
+      type="button"
+      onClick={onOrganizePages}
+      className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+    >
+      <LayoutGrid className="w-4 h-4" />
+      <span className="text-sm font-medium hidden sm:inline">Organize pages</span>
+      <span className="text-sm font-medium sm:hidden">Organize</span>
+    </button>
+  );
+
+
   return (
     <div className="bg-white border-t border-gray-200 p-3 sm:px-4">
-      <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-        <button
-          type="button"
-          onClick={handlePrevious}
-          disabled={!canGoPrevious}
-          className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-
+      <div className="hidden xl:flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        {/* Previous icon */}
+        {renderPrevIcon()}
         <div className="flex items-center gap-2 overflow-x-auto max-w-full sm:max-w-4xl">{renderThumbnails()}</div>
-
-        <button
-          type="button"
-          onClick={handleNext}
-          disabled={!canGoNext}
-          className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
-
+        {/* Next icon */}
+        {renderNextIcon()}
         <div className="w-px h-8 bg-gray-300 mx-2 hidden sm:block" />
-
-        <button
-          type="button"
-          onClick={onOrganizePages}
-          className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
-        >
-          <LayoutGrid className="w-4 h-4" />
-          <span className="text-sm font-medium hidden sm:inline">Organize pages</span>
-          <span className="text-sm font-medium sm:hidden">Organize</span>
-        </button>
+        {/* Organize pages */}
+        {renderOrganizePages()}
+      </div>
+      <div className="xl:hidden flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        {/* Previous icon */}
+        {renderPrevIcon()}
+        {/* Next icon */}
+        {renderNextIcon()}
+        {/* Organize pages */}
+        {renderOrganizePages()}
+        <div className="flex items-center gap-2 overflow-x-auto max-w-full sm:max-w-4xl">{renderThumbnails()}</div>        
       </div>
     </div>
   );

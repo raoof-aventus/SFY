@@ -1,5 +1,5 @@
 import { CSSProperties, useState } from 'react';
-import { Wand2, Grid3x3, List, Upload, Trash2, } from 'lucide-react';
+import { Wand2, Grid3x3, List, Upload, Trash2, MoveRight, } from 'lucide-react';
 import { UploadedImage, ViewMode } from './types';
 
 interface LeftSidebarProps {
@@ -64,9 +64,23 @@ export default function LeftSidebar({
 
   return (
     <div className={`flex h-full flex-col bg-white left-sidebar ${className ?? ''}`} style={style}>
-      <div className="p-4 border-b border-gray-200">
-        <div className="flex items-center justify-between mb-4">
-          <span className="text-sm font-medium">Upload</span>
+      <div className={`p-4 pb-0 md:!pb-4 ${images?.length > 0 ? 'border-b border-gray-200' : ''}`}>
+        {/* Upload and Image grid */}
+        <div className="flex items-center justify-between mb-4">          
+          <span className="hidden xl:inline-flex text-sm font-medium">Upload</span>
+          <div className='xl:hidden'>
+            <label className="flex items-center bg-gray-200 px-8 py-2 rounded-md gap-3 text-sm cursor-pointer">
+              <Upload className="w-5 h-5 mx-auto" />
+              <span className='inline-block'>Upload Images</span>
+              <input
+                type="file"
+                multiple
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileInput}
+              />
+            </label>
+          </div>
           <div className="flex items-center gap-1">
             <button
               onClick={onAutoFill}
@@ -88,7 +102,8 @@ export default function LeftSidebar({
             </button>
             <button
               onClick={() => onViewModeChange('small')}
-              className={`p-1.5 rounded transition-colors ${
+              className={`p-1.5 hidden
+                 xl:block rounded transition-colors ${
                 viewMode === 'small' ? 'bg-gray-800 text-white' : 'hover:bg-gray-100'
               }`}
               title="Small Icons"
@@ -108,9 +123,10 @@ export default function LeftSidebar({
             </button>
           </div>
         </div>
-
+        
+        {/* Drag and drop images or browse files */}
         <div
-          className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+          className={`hidden xl:block border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
             isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300'
           }`}
           onDragOver={handleDragOver}
@@ -130,7 +146,7 @@ export default function LeftSidebar({
             />
           </label>
         </div>
-
+        {/* Upload progress */}
         {uploadProgress > 0 && uploadProgress < 100 && (
           <div className="mt-3">
             <div className="w-full bg-gray-200 rounded-full h-2">
@@ -143,46 +159,53 @@ export default function LeftSidebar({
           </div>
         )}
       </div>
-
-      <div className="flex-1 overflow-y-auto p-4  sss"style={{height: "577px",
-  maxHeight: "545px",
-  overflowY: "scroll",}}>
-        <div className={`grid  dfh gap-2 ${gridClass}`}>
-          {images.map((image) => (
-            <div
-              key={image.id}
-              className="relative group cursor-pointer border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow"
-              draggable
-              onDragStart={(event) => {
-                event.dataTransfer.setData('text/plain', image.id);
-                event.dataTransfer.effectAllowed = 'copy';
-              }}
-            >
-              <img
-                src={image.image_url}
-                alt={image.file_name}
-                className={`w-full object-cover ${imageHeight}`}
-              />
-              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
-                
-                <button
-                  onClick={() => onDeleteImage(image.id)}
-                  className="p-1.5 bg-white rounded hover:bg-gray-100"
-                  title="Delete"
-                  type="button"
-                >
-                  <Trash2 className="w-3 h-3" />
-                </button>
-                
-              </div>
-              {viewMode === 'list' && <p className="text-xs p-1 truncate">{image.file_name}</p>}
+      {/* Uploaded files */}
+      {images?.length > 0 && 
+        <>          
+          <div className="relative flex-1 overflow-y-auto p-4 sss"
+            style={{
+              height: "577px",
+              maxHeight: "545px",
+              overflowY: "scroll"
+            }}
+          >
+            <div className='absolute top-0 right-0 text-[#133a27] flex justify-end px-8 xl:hidden'>
+              <MoveRight />
             </div>
-          ))}
-        </div>
-      </div>
-
-      
-      
+            <div className={`flex overflow-auto xl:grid  dfh xl:gap-2 xl:${gridClass}`}>
+              {images.map((image) => (
+                <div
+                  key={image.id}
+                  className={`relative min-w-24 min-h-24 mr-2 xl:min-w-full xl:min-h-full xl:mr-0 xl:w-full xl:h-full group cursor-pointer border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow`}
+                  draggable
+                  onDragStart={(event) => {
+                    event.dataTransfer.setData('text/plain', image.id);
+                    event.dataTransfer.effectAllowed = 'copy';
+                  }}
+                >
+                  <img
+                    src={image.image_url}
+                    alt={image.file_name}
+                    className={`w-full object-cover h-24 xl:${imageHeight}`}
+                  />
+                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+                    
+                    <button
+                      onClick={() => onDeleteImage(image.id)}
+                      className="p-1.5 bg-white rounded hover:bg-gray-100"
+                      title="Delete"
+                      type="button"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                    
+                  </div>
+                  {viewMode === 'list' && <p className="text-xs p-1 truncate">{image.file_name}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </>}
     </div>
   );
 }

@@ -67,6 +67,27 @@ const parseOrderNotes = (value?: string | null) => {
   }
 };
 
+const buildTrackingUrl = (trackingId?: string | null, override?: string | null) => {
+  if (override) {
+    return override;
+  }
+  if (!trackingId) {
+    return null;
+  }
+  return `https://www.google.com/search?q=${encodeURIComponent(trackingId)}`;
+};
+
+const getCourierInfo = (order: OrderRecord) => {
+  const metadata = parseOrderNotes(order.notes);
+  const courier = metadata?.courier || {};
+  const courierName = courier.name || metadata?.courierName || null;
+  const trackingId =
+    courier.trackingId || courier.tracking || metadata?.trackingId || metadata?.tracking || null;
+  const trackingUrl = courier.trackingUrl || metadata?.trackingUrl || buildTrackingUrl(trackingId, null);
+  const estimatedDelivery = courier.estimatedDelivery || metadata?.estimatedDelivery || null;
+  return { courierName, trackingId, trackingUrl, estimatedDelivery };
+};
+
 const getInvoiceReady = (order: OrderRecord) => Boolean(order.invoiceReady ?? order.invoice_ready ?? false);
 
 const getItemsJson = (order: OrderRecord) => order.itemsJson ?? order.items_json ?? null;
@@ -260,6 +281,27 @@ const OrdersPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dashboard
                 const awbNumber = getAwbNumber(order);
                 const paymentLabel = getPaymentLabel(order);
                 const platformTagline = getPlatformTagline(order);
+                const courierInfo = getCourierInfo(order);
+                const trackingLink = courierInfo.trackingUrl ?? buildTrackingUrl(courierInfo.trackingId);
+                const parsedNotes = order.notes ? parseOrderNotes(order.notes) : null;
+                const cancellationReason =
+                  order.cancellationReason ??
+                  order.cancellation_reason ??
+                  parsedNotes?.cancellation?.reason ??
+                  null;
+                const refundAmount = order.refundAmount ?? order.refund_amount ?? parsedNotes?.refund?.amount ?? null;
+                const refundStatus =
+                  order.refundStatus ??
+                  order.refund_status ??
+                  parsedNotes?.refund?.status ??
+                  null;
+                const refundMethod =
+                  order.refundMethod ?? order.refund_method ?? parsedNotes?.refund?.method ?? null;
+                const refundExpected =
+                  order.refundExpected ??
+                  order.refund_expected ??
+                  parsedNotes?.refund?.expected ??
+                  null;
                 const viewLoading = isInvoiceLoading(order.id, 'view');
                 const downloadLoading = isInvoiceLoading(order.id, 'download');
                 const invoiceErrorMessage = invoiceError?.orderId === order.id ? invoiceError.message : null;
@@ -319,6 +361,61 @@ const OrdersPage = ({ onNavigateHome, onNavigateDashboard, onLogout }: Dashboard
                             <br />
                             {paymentLabel}
                           </p>
+                        )}
+                      </div>
+                    )}
+                    {courierInfo.trackingId && (
+                      <div className="mt-3 grid grid-cols-1 gap-3 text-sm text-[#1a1b1f] sm:grid-cols-2">
+                        {courierInfo.courierName && (
+                          <p>
+                            <span className="text-[#6a6f89]">Courier</span>
+                            <br />
+                            {courierInfo.courierName}
+                          </p>
+                        )}
+                        <p>
+                          <span className="text-[#6a6f89]">Tracking ID</span>
+                          <br />
+                          {trackingLink ? (
+                            <a
+                              href={trackingLink}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-[#1a75ff] underline"
+                            >
+                              {courierInfo.trackingId}
+                            </a>
+                          ) : (
+                            <span>{courierInfo.trackingId}</span>
+                          )}
+                        </p>
+                      </div>
+                    )}
+                    {order.status === 'cancelled' && (
+                      <div className="mt-3 rounded-2xl border border-dashed border-[#d7e7ec] bg-[#fff] p-4 text-sm text-[#1a1b1f] space-y-2">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-[#6a6f89]">Cancellation</p>
+                        <p className="text-sm text-[#1a1b1f]">
+                          Reason: {cancellationReason || 'Not provided'}
+                        </p>
+                        {refundAmount != null && (
+                          <div className="space-y-1">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-[#6a6f89]">Refund</p>
+                            <p className="text-sm text-[#1a1b1f]">
+                              Amount:{' '}
+                              <span className="font-semibold">
+                                {formatCurrencyValue(Number(refundAmount), order.currency)}
+                              </span>
+                            </p>
+                            <p className="text-sm">
+                              Status: <span className="font-semibold">{refundStatus || 'Pending'}</span>
+                              {refundMethod ? ` · Method: ${refundMethod}` : ''}
+                            </p>
+                            {refundExpected && (
+                              <p className="text-xs text-[#6a6f89]">
+                                Expected refund: {refundExpected}
+                              </p>
+                            )}
+                          </div>
                         )}
                       </div>
                     )}

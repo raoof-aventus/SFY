@@ -7,6 +7,8 @@ import {
   X,
   ZoomIn,
   ZoomOut,
+  Minimize2,
+  Settings,
   type LucideIcon,
 } from 'lucide-react';
 import { AlbumPage, LayoutTemplateId, layoutTemplates } from './layouts';
@@ -72,6 +74,7 @@ export default function RightSidebar({
   const mobileNavItems = DEFAULT_MOBILE_NAV_ITEMS;
   const [activeMobileSectionId, setActiveMobileSectionId] = useState<MobileSectionId>(() => MOBILE_SECTION_ORDER[0]);
   const [isMobileSliderVisible, setMobileSliderVisible] = useState(false);
+  const [isNavMinimized, setNavMinimized] = useState(false);
 
   const handleMobileNavSelect = (id: string) => {
     const sectionId = isMobileSectionId(id) ? id : MOBILE_SECTION_ORDER[0];
@@ -104,7 +107,7 @@ export default function RightSidebar({
 
   if (isLocked) {
     return (
-      <div className={`bg-white flex flex-col h-full ${className ?? 'w-80 border-l border-gray-200'}`} style={style}>
+      <div className={`bg-white hidden xl:flex flex-col h-full ${className ?? 'w-80 border-l border-gray-200'}`} style={style}>
         <div className="p-2 space-y-3">
           <p className="text-base font-semibold text-gray-800">{lockedCopy?.title ?? 'Editing locked'}</p>
           <p className="text-sm text-gray-600">
@@ -119,7 +122,7 @@ export default function RightSidebar({
   const slotZoom = selectedSlot?.zoom ?? 1;
 
   const renderCaptionSection = (includeId = false, showQuickEmoji = true) => (
-    <div id={includeId ? 'rs-caption' : undefined} className="p-1 border-b border-gray-200 space-y-3 ">
+    <div id={includeId ? 'rs-caption' : undefined} className="p-1 space-y-3 ">
       <div className="flex items-center gap-2 ">
         <h3 className="text-sm font-semibold flex items-center gap-1">
           <Type className="w-4 h-4" />
@@ -158,7 +161,7 @@ export default function RightSidebar({
   );
 
   const renderEmojiOnlySection = () => (
-    <div id="rs-caption-emoji" className="p-1 border-b border-gray-200 space-y-3">
+    <div id="rs-caption-emoji" className="p-1 space-y-3">
       <div className="flex items-center gap-2">
         <h3 className="text-sm font-semibold flex items-center gap-1">
           <Smile className="w-4 h-4" />
@@ -182,12 +185,12 @@ export default function RightSidebar({
   );
 
   const renderLayoutSection = (includeId = false) => (
-    <div id={includeId ? 'rs-layout' : undefined} className="p-1 border-b border-gray-200">
+    <div id={includeId ? 'rs-layout' : undefined} className="p-1">
       <h3 className="text-sm font-semibold mb-3 flex items-center gap-1">
         <LayoutGrid className="w-4 h-4" />
         Layout
       </h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 auto-rows-[minmax(90px,1fr)] max-h-64 overflow-y-auto pr-1 mobile-flex ">
+      <div className="grid grid-cols-2 gap-2 md:gap-1 auto-rows-[minmax(90px,1fr)] max-h-64 overflow-y-auto pr-1 ">
         {layoutTemplates.map((template) => {
           const isSelected = page.layoutId === template.id;
           return (
@@ -230,7 +233,7 @@ export default function RightSidebar({
   );
 
   const renderZoomSection = (includeId = false) => (
-    <div id={includeId ? 'rs-zoom' : undefined} className="p-1 border-b border-gray-200">
+    <div id={includeId ? 'rs-zoom' : undefined} className="p-1">
       <h3 className="text-sm font-semibold mb-3 flex items-center gap-1">
         <ZoomIn className="w-4 h-4" />
         Image zoom
@@ -281,7 +284,7 @@ export default function RightSidebar({
             type="color"
             value={page.background}
             onChange={(event) => onBackgroundChange(event.target.value)}
-            className="w-10 h-10 border border-gray-300 rounded cursor-pointer"
+            className="w-10 h-10 min-w-5 min-h-5 2xl:min-w-10 2xl:min-h-10 border border-gray-300 rounded cursor-pointer"
           />
           <input
             type="text"
@@ -337,7 +340,7 @@ export default function RightSidebar({
   return (
     <>
       <div
-        className={`bg-white flex flex-col h-full min-h-0 overflow-y-auto right-sidebar-wrapper ${className ?? 'w-80 border-l border-gray-200'}`}
+        className={`bg-white p-3 pl-2 flex flex-col h-full min-h-0 overflow-y-auto right-sidebar-wrapper ${className ?? 'w-80 border-l border-gray-200'}`}
         style={style}
       >
         {renderCaptionSection(true)}
@@ -349,45 +352,70 @@ export default function RightSidebar({
       {/* ============================
             MOBILE: sticky nav (editable)
          ============================ */}
-      <div className="md:hidden">
-        <div
-          className={`mobile-section-slider-wrapper ${
-            isMobileSliderVisible ? 'mobile-section-slider-visible' : ''
-          }`}
-          aria-hidden={!isMobileSliderVisible}
-        >
-          <div className="mobile-section-slider" role="dialog" aria-label="Mobile editor panel">
-            <button
-              type="button"
-              onClick={handleCloseMobileSlider}
-              className="mobile-section-close-btn"
-              aria-label="Close panel"
+      <div className="xl:hidden">
+
+        {isNavMinimized ? (
+          <button
+            type="button"
+            onClick={() => setNavMinimized(false)}
+            className="fixed right-4 bottom-24 z-[100] w-12 h-12 bg-white rounded-full shadow-[0_4px_12px_rgba(0,0,0,0.15)] flex items-center justify-center text-gray-700 border border-gray-100 transition-transform hover:scale-105 active:scale-95"
+            aria-label="Open controls"
+          >
+            <Settings className="w-6 h-6" />
+          </button>
+        ) : (
+          <>
+            <div
+              className={`mobile-section-slider-wrapper ${
+                isMobileSliderVisible ? 'mobile-section-slider-visible' : ''
+              }`}
+              aria-hidden={!isMobileSliderVisible}
             >
-              <X className="w-4 h-4" />
-            </button>
-            {renderActiveMobileSection()}
-          </div>
-        </div>
-        <div className="mobile-nav-bar">
-          <div className="mobile-nav-items">
-            {mobileNavItems.map((item) => {
-              const Icon = item.Icon;
-              const isActive = activeMobileSectionId === item.id;
-              return (
+              <div className="mobile-section-slider" role="dialog" aria-label="Mobile editor panel">
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => handleMobileNavSelect(item.id)}
-                  className={`mobile-nav-button ${isActive ? 'text-blue-600 font-semibold' : 'text-gray-700'}`}
-                  aria-pressed={isActive}
+                  onClick={handleCloseMobileSlider}
+                  className="mobile-section-close-btn"
+                  aria-label="Close panel"
                 >
-                  <Icon className="w-5 h-5" />
-                  <span>{item.label}</span>
+                  <X className="w-4 h-4" />
                 </button>
-              );
-            })}
-          </div>
-        </div>
+                {renderActiveMobileSection()}
+              </div>
+            </div>
+            <div className="mobile-nav-bar group">
+              {/* Minimize Button */}
+              <button
+                type="button"
+                onClick={() => setNavMinimized(true)}
+                className="absolute right-0 -top-10 mr-2 bg-white/90 backdrop-blur-sm p-2 rounded-full shadow-sm border border-gray-200 text-gray-600 hover:text-gray-900 transition-all z-50 flex items-center justify-center"
+                aria-label="Minimize controls"
+                title="Minimize"
+              >
+                <Minimize2 className="w-4 h-4" />
+              </button>
+              
+              <div className="mobile-nav-items">
+                {mobileNavItems.map((item) => {
+                  const Icon = item.Icon;
+                  const isActive = activeMobileSectionId === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleMobileNavSelect(item.id)}
+                      className={`mobile-nav-button ${isActive ? 'text-blue-600 font-semibold' : 'text-gray-700'}`}
+                      aria-pressed={isActive}
+                    >
+                      <Icon className="w-5 h-5" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </>
   );

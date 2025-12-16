@@ -5,6 +5,7 @@ import { useDesignAlbum } from '../../context/DesignAlbumContext';
 import { CartItem } from './types';
 import { ALBUM_ADDITIONAL_PAGE_PRICE, calculateAlbumPrice } from './pricing';
 import type { FrontCoverPreviewContent } from './FrontCoverPreview';
+import { getCoupons } from '../../api/marketing';
 
 type Step5AddToCartProps = {
   builderState: BuilderState;
@@ -13,6 +14,7 @@ type Step5AddToCartProps = {
   onBackToPreview: () => void;
   onEditDesign: () => void;
   onProceedToCheckout: (cart: CartItem[], discount: number) => void;
+  logActivity?: (action: string, metadata?: Record<string, unknown>) => void;
 };
 
 const formatCurrency = (value: number) =>
@@ -20,7 +22,6 @@ const formatCurrency = (value: number) =>
 
 const paymentBadges = ['AMEX', 'Discover', 'Maestro', 'RuPay', 'VISA'];
 const FIRST_ORDER_PROMO_CODE = 'FIRSTUSER10';
-const FIRST_ORDER_DISCOUNT_RATE = 0.1;
 
 export default function Step5AddToCart({
   builderState,
@@ -29,6 +30,7 @@ export default function Step5AddToCart({
   onBackToPreview,
   onEditDesign,
   onProceedToCheckout,
+  logActivity,
 }: Step5AddToCartProps) {
   const { coverInfo } = useDesignAlbum();
 
@@ -80,6 +82,7 @@ export default function Step5AddToCart({
   const [discountCode, setDiscountCode] = useState('');
   const [discountMessage, setDiscountMessage] = useState<string | null>(null);
   const [discountValue, setDiscountValue] = useState(initialDiscount ?? 0);
+  const [isApplyingDiscount, setIsApplyingDiscount] = useState(false);
 
   useEffect(() => {
     if (initialCart?.length) {
@@ -118,31 +121,57 @@ export default function Step5AddToCart({
     });
   };
 
-  const handleApplyDiscount = () => {
+  const handleApplyDiscount = async () => {
     const code = discountCode.trim().toUpperCase();
+    logActivity?.('discount_attempted', { code: code || null });
     if (!code) {
-      setDiscountMessage('Enter promo code FIRSTUSER10 to unlock 10% off your first album order.');
-      setDiscountValue(0);
-      return;
-    }
-    if (code !== FIRST_ORDER_PROMO_CODE) {
-      setDiscountMessage('Promo not valid. Use FIRSTUSER10 for 10% off your first order.');
+      logActivity?.('discount_failed', { reason: 'empty_code' });
+      setDiscountMessage(`Enter promo code ${FIRST_ORDER_PROMO_CODE} to unlock 10% off your first album order.`);
       setDiscountValue(0);
       return;
     }
 
-    const value = Math.round(subtotal * FIRST_ORDER_DISCOUNT_RATE);
-    if (value <= 0) {
-      setDiscountMessage('Add an item to your cart to apply this promo.');
-      setDiscountValue(0);
-      return;
-    }
+    setIsApplyingDiscount(true);
+    try {
+      const coupons = await getCoupons({ code, status: 'active' });
+      if (!coupons.length) {
+        logActivity?.('discount_failed', { reason: 'invalid_code', code });
+        setDiscountMessage(`Promo not valid. Use ${FIRST_ORDER_PROMO_CODE} for 10% off your first order.`);
+        setDiscountValue(0);
+        return;
+      }
 
-    setDiscountValue(value);
-    setDiscountMessage(`Promo code "${code}" applied: ${formatCurrency(value)} savings on this order.`);
+      const coupon = coupons[0];
+      const rawValue =
+        coupon.discount_type === 'percentage'
+          ? Math.round(subtotal * (coupon.discount_value / 100))
+          : Number(coupon.discount_value || 0);
+      if (rawValue <= 0) {
+        logActivity?.('discount_failed', { reason: 'invalid_discount_value', code });
+        setDiscountMessage('This promo cannot be applied to your current cart.');
+        setDiscountValue(0);
+        return;
+      }
+
+      const savings = Math.min(rawValue, subtotal);
+      setDiscountValue(savings);
+      setDiscountMessage(`Promo code "${coupon.code}" applied: ${formatCurrency(savings)} savings on this order.`);
+      logActivity?.('discount_applied', { code: coupon.code, savings });
+    } catch (error) {
+      logActivity?.('discount_failed', { reason: 'coupon_service_error', code, error: String(error) });
+      setDiscountMessage('Unable to verify promo code right now. Please try again.');
+      setDiscountValue(0);
+    } finally {
+      setIsApplyingDiscount(false);
+    }
   };
 
   const handleProceed = () => {
+    logActivity?.('cart_checkout_initiated', {
+      cartItems: cartItems.length,
+      subtotal,
+      discount: discountValue,
+    });
     onProceedToCheckout(
       cartItems.map((item) => ({ ...item })),
       discountValue
@@ -314,9 +343,12 @@ export default function Step5AddToCart({
                   <button
                     type="button"
                     onClick={handleApplyDiscount}
-                    className="rounded-full bg-[#133a27] px-4 py-2 text-sm font-semibold text-white"
+                    disabled={isApplyingDiscount}
+                    className={`rounded-full px-4 py-2 text-sm font-semibold text-white ${
+                      isApplyingDiscount ? 'cursor-not-allowed bg-[#0f1f11]/70' : 'bg-[#133a27] hover:bg-[#0f1f11]'
+                    }`}
                   >
-                    Apply
+                    {isApplyingDiscount ? 'Applying...' : 'Apply'}
                   </button>
                 </div>
                 {discountMessage && <p className="text-xs text-[#133a27]">{discountMessage}</p>}

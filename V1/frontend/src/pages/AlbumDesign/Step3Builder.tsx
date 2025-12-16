@@ -864,9 +864,15 @@ export const DesignAlbumStep3 = ({
         onExit={onNavigateBack}
         onBack={onNavigateBack}
         onNavigateHome={onNavigateHome}
+        zoom={builderState.zoom}
+        onZoomChange={handleZoomChange}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        canUndo={canUndo}
+        canRedo={canRedo}
       />
 
-      <div className="flex flex-1 overflow-hidden flex-col lg:flex-row min-h-0">
+      <div className="step-builder-wrapper flex flex-1 overflow-hidden flex-col xl:flex-row min-h-0">
         <div className='row'>
 
         <div className='col-md-3 akup0'>

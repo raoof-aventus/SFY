@@ -368,8 +368,7 @@ function AppContent() {
                   navigation={false} // hides arrow buttons
                   className="hero-slider2"
                 >
-                  {/* Slide 1 */}
-                   <SwiperSlide>
+                  <SwiperSlide>
                     <div className="hero-single">
                       <div className="container">
                         <div className="row align-items-center">
@@ -382,8 +381,7 @@ function AppContent() {
                                 Your Moments, Your <br />Masterpiece
                               </h1>
                               <p>
-                                Design a book that captures your memories, all
-                                in less than 10 minutes.
+                                Design a book that captures your memories, all in less than 10 minutes.
                               </p>
                               <div className="hero-btn">
                                 <a href="/design/book" className="theme-btn">
@@ -396,10 +394,7 @@ function AppContent() {
 
                           <div className="col-md-6 col-lg-6 order-md-2 order-1">
                             <div className="hero-img">
-                              <img
-                                src={designBookPreviewImage01}
-                                alt="slide1"
-                              />
+                              <img src={designBookPreviewImage01} alt="slide1" />
                             </div>
                           </div>
                         </div>
@@ -407,7 +402,6 @@ function AppContent() {
                     </div>
                   </SwiperSlide>
 
-                  {/* Slide 2 */}
                   <SwiperSlide>
                     <div className="hero-single">
                       <div className="container">
@@ -421,8 +415,7 @@ function AppContent() {
                                 Capture. Create. <br />Cherish.
                               </h1>
                               <p>
-                                Turn precious memories into a timeless album in
-                                under 10 minutes.
+                                Turn precious memories into a timeless album in under 10 minutes.
                               </p>
                               <div className="hero-btn">
                                 <a href="/design" className="theme-btn">
@@ -435,10 +428,7 @@ function AppContent() {
 
                           <div className="col-md-6 col-lg-6 order-md-2 order-1">
                             <div className="hero-img">
-                              <img
-                                src={designBookPreviewImage02}
-                                alt="slide2"
-                              />
+                              <img src={designBookPreviewImage02} alt="slide2" />
                             </div>
                           </div>
                         </div>
@@ -540,7 +530,7 @@ function AppContent() {
                             </div>
                             <div className="brandTitle">Book Sizes</div>
                             <div className="brandDescription desktop">
-                              Multiple standard &amp; availabe in custom sizes
+                             
                               8*8 Inches
                             </div>
                           </div>

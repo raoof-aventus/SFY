@@ -105,7 +105,7 @@ const AboutPage = () => {
                                     </div>
                                     <div className="brandTitle">Book Sizes</div>
                                     <div className="brandDescription desktop">
-                                 Multiple standard & availabe in custom sizes 
+                                 
 8*8  Inches
                                     </div>
                         </div>
