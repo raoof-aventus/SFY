@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import Table, { TableColumn } from '../components/Table';
 import Badge from '../components/Badge';
@@ -23,6 +24,10 @@ const STATUS_VARIANTS: Partial<Record<OrderStatus, BadgeVariant>> = {
   cancelled: 'error',
   refunded: 'error',
 };
+
+const PAYMENT_SUCCESS_STATUSES = ['PAID', 'COMPLETED', 'CAPTURED'];
+const READY_FOR_ACTION_STATUSES = ['PENDING', 'CONFIRMED', 'PROCESSING'];
+const FINALIZED_ORDER_STATUSES = ['SHIPPED', 'DELIVERED', 'CANCELLED'];
 
 const buildAddressLines = (address: OrderAddress) =>
   [
@@ -54,23 +59,76 @@ const normalizeAddress = (value: unknown): OrderAddress | null => {
   return null;
 };
 
+const parseNotesValue = (value?: string | null) => {
+  if (!value) {
+    return null;
+  }
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+};
+
+const normalizeStatusValue = (value?: string | null, fallback = '') => {
+  if (typeof value !== 'string') {
+    return fallback;
+  }
+  const trimmed = value.trim();
+  return trimmed ? trimmed.toUpperCase() : fallback;
+};
+
+const CANCELLATION_REASONS = [
+  { value: 'customer_request', label: 'Customer requested cancellation' },
+  { value: 'out_of_stock', label: 'Item out of stock' },
+  { value: 'payment_issue', label: 'Payment or checkout issue' },
+  { value: 'fraud_suspected', label: 'Fraud suspected / duplicate order' },
+  { value: 'other', label: 'Other (specify below)' },
+];
+
 export default function OrderManagement() {
   const [orders, setOrders] = useState<OrderSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const statusValuesFromParams = useMemo(() => {
+    return searchParams
+      .getAll('status')
+      .map((value) => value.trim())
+      .filter(Boolean);
+  }, [searchParams]);
+  useEffect(() => {
+    setStatusFilter(statusValuesFromParams.join(','));
+  }, [statusValuesFromParams]);
   const [selectedOrder, setSelectedOrder] = useState<OrderSummary | null>(null);
   const [showOrderModal, setShowOrderModal] = useState(false);
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [statusHistory, setStatusHistory] = useState<OrderStatusHistoryEntry[]>([]);
   const [orderDetails, setOrderDetails] = useState<OrderDetails | null>(null);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelReasonOption, setCancelReasonOption] = useState('');
+  const [cancelCustomReason, setCancelCustomReason] = useState('');
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
+  const [courierName, setCourierName] = useState('');
+  const [trackingId, setTrackingId] = useState('');
+  const [trackingUrl, setTrackingUrl] = useState('');
+  const [estimatedDelivery, setEstimatedDelivery] = useState('');
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
     try {
+      const resolvedStatuses = statusFilter
+        ? statusFilter
+            .split(',')
+            .map((value) => value.trim())
+            .filter(Boolean)
+        : [];
+      const statusParam = resolvedStatuses.length > 0 ? resolvedStatuses : undefined;
       const data = await dataApi.listOrders({
-        status: statusFilter || undefined,
+        status: statusParam,
         search: searchTerm || undefined,
       });
       setOrders(data);
@@ -85,33 +143,134 @@ export default function OrderManagement() {
     loadOrders();
   }, [loadOrders]);
 
-  const handleViewOrder = async (order: OrderSummary) => {
+  useEffect(() => {
+    if (!orderDetails) {
+      setCourierName('');
+      setTrackingId('');
+      setTrackingUrl('');
+      setEstimatedDelivery('');
+      return;
+    }
+    const metadata = parseNotesValue(orderDetails.notes);
+    const courier = metadata?.courier || {};
+    setCourierName(courier.name || metadata?.courierName || '');
+    setTrackingId(courier.trackingId || courier.tracking || metadata?.trackingId || metadata?.tracking || '');
+    setTrackingUrl(courier.trackingUrl || metadata?.trackingUrl || '');
+    setEstimatedDelivery(courier.estimatedDelivery || metadata?.estimatedDelivery || '');
+  }, [orderDetails]);
+
+  const handleStatusChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    const { value } = event.target;
+    setStatusFilter(value);
+    const updatedParams = new URLSearchParams(searchParams);
+    updatedParams.delete('status');
+    if (value) {
+      value
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter(Boolean)
+        .forEach((status) => updatedParams.append('status', status));
+    }
+    setSearchParams(updatedParams);
+  };
+
+  const handleViewOrder = (order: OrderSummary) => {
     setSelectedOrder(order);
     setOrderDetails(null);
     setOrderItems([]);
     setStatusHistory([]);
     setShowOrderModal(true);
+  };
+
+  useEffect(() => {
+    if (!showOrderModal || !selectedOrder) {
+      return;
+    }
+    let isActive = true;
+    const orderId = String(selectedOrder.id);
     setDetailsLoading(true);
-    try {
-      const [details, history] = await Promise.all([
-        orderApi.getOrderDetails(String(order.id)),
-        orderApi.getOrderStatusHistory(String(order.id)),
-      ]);
-      setOrderDetails(details);
-      setOrderItems(details?.order_items || []);
-      setStatusHistory(history);
-    } catch (error) {
-      console.error('Failed to load order details:', error);
-    } finally {
-      setDetailsLoading(false);
+    (async () => {
+      try {
+        const [details, history] = await Promise.all([
+          orderApi.getOrderDetails(orderId),
+          orderApi.getOrderStatusHistory(orderId),
+        ]);
+        if (!isActive) {
+          return;
+        }
+        setOrderDetails(details);
+        setOrderItems(details?.order_items || []);
+        setStatusHistory(history);
+        setSelectedOrder((previous) => {
+          if (!previous || String(previous.id) !== orderId) {
+            return previous;
+          }
+          return {
+            ...previous,
+            status: details.status ?? previous.status,
+            orderStatus: details.orderStatus ?? previous.orderStatus,
+            paymentStatus: details.paymentStatus ?? previous.paymentStatus,
+            hasSuccessfulPayment:
+              details.hasSuccessfulPayment ?? previous.hasSuccessfulPayment,
+          };
+        });
+      } catch (error) {
+        if (isActive) {
+          console.error('Failed to load order details:', error);
+        }
+      } finally {
+        if (isActive) {
+          setDetailsLoading(false);
+        }
+      }
+    })();
+
+    return () => {
+      isActive = false;
+    };
+  }, [showOrderModal, selectedOrder?.id]);
+
+  const handleUpdateStatus = async (newStatus: OrderStatus, payload?: Record<string, unknown>) => {
+    if (selectedOrder) {
+      await orderApi.updateOrderStatus(String(selectedOrder.id), newStatus, payload);
+      loadOrders();
+      setShowOrderModal(false);
     }
   };
 
-  const handleUpdateStatus = async (newStatus: OrderStatus) => {
-    if (selectedOrder) {
-      await orderApi.updateOrderStatus(String(selectedOrder.id), newStatus);
-      loadOrders();
-      setShowOrderModal(false);
+  const handleOpenCancelModal = () => {
+    setCancelReasonOption('');
+    setCancelCustomReason('');
+    setCancelError(null);
+    setShowCancelModal(true);
+  };
+
+  const handleCancelConfirm = async () => {
+    if (!selectedOrder) {
+      return;
+    }
+    const resolvedReason =
+      cancelReasonOption === 'other' ? cancelCustomReason.trim() : cancelReasonOption;
+    if (!resolvedReason) {
+      setCancelError('Please select or enter a cancellation reason.');
+      return;
+    }
+    setIsCancelling(true);
+    setCancelError(null);
+    try {
+      const response = await orderApi.cancelOrder(String(selectedOrder.id), resolvedReason);
+      setShowCancelModal(false);
+      setCancelReasonOption('');
+      setCancelCustomReason('');
+      await loadOrders();
+      if (response.order) {
+        handleViewOrder(response.order);
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unable to cancel order right now.';
+      setCancelError(message);
+    } finally {
+      setIsCancelling(false);
     }
   };
 
@@ -197,12 +356,39 @@ export default function OrderManagement() {
     new Intl.NumberFormat('en-IN', { style: 'currency', currency: orderCurrency || 'INR' }).format(
       Number(amount ?? 0)
     );
+  const normalizedStatus = normalizeStatusValue(
+    orderDetails?.orderStatus || selectedOrder?.orderStatus || selectedOrder?.status
+  );
+  const normalizedPaymentStatus = normalizeStatusValue(
+    orderDetails?.paymentStatus || selectedOrder?.paymentStatus
+  );
+  const hasSuccessfulPaymentFlag = Boolean(
+    orderDetails?.hasSuccessfulPayment ?? selectedOrder?.hasSuccessfulPayment
+  );
+  const hasSuccessfulPayment =
+    hasSuccessfulPaymentFlag || PAYMENT_SUCCESS_STATUSES.includes(normalizedPaymentStatus);
+  const readyForActions = READY_FOR_ACTION_STATUSES.includes(normalizedStatus);
+  const isFinalStatus = FINALIZED_ORDER_STATUSES.includes(normalizedStatus);
+  const canCancelOrder = readyForActions && !isFinalStatus;
+  const canMarkAsShipped = readyForActions && !isFinalStatus && hasSuccessfulPayment;
+  const showStartProcessingButton = normalizedStatus === 'CONFIRMED';
+  const showConfirmButton = normalizedStatus === 'PENDING';
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-gray-900">Order Management</h2>
         <p className="text-gray-600 mt-1">Track and manage customer orders</p>
+      </div>
+      <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+        <p className="font-semibold text-blue-900">Pending / Confirmed / Processing</p>
+        <p className="text-blue-800">
+          These statuses mean payment has cleared and the order is ready for your next move (shipping, cancelling, or recording
+          progress) before it ships or is cancelled.
+        </p>
+        <p className="text-blue-800">
+          Use the buttons below (Mark as Shipped, Cancel Order, etc.) to move the order into its next lifecycle stage.
+        </p>
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-6">
@@ -222,13 +408,14 @@ export default function OrderManagement() {
           </div>
           <select
             value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
+            onChange={handleStatusChange}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="">All Status</option>
             <option value="pending">Pending</option>
             <option value="confirmed">Confirmed</option>
             <option value="processing">Processing</option>
+            <option value="pending,processing">Pending / Processing</option>
             <option value="shipped">Shipped</option>
             <option value="delivered">Delivered</option>
             <option value="cancelled">Cancelled</option>
@@ -359,8 +546,47 @@ export default function OrderManagement() {
               </div>
             </div>
 
+            <div className="grid gap-3 sm:grid-cols-2 pt-4 border-t">
+              <div>
+                <label className="text-xs uppercase tracking-wide text-[#6a6f89]">Courier company</label>
+                <input
+                  type="text"
+                  value={courierName}
+                  onChange={(event) => setCourierName(event.target.value)}
+                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label className="text-xs uppercase tracking-wide text-[#6a6f89]">Tracking ID</label>
+                <input
+                  type="text"
+                  value={trackingId}
+                  onChange={(event) => setTrackingId(event.target.value)}
+                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label className="text-xs uppercase tracking-wide text-[#6a6f89]">Tracking link</label>
+                <input
+                  type="url"
+                  value={trackingUrl}
+                  onChange={(event) => setTrackingUrl(event.target.value)}
+                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  placeholder="https://"
+                />
+              </div>
+              <div>
+                <label className="text-xs uppercase tracking-wide text-[#6a6f89]">Estimated delivery</label>
+                <input
+                  type="date"
+                  value={estimatedDelivery ? estimatedDelivery.split('T')[0] : ''}
+                  onChange={(event) => setEstimatedDelivery(event.target.value)}
+                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                />
+              </div>
+            </div>
             <div className="flex gap-3 pt-4 border-t">
-              {selectedOrder.status === 'pending' && (
+              {showConfirmButton && (
                 <button
                   onClick={() => handleUpdateStatus('confirmed')}
                   className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
@@ -368,7 +594,7 @@ export default function OrderManagement() {
                   Confirm Order
                 </button>
               )}
-              {selectedOrder.status === 'confirmed' && (
+              {showStartProcessingButton && (
                 <button
                   onClick={() => handleUpdateStatus('processing')}
                   className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
@@ -376,15 +602,22 @@ export default function OrderManagement() {
                   Start Processing
                 </button>
               )}
-              {selectedOrder.status === 'processing' && (
+              {canMarkAsShipped && (
                 <button
-                  onClick={() => handleUpdateStatus('shipped')}
+                  onClick={() =>
+                    handleUpdateStatus('shipped', {
+                      courierName,
+                      trackingId,
+                      trackingUrl,
+                      estimatedDelivery: estimatedDelivery || null,
+                    })
+                  }
                   className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                 >
                   Mark as Shipped
                 </button>
               )}
-              {selectedOrder.status === 'shipped' && (
+              {normalizedStatus === 'SHIPPED' && (
                 <button
                   onClick={() => handleUpdateStatus('delivered')}
                   className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
@@ -392,17 +625,72 @@ export default function OrderManagement() {
                   Mark as Delivered
                 </button>
               )}
-              {!['cancelled', 'delivered', 'refunded'].includes(selectedOrder.status) && (
+              {canCancelOrder && (
                 <button
-                  onClick={() => handleUpdateStatus('cancelled')}
-                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                  onClick={handleOpenCancelModal}
+                  disabled={isCancelling}
+                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  Cancel Order
+                  {isCancelling ? 'Cancelling...' : 'Cancel Order'}
                 </button>
               )}
             </div>
           </div>
         )}
+      </Modal>
+      <Modal
+        isOpen={showCancelModal}
+        onClose={() => setShowCancelModal(false)}
+        title={`Cancel Order - ${selectedOrder?.order_number ?? ''}`}
+      >
+        <div className="space-y-4 text-sm text-[#1a1b1f]">
+          <p>Please select or enter a cancellation reason. This is required to proceed.</p>
+          <div>
+            <label className="text-xs font-semibold uppercase text-[#6a6f89]">Reason</label>
+            <select
+              value={cancelReasonOption}
+              onChange={(event) => setCancelReasonOption(event.target.value)}
+              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            >
+              <option value="">Select reason</option>
+              {CANCELLATION_REASONS.map((entry) => (
+                <option key={entry.value} value={entry.value}>
+                  {entry.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          {cancelReasonOption === 'other' && (
+            <div>
+              <label className="text-xs font-semibold uppercase text-[#6a6f89]">Custom reason</label>
+              <textarea
+                value={cancelCustomReason}
+                onChange={(event) => setCancelCustomReason(event.target.value)}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                rows={3}
+                placeholder="Describe reason for cancellation..."
+              />
+            </div>
+          )}
+          {cancelError && <p className="text-xs text-red-600">{cancelError}</p>}
+          <div className="flex flex-wrap gap-2 justify-end">
+            <button
+              type="button"
+              onClick={() => setShowCancelModal(false)}
+              className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-[#1a1b1f] hover:bg-gray-50"
+            >
+              Close
+            </button>
+            <button
+              type="button"
+              onClick={handleCancelConfirm}
+              disabled={isCancelling}
+              className="px-4 py-2 rounded-lg bg-red-600 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {isCancelling ? 'Processing...' : 'Confirm Cancellation'}
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
   );

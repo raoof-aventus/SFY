@@ -9,8 +9,9 @@ export interface SalesDataPoint {
 }
 
 export interface TrafficSource {
-  source: string;
-  visits: number;
+  country: string;
+  state: string;
+  user_count: number;
 }
 
 export interface LowStockProduct {
@@ -49,10 +50,13 @@ export interface AdminUserRecord {
   last_seen_at?: string | null;
 }
 
-export type ActiveUserRecord = Pick<
-  AdminUserRecord,
-  'id' | 'full_name' | 'email' | 'device_type' | 'location_city' | 'location_state'
->;
+export interface ActiveUserRecord
+  extends Pick<
+    AdminUserRecord,
+    'id' | 'full_name' | 'email' | 'device_type' | 'location_city' | 'location_state'
+  > {
+  last_seen_at?: string | null;
+}
 
 export type UserActivityMetadata = string | Record<string, unknown> | null;
 
@@ -81,6 +85,9 @@ export interface OrderSummary {
   status: OrderStatus;
   total_amount?: number | string | null;
   currency?: string | null;
+  paymentStatus?: string | null;
+  hasSuccessfulPayment?: boolean;
+  orderStatus?: string;
   created_at: string;
   customer_name?: string | null;
   customer_email?: string | null;
@@ -117,6 +124,12 @@ export interface OrderDetails {
     full_name?: string | null;
     email?: string | null;
   } | null;
+  notes?: string | null;
+  order_number?: string;
+  status?: OrderStatus;
+  orderStatus?: string;
+  paymentStatus?: string | null;
+  hasSuccessfulPayment?: boolean;
 }
 
 export interface OrderStatusHistoryEntry {
@@ -160,6 +173,8 @@ export interface CampaignRecord {
   name: string;
   type: string;
   status: string;
+  audience_size?: number;
+  metadata?: Record<string, unknown> | string | null;
   sent_count?: number;
   open_count?: number;
   click_count?: number;
@@ -169,12 +184,15 @@ export interface CampaignRecord {
 export interface CouponRecord {
   id: string | number;
   code: string;
-  discount_type: 'percentage' | 'fixed' | string;
+  description?: string | null;
+  discount_type: 'percentage' | 'amount' | string;
   discount_value: number;
-  usage_count: number;
+  status?: 'active' | 'expired' | 'scheduled' | string;
+  usage_count?: number;
   usage_limit?: number | null;
-  valid_until: string;
-  is_active: boolean;
+  valid_from?: string | null;
+  valid_to?: string | null;
+  created_at?: string;
 }
 
 export interface SupportTicketRecord {

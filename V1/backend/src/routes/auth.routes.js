@@ -8,6 +8,7 @@ const { storeOtp, verifyStoredOtp, OTP_EXPIRY_SECONDS } = require("../utils/otpS
 const { storeEmailOtp, verifyEmailOtp, EMAIL_OTP_EXPIRY_SECONDS } = require("../utils/emailOtpStore");
 const { sendOtpSms } = require("../utils/sendOtpSms");
 const { sendOtpEmail } = require("../utils/sendOtpEmail");
+const { markUserActive, getUserStateStatus } = require("../services/userState");
 
 const router = Router();
 
@@ -101,6 +102,13 @@ router.post(
 
       const [rows] = await pool.query(`${USER_SELECT} WHERE mobile_no = ? LIMIT 1`, [mobile]);
       const user = rows.length ? rows[0] : null;
+      if (user) {
+        const stateStatus = (await getUserStateStatus(user.id)) || "active";
+        if (stateStatus === "blocked") {
+          return res.status(403).json({ message: "Account blocked. Contact support." });
+        }
+        await markUserActive(user.id);
+      }
       res.json({
         existingUser: Boolean(user),
         user,
@@ -133,6 +141,13 @@ router.post(
       }
       const [rows] = await pool.query(`${USER_SELECT} WHERE email_id = ? LIMIT 1`, [email.toLowerCase()]);
       const user = rows.length ? rows[0] : null;
+      if (user) {
+        const stateStatus = (await getUserStateStatus(user.id)) || "active";
+        if (stateStatus === "blocked") {
+          return res.status(403).json({ message: "Account blocked. Contact support." });
+        }
+        await markUserActive(user.id);
+      }
       res.json({
         existingUser: Boolean(user),
         user,

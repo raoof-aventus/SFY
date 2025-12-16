@@ -6,7 +6,9 @@ const settingsBlueprint = require('../../public/settingsBlueprint.json');
 const { pool, withTransaction } = require("../../config/db");
 const { ensureTable, safeQuery, safeSingle } = require("../utils/dbHelpers");
 const validateRequest = require("../middleware/validateRequest");
+const requireAdminAuth = require("../middleware/requireAdminAuth");
 const requireAdminScope = require("../middleware/requireAdminScope");
+const { changeAdminPassword } = require("../services/adminAccess");
 
 const router = Router();
 
@@ -303,6 +305,59 @@ router.get("/modules", requireAdminScope("settings:read"), async (_req, res, nex
     next(error);
   }
 });
+
+router.post(
+  "/profile/password",
+  requireAdminAuth,
+  requireAdminScope("settings:write"),
+  [
+    body("oldPassword").trim().notEmpty().withMessage("Current password is required"),
+    body("newPassword")
+      .isString()
+      .trim()
+      .isLength({ min: 8 })
+      .withMessage("New password must be at least 8 characters"),
+    body("confirmPassword")
+      .isString()
+      .trim()
+      .isLength({ min: 8 })
+      .withMessage("Password confirmation is required"),
+  ],
+  validateRequest,
+  async (req, res, next) => {
+    const { oldPassword, newPassword, confirmPassword } = req.body;
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({ message: "New password and confirmation must match" });
+    }
+    if (oldPassword === newPassword) {
+      return res.status(400).json({ message: "New password must differ from the current password" });
+    }
+
+    try {
+      await withTransaction(async (connection) => {
+        await changeAdminPassword(req.adminSession.admin.id, oldPassword, newPassword, { connection });
+        await connection.query(
+          `
+          INSERT INTO settings_audit_logs (module_key, actor, action, summary, details)
+          VALUES (?, ?, 'action', ?, ?)
+          `,
+          [
+            "profile",
+            req.adminSession.admin.email,
+            "Password changed",
+            JSON.stringify({ adminUserId: req.adminSession.admin.id }),
+          ]
+        );
+      });
+      res.json({ success: true, message: "Password updated successfully" });
+    } catch (error) {
+      if (error.status) {
+        return res.status(error.status).json({ message: error.message });
+      }
+      next(error);
+    }
+  }
+);
 
 router.get(
   "/:moduleKey",

@@ -10,9 +10,11 @@ const { ensureTable } = require("../utils/dbHelpers");
 
 const router = Router();
 const OCCASION_ASSETS_DIR = path.resolve(__dirname, "../../../frontend/src/assets/occasions-uploads");
+const BANNER_ASSETS_DIR = path.resolve(__dirname, "../../../frontend/src/assets/banner-uploads");
 
 const OCCASION_GALLERY_LIMIT = 5;
 const dataUrlRegex = /^data:(.*?);base64,(.*)$/;
+const MAX_UPLOAD_FILE_SIZE = 12 * 1024 * 1024;
 const allowedImageExtensions = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif"]);
 const mimeToExtension = {
   "image/png": ".png",
@@ -22,8 +24,16 @@ const mimeToExtension = {
   "image/gif": ".gif",
 };
 
+async function ensureDirectory(dir) {
+  await fs.mkdir(dir, { recursive: true });
+}
+
 async function ensureOccasionAssetsDir() {
-  await fs.mkdir(OCCASION_ASSETS_DIR, { recursive: true });
+  await ensureDirectory(OCCASION_ASSETS_DIR);
+}
+
+async function ensureBannerAssetsDir() {
+  await ensureDirectory(BANNER_ASSETS_DIR);
 }
 
 function sanitizeFileName(fileName) {
@@ -43,8 +53,8 @@ function pickExtension(fileName, mimeType) {
   return ".png";
 }
 
-async function persistOccasionAsset(fileName, inputData) {
-  await ensureOccasionAssetsDir();
+async function persistCmsAsset(directory, routeSegment, fileName, inputData) {
+  await ensureDirectory(directory);
   let mimeType = null;
   let base64Payload = inputData;
   const match = typeof inputData === "string" ? inputData.match(dataUrlRegex) : null;
@@ -59,14 +69,22 @@ async function persistOccasionAsset(fileName, inputData) {
   if (!buffer.length) {
     throw new Error("Provided image is empty");
   }
-  if (buffer.length > 12 * 1024 * 1024) {
+  if (buffer.length > MAX_UPLOAD_FILE_SIZE) {
     throw new Error("Image exceeds 12 MB upload limit");
   }
   const extension = pickExtension(fileName, mimeType);
   const safeBase = sanitizeFileName(fileName);
   const finalName = `${safeBase}-${Date.now()}${extension}`;
-  await fs.writeFile(path.join(OCCASION_ASSETS_DIR, finalName), buffer);
-  return `/cms/occasions/assets/${finalName}`;
+  await fs.writeFile(path.join(directory, finalName), buffer);
+  return `/cms/${routeSegment}/assets/${finalName}`;
+}
+
+async function persistOccasionAsset(fileName, inputData) {
+  return persistCmsAsset(OCCASION_ASSETS_DIR, "occasions", fileName, inputData);
+}
+
+async function persistBannerAsset(fileName, inputData) {
+  return persistCmsAsset(BANNER_ASSETS_DIR, "banners", fileName, inputData);
 }
 
 const slugifyValue = (value) =>
@@ -184,8 +202,10 @@ async function assertOccasionSlugUnique(slug, excludeId) {
 }
 
 ensureOccasionAssetsDir().catch((error) => console.error("Failed to ensure occasion uploads directory", error));
+ensureBannerAssetsDir().catch((error) => console.error("Failed to ensure banner uploads directory", error));
 
 router.use("/occasions/assets", express.static(OCCASION_ASSETS_DIR));
+router.use("/banners/assets", express.static(BANNER_ASSETS_DIR));
 
 async function ensureCmsTables() {
   await ensureTable(`
@@ -280,7 +300,7 @@ router.get("/banners", async (_req, res, next) => {
 
 router.post(
   "/banners",
-  [body("title").notEmpty(), body("image_url").isURL()],
+  [body("title").notEmpty(), body("image_url").trim().notEmpty()],
   validateRequest,
   async (req, res, next) => {
     try {
@@ -471,6 +491,24 @@ router.post(
     try {
       const { fileName, data } = req.body;
       const assetUrl = await persistOccasionAsset(fileName, data);
+      res.status(201).json({ url: assetUrl });
+    } catch (error) {
+      if (error.message && /image/i.test(error.message)) {
+        return res.status(400).json({ message: error.message });
+      }
+      next(error);
+    }
+  }
+);
+
+router.post(
+  "/banners/uploads",
+  [body("fileName").trim().notEmpty(), body("data").notEmpty()],
+  validateRequest,
+  async (req, res, next) => {
+    try {
+      const { fileName, data } = req.body;
+      const assetUrl = await persistBannerAsset(fileName, data);
       res.status(201).json({ url: assetUrl });
     } catch (error) {
       if (error.message && /image/i.test(error.message)) {

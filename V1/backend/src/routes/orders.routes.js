@@ -1,307 +1,127 @@
 const { Router } = require("express");
 const { body, param, query } = require("express-validator");
-const PDFDocument = require("pdfkit");
 
 const validateRequest = require("../middleware/validateRequest");
-const { pool } = require("../../config/db");
+const { pool, withTransaction } = require("../../config/db");
 const { ensureTable } = require("../utils/dbHelpers");
+const {
+  SELLER_DETAILS,
+  parseMaybeJson,
+  normalizeAddress,
+  normalizeLineItems,
+  buildInvoiceDetails,
+  renderInvoicePdf,
+  formatDisplayDate,
+  resolveAwbNumber,
+} = require("../utils/orderInvoice");
+const {
+  sendOrderConfirmationEmail,
+  sendInvoiceEmail,
+  sendAdminOrderAlertEmail,
+  sendShippedEmail,
+  sendDeliveredEmail,
+  getTrackingUrl,
+} = require("../utils/orderNotifications");
 
-const SELLER_DETAILS = {
-  name: process.env.INVOICE_SELLER_NAME || "Stories For You",
-  addressLines:
-    process.env.INVOICE_SELLER_ADDRESS?.split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter(Boolean) || ["Stories For You Studio", "Bengaluru, Karnataka - 560001", "India"],
-  email: process.env.INVOICE_SELLER_EMAIL || "care@storiesforyou.in",
-  phone: process.env.INVOICE_SELLER_PHONE || "+91 90000 00000",
-  platformTagline: process.env.INVOICE_PLATFORM_TAGLINE || "Powered by Stories For You",
+const DEFAULT_PAYMENT_STATUS = "PAID";
+const SUCCESSFUL_PAYMENT_STATUSES = new Set(["PAID", "COMPLETED", "CAPTURED"]);
+
+const normalizeStatusValue = (value, fallback = "PENDING") => {
+  if (!value) {
+    return fallback;
+  }
+  const text = String(value).trim();
+  return text ? text.toUpperCase() : fallback;
 };
 
-const DEFAULT_TAX_RATE = Number.isFinite(Number(process.env.INVOICE_DEFAULT_TAX_RATE))
-  ? Number(process.env.INVOICE_DEFAULT_TAX_RATE)
-  : 18;
+const hasSuccessfulPaymentStatus = (value) => SUCCESSFUL_PAYMENT_STATUSES.has(value);
 
-const formatCurrency = (value, currency = "INR") =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency }).format(Number(value || 0));
+const hasSuccessfulPaymentFromRecords = (payments) => {
+  if (!Array.isArray(payments)) {
+    return false;
+  }
+  return payments.some((payment) => {
+    const normalized = normalizeStatusValue(payment?.status);
+    return hasSuccessfulPaymentStatus(normalized);
+  });
+};
 
-const roundMoney = (value) => Math.round(Number(value || 0) * 100) / 100;
-
-const parseMaybeJson = (value) => {
-  if (!value) return null;
-  if (typeof value === "object") return value;
-  try {
-    return JSON.parse(value);
-  } catch {
+const extractPaymentInfoFromNotes = (notesValue) => {
+  const metadata = parseMaybeJson(notesValue);
+  if (!metadata || typeof metadata !== "object") {
     return null;
   }
+
+  const transactionId =
+    metadata.paymentId ||
+    metadata.payment_id ||
+    metadata.transactionId ||
+    metadata.transaction_id ||
+    null;
+  if (!transactionId) {
+    return null;
+  }
+
+  const method =
+    (typeof metadata.paymentProvider === "string" && metadata.paymentProvider) ||
+    (typeof metadata.paymentMethod === "string" && metadata.paymentMethod) ||
+    (typeof metadata.method === "string" && metadata.method) ||
+    null;
+
+  const status = metadata.paymentStatus || metadata.status || DEFAULT_PAYMENT_STATUS;
+
+  return {
+    transactionId: String(transactionId),
+    method: method || "razorpay",
+    status,
+  };
 };
 
-const resolveAwbNumber = (orderRow, metadata) =>
-  orderRow?.awb_number ||
-  metadata?.awbNumber ||
-  metadata?.awb ||
-  metadata?.trackingNumber ||
-  metadata?.tracking ||
-  null;
-
-function normalizeAddress(addressValue, userFallback = {}) {
-  const parsed = parseMaybeJson(addressValue);
-  const fallbackLines = [];
-  if (userFallback.address) fallbackLines.push(userFallback.address);
-  const cityLine = [userFallback.city, userFallback.state, userFallback.pincode].filter(Boolean).join(", ");
-  if (cityLine) fallbackLines.push(cityLine);
-
-  if (parsed && typeof parsed === "object") {
-    const lines = [];
-    ["addressLine1", "addressLine2", "landmark", "city", "state", "postalCode", "pincode"].forEach((key) => {
-      const value = parsed[key];
-      if (!value) return;
-      if (["city", "state", "postalCode", "pincode"].includes(key)) {
-        return;
-      }
-      lines.push(value);
-    });
-
-    const cityBits = [parsed.city || parsed.district, parsed.state, parsed.postalCode || parsed.pincode]
-      .filter(Boolean)
-      .join(", ");
-    if (cityBits) {
-      lines.push(cityBits);
-    }
-
-    if (!lines.length && parsed.address) {
-      lines.push(parsed.address);
-    }
-
-    return {
-      name: parsed.name || userFallback.name || "",
-      lines: lines.length ? lines : fallbackLines,
-      phone: parsed.phone || parsed.mobile || userFallback.phone || "",
-      email: parsed.email || userFallback.email || "",
-    };
+async function recordPaymentForOrder({ orderId, amount, currency, notes }) {
+  const paymentInfo = extractPaymentInfoFromNotes(notes);
+  if (!paymentInfo) {
+    return;
   }
 
-  const plainLines =
-    typeof addressValue === "string"
-      ? addressValue
-          .split(/\r?\n|,/)
-          .map((line) => line.trim())
-          .filter(Boolean)
-      : [];
+  const normalizedAmount = Number.isFinite(Number(amount)) ? Number(amount) : 0;
 
-  return {
-    name: userFallback.name || "",
-    lines: plainLines.length ? plainLines : fallbackLines,
-    phone: userFallback.phone || "",
-    email: userFallback.email || "",
-  };
-}
-
-function finalizeLineItem(rawItem, fallbackTaxRate = DEFAULT_TAX_RATE) {
-  const taxRate = Number.isFinite(Number(rawItem.taxRate)) ? Number(rawItem.taxRate) : fallbackTaxRate;
-  const quantity = Number(rawItem.quantity || rawItem.qty || 1);
-  const rate = Number(rawItem.rate || rawItem.price || rawItem.amount || 0);
-  const total = roundMoney(rate * quantity);
-  const taxlessRate = taxRate > 0 ? rate / (1 + taxRate / 100) : rate;
-  const taxAmountPerUnit = roundMoney(rate - taxlessRate);
-  return {
-    name: rawItem.name || rawItem.product_name || rawItem.title || "Line item",
-    quantity,
-    rate: roundMoney(rate),
-    taxRate,
-    taxAmount: roundMoney(taxAmountPerUnit * quantity),
-    total,
-  };
-}
-
-function normalizeLineItems(orderItems = [], itemsJson, fallbackTotal) {
-  if (Array.isArray(orderItems) && orderItems.length) {
-    return orderItems.map((item) =>
-      finalizeLineItem(
-        {
-          name: item.product_name,
-          quantity: item.quantity,
-          rate: item.price,
-          taxRate: parseMaybeJson(item.metadata)?.taxRate,
-        },
-        DEFAULT_TAX_RATE
-      )
+  try {
+    await pool.query(
+      `
+      INSERT INTO payments (order_id, transaction_id, amount, currency, method, status)
+      VALUES (?, ?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE
+        amount = VALUES(amount),
+        currency = VALUES(currency),
+        method = VALUES(method),
+        status = VALUES(status)
+      `,
+      [
+        orderId,
+        paymentInfo.transactionId,
+        normalizedAmount,
+        currency || "INR",
+        paymentInfo.method,
+        paymentInfo.status,
+      ]
     );
-  }
-
-  const parsedItems = parseMaybeJson(itemsJson);
-  if (Array.isArray(parsedItems) && parsedItems.length) {
-    return parsedItems.map((item) => finalizeLineItem(item, DEFAULT_TAX_RATE));
-  }
-
-  const name =
-    (parsedItems && typeof parsedItems === "string" && parsedItems) ||
-    (parsedItems && parsedItems.name) ||
-    "Custom Order";
-  return [
-    finalizeLineItem(
-      {
-        name,
-        quantity: 1,
-        rate: Number(fallbackTotal || 0),
-        taxRate: DEFAULT_TAX_RATE,
-      },
-      DEFAULT_TAX_RATE
-    ),
-  ];
-}
-
-function buildInvoiceDetails({ order, items, payments }) {
-  const metadata = parseMaybeJson(order.notes) || {};
-  const normalizedItems = normalizeLineItems(items, order.items_json, order.total_amount);
-  const subTotal = roundMoney(
-    normalizedItems.reduce((sum, item) => sum + (item.total - item.taxAmount), 0)
-  );
-  const taxTotal = roundMoney(normalizedItems.reduce((sum, item) => sum + item.taxAmount, 0));
-  const discount = roundMoney(metadata.discountAmount || metadata.discount || 0);
-  const payableAmount = roundMoney(Number(order.total_amount || subTotal + taxTotal) - discount);
-  const invoiceNumber = metadata.invoiceNumber || order.invoice_number || `INV-${order.order_number || order.id}`;
-  const invoiceDate = order.updated_at ? new Date(order.updated_at).toISOString() : new Date().toISOString();
-  const orderDate = order.created_at ? new Date(order.created_at).toISOString() : invoiceDate;
-  const awbNumber = resolveAwbNumber(order, metadata);
-  const completedPayment = (payments || []).find((entry) => entry.status === "completed");
-  const paymentType =
-    metadata.paymentType ||
-    metadata.payment_type ||
-    completedPayment?.method ||
-    (completedPayment ? "ONLINE" : "UNPAID");
-
-  const userFallback = {
-    name: order.full_name,
-    email: order.email_id,
-    phone: order.mobile_no,
-    address: order.user_address,
-    city: order.user_city,
-    pincode: order.user_pincode,
-  };
-
-  const shippingAddress = normalizeAddress(order.shipping_address, userFallback);
-  const billingAddress = normalizeAddress(order.billing_address || order.shipping_address, userFallback);
-
-  return {
-    invoiceNumber,
-    invoiceDate,
-    orderId: order.id,
-    orderNumber: order.order_number,
-    orderDate,
-    awbNumber,
-    paymentType,
-    platformTagline: SELLER_DETAILS.platformTagline,
-    seller: SELLER_DETAILS,
-    shippingAddress,
-    billingAddress,
-    items: normalizedItems,
-    totals: {
-      subTotal,
-      taxTotal,
-      discount,
-      payableAmount,
-    },
-    currency: order.currency || "INR",
-  };
-}
-
-const formatDisplayDate = (value) => {
-  if (!value) return "-";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
-};
-
-function renderInvoicePdf(invoice) {
-  const doc = new PDFDocument({ size: "A4", margin: 48 });
-
-  doc.fontSize(20).fillColor("#1a1b1f").text("Invoice");
-  doc.fontSize(10).fillColor("#5f6f65").text(invoice.platformTagline || SELLER_DETAILS.platformTagline);
-  doc.moveDown(0.8);
-
-  doc.fontSize(10).fillColor("#1a1b1f");
-  doc.text(`Invoice No: ${invoice.invoiceNumber}`);
-  doc.text(`Invoice Date: ${formatDisplayDate(invoice.invoiceDate)}`);
-  doc.text(`Order ID: ${invoice.orderNumber}`);
-  doc.text(`Order Date: ${formatDisplayDate(invoice.orderDate)}`);
-  if (invoice.awbNumber) doc.text(`AWB Number: ${invoice.awbNumber}`);
-  doc.text(`Payment Type: ${invoice.paymentType}`);
-  doc.moveDown(0.5);
-  doc.text(`Platform: ${invoice.platformTagline}`);
-
-  doc.moveDown(1);
-  doc.fontSize(12).fillColor("#133a27").text("Bill From");
-  doc.fontSize(10).fillColor("#1a1b1f").text(invoice.seller.name);
-  invoice.seller.addressLines.forEach((line) => doc.text(line));
-  if (invoice.seller.email) doc.text(`Email: ${invoice.seller.email}`);
-  if (invoice.seller.phone) doc.text(`Phone: ${invoice.seller.phone}`);
-
-  const addressesTop = doc.y + 12;
-  const columnWidth = 240;
-  doc.moveDown(1.2);
-
-  const renderAddressBlock = (title, address, x) => {
-    doc.fontSize(12).fillColor("#133a27").text(title, x, addressesTop);
-    doc.fontSize(10).fillColor("#1a1b1f").text(address.name || "-", x, doc.y + 4, {
-      width: columnWidth,
+  } catch (error) {
+    console.warn("Failed to record payment transaction", {
+      orderId,
+      transactionId: paymentInfo.transactionId,
+      error,
     });
-    address.lines.forEach((line) =>
-      doc.text(line, x, doc.y, {
-        width: columnWidth,
-      })
-    );
-    if (address.phone) doc.text(`Phone: ${address.phone}`, x, doc.y, { width: columnWidth });
-    if (address.email) doc.text(`Email: ${address.email}`, x, doc.y, { width: columnWidth });
-  };
+  }
+}
 
-  renderAddressBlock("Shipping Address", invoice.shippingAddress, 50);
-  renderAddressBlock("Billing Address", invoice.billingAddress, 320);
-
-  const tableTop = Math.max(doc.y + 20, addressesTop + 110);
-  const columnPositions = {
-    item: 50,
-    qty: 280,
-    rate: 330,
-    gst: 400,
-    total: 470,
-  };
-
-  doc.rect(columnPositions.item, tableTop, 500 - (columnPositions.item - 50), 24).fill("#133a27");
-  doc.fillColor("#fff").fontSize(10);
-  doc.text("Item", columnPositions.item + 8, tableTop + 8);
-  doc.text("Qty", columnPositions.qty + 8, tableTop + 8);
-  doc.text("Rate (Incl GST)", columnPositions.rate + 8, tableTop + 8);
-  doc.text("GST", columnPositions.gst + 8, tableTop + 8);
-  doc.text("Total", columnPositions.total + 8, tableTop + 8);
-
-  doc.fontSize(10).fillColor("#1a1b1f");
-  let currentY = tableTop + 24;
-  invoice.items.forEach((item, index) => {
-    const rowHeight = 22;
-    const background = index % 2 === 0 ? "#f7f3eb" : "#ffffff";
-    doc.rect(columnPositions.item, currentY, 500 - (columnPositions.item - 50), rowHeight).fill(background);
-    doc.fillColor("#1a1b1f");
-    doc.text(item.name, columnPositions.item + 8, currentY + 6, { width: 220 });
-    doc.text(String(item.quantity), columnPositions.qty + 8, currentY + 6);
-    doc.text(formatCurrency(item.rate, invoice.currency), columnPositions.rate + 8, currentY + 6);
-    doc.text(`${formatCurrency(item.taxAmount, invoice.currency)} (${item.taxRate}%)`, columnPositions.gst + 8, currentY + 6);
-    doc.text(formatCurrency(item.total, invoice.currency), columnPositions.total + 8, currentY + 6);
-    currentY += rowHeight;
+function collectPdfBuffer(doc) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    doc.on("data", (chunk) => chunks.push(chunk));
+    doc.on("end", () => resolve(Buffer.concat(chunks)));
+    doc.on("error", reject);
+    doc.end();
   });
-
-  const totalsTop = currentY + 16;
-  doc.fontSize(10).fillColor("#1a1b1f");
-  doc.text(`Subtotal: ${formatCurrency(invoice.totals.subTotal, invoice.currency)}`, columnPositions.total - 120, totalsTop);
-  doc.text(`GST: ${formatCurrency(invoice.totals.taxTotal, invoice.currency)}`, columnPositions.total - 120, totalsTop + 14);
-  doc.text(`Discount: ${formatCurrency(invoice.totals.discount, invoice.currency)}`, columnPositions.total - 120, totalsTop + 28);
-  doc.fontSize(12).fillColor("#133a27");
-  doc.text(`Payable Amount: ${formatCurrency(invoice.totals.payableAmount, invoice.currency)}`, columnPositions.total - 120, totalsTop + 46);
-
-  doc.moveDown(2);
-  doc.fontSize(9).fillColor("#5f6f65").text("Thank you for trusting Stories For You with your cherished memories.");
-
-  return doc;
 }
 
 async function loadOrderWithRelations(orderId) {
@@ -406,18 +226,72 @@ async function ensureOrderTables() {
   `);
 }
 
+async function ensureOrderColumns() {
+  await pool.query(`
+    ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS cancellation_reason TEXT NULL
+  `);
+  await pool.query(`
+    ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMP NULL
+  `);
+  await pool.query(`
+    ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS refund_amount DECIMAL(12,2) NULL
+  `);
+  await pool.query(`
+    ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS refund_status VARCHAR(32) NULL
+  `);
+}
+
 if (process.env.SKIP_ORDER_BOOTSTRAP === "true") {
   console.info("Skipping order table ensure for tests.");
 } else {
-  ensureOrderTables().catch((error) => console.error("Order tables ensure failed", error));
+  ensureOrderTables()
+    .then(() => ensureOrderColumns())
+    .catch((error) => console.error("Order tables ensure failed", error));
 }
 
-const sanitizeOrder = (row) => {
+const sanitizeOrder = (row, options = {}) => {
   const metadata = parseMaybeJson(row.notes) || {};
+  const courierMetadata = metadata.courier || {};
+  const courierName = courierMetadata.name || metadata.courierName || null;
+  const trackingId =
+    courierMetadata.trackingId || courierMetadata.tracking || metadata.trackingId || metadata.tracking || null;
+  const trackingUrl =
+    courierMetadata.trackingUrl ||
+    metadata.trackingUrl ||
+    getTrackingUrl(trackingId, courierMetadata.trackingUrl);
+  const estimatedDelivery = courierMetadata.estimatedDelivery || metadata.estimatedDelivery || null;
   const invoiceNumber = row.invoice_number || metadata.invoiceNumber || `INV-${row.order_number || row.id}`;
   const awbNumber = resolveAwbNumber(row, metadata);
   const paymentType = metadata.paymentType || metadata.payment_type || row.payment_type || null;
   const invoiceReady = Boolean(Number(row.paid_payment_count || row.invoice_ready || 0) > 0);
+  const cancellationInfo = metadata.cancellation || {};
+  const refundInfo = metadata.refund || {};
+  const cancellationReason = row.cancellation_reason || cancellationInfo.reason || null;
+  const cancelledAt = row.cancelled_at || cancellationInfo.cancelledAt || null;
+  const refundAmount = refundInfo.amount ?? row.refund_amount ?? null;
+  const refundStatus = refundInfo.status || row.refund_status || null;
+  const refundReference = refundInfo.reference || null;
+  const refundMethod =
+    refundInfo.method ||
+    refundInfo.paymentMethod ||
+    metadata.paymentMethod ||
+    metadata.payment_method ||
+    metadata.method ||
+    null;
+  const refundExpected = refundInfo.expected || null;
+  const payments = Array.isArray(options.payments) ? options.payments : [];
+  const normalizedOrderStatus = normalizeStatusValue(row.orderStatus || row.status);
+  const basePaymentStatus =
+    row.paymentStatus || metadata.paymentStatus || metadata.status || (payments[0]?.status ?? null);
+  const normalizedPaymentStatus = normalizeStatusValue(basePaymentStatus, "PENDING");
+  const hasSuccessfulPayment =
+    Boolean(row.hasSuccessfulPayment ?? row.has_successful_payment) ||
+    hasSuccessfulPaymentStatus(normalizedPaymentStatus) ||
+    hasSuccessfulPaymentFromRecords(payments);
 
   return {
     id: row.id,
@@ -426,6 +300,7 @@ const sanitizeOrder = (row) => {
     order_number: row.order_number,
     orderNumber: row.order_number,
     status: row.status,
+    orderStatus: normalizedOrderStatus,
     total: Number(row.total_amount),
     total_amount: Number(row.total_amount),
     totalAmount: Number(row.total_amount),
@@ -439,6 +314,17 @@ const sanitizeOrder = (row) => {
     createdAt: row.created_at,
     updated_at: row.updated_at,
     updatedAt: row.updated_at,
+    paymentStatus: normalizedPaymentStatus,
+    hasSuccessfulPayment,
+    courierName,
+    trackingId,
+    trackingUrl,
+    estimatedDelivery,
+    discountAmount: Number(metadata.discountAmount ?? metadata.discount ?? 0),
+    taxAmount: Number(metadata.taxAmount ?? 0),
+    billingContact: metadata.billingContact || null,
+    shippingContact: metadata.shippingContact || null,
+    shippingSameAsBilling: Boolean(metadata.shippingSameAsBilling),
     invoice_ready: invoiceReady,
     invoiceReady,
     invoice_number: invoiceNumber,
@@ -455,6 +341,14 @@ const sanitizeOrder = (row) => {
       email: row.email_id,
       mobile_no: row.mobile_no || null,
     },
+    cancellationReason,
+    cancelledAt,
+    refundAmount,
+    refundStatus,
+    refundReference,
+    refundMethod,
+    refundExpected,
+    refundMetadata: refundInfo,
   };
 };
 
@@ -525,8 +419,9 @@ router.get("/:id", [param("id").isInt({ min: 1 })], validateRequest, async (req,
       return res.status(404).json({ message: "Order not found" });
     }
 
+    const sanitized = sanitizeOrder(details.order, { payments: details.payments });
     res.json({
-      ...sanitizeOrder(details.order),
+      ...sanitized,
       order_items: details.items,
     });
   } catch (error) {
@@ -648,8 +543,15 @@ router.post(
         );
       }
 
+      await recordPaymentForOrder({
+        orderId,
+        amount: totalAmount,
+        currency,
+        notes: normalizedNotes,
+      });
+
       const createdOrder = await loadOrderWithRelations(orderId);
-      res.status(201).json(sanitizeOrder(createdOrder.order));
+      res.status(201).json(sanitizeOrder(createdOrder.order, { payments: createdOrder.payments }));
     } catch (error) {
       if (error.code === "ER_DUP_ENTRY") {
         return res.status(409).json({ message: "Order number already exists" });
@@ -659,6 +561,216 @@ router.post(
   }
 );
 
+router.post(
+  "/checkout",
+  [
+    body("userId").isInt({ min: 1 }),
+    body("orderNumber").notEmpty(),
+    body("amount").isFloat({ min: 0 }),
+    body("currency").optional().isString().trim().notEmpty(),
+    body("paymentMethod").notEmpty(),
+    body("paymentId").notEmpty(),
+    body("paymentOrderId").notEmpty(),
+    body("items").isArray({ min: 1 }),
+    body("items.*.productName").optional().isString(),
+    body("items.*.price").optional().isFloat({ min: 0 }),
+    body("shippingAddress").notEmpty(),
+    body("billingAddress").notEmpty(),
+    body("billingFullName").notEmpty(),
+    body("billingEmail").isEmail(),
+    body("billingPhone").optional().isString(),
+    body("shippingFullName").optional().isString(),
+    body("shippingEmail").optional().isEmail(),
+    body("shippingPhone").optional().isString(),
+    body("shippingSameAsBilling").optional().isBoolean(),
+    body("discountAmount").optional().isFloat({ min: 0 }),
+    body("taxAmount").optional().isFloat({ min: 0 }),
+    body("itemsJson").optional(),
+    body("notes").optional(),
+    body("metadata").optional(),
+  ],
+  validateRequest,
+  async (req, res, next) => {
+    try {
+      const {
+        userId,
+        orderNumber,
+        amount,
+        currency = "INR",
+        paymentMethod,
+        paymentId,
+        paymentOrderId,
+        items,
+        shippingAddress,
+        billingAddress,
+        billingFullName,
+        billingEmail,
+        billingPhone,
+        shippingFullName,
+        shippingEmail,
+        shippingPhone,
+        shippingSameAsBilling = true,
+        discountAmount = 0,
+        taxAmount = 0,
+        itemsJson,
+        notes,
+        metadata,
+      } = req.body;
+      const snapshot = metadata?.snapshot ?? null;
+      const existingNotes = typeof notes === "string" ? parseMaybeJson(notes) || {} : notes || {};
+      const normalizedItemsJson =
+        typeof itemsJson === "string"
+          ? itemsJson
+          : itemsJson
+          ? JSON.stringify(itemsJson)
+          : snapshot
+          ? JSON.stringify(snapshot)
+          : null;
+      const notesPayload = {
+        ...existingNotes,
+        paymentProvider: "razorpay",
+        paymentMethod,
+        paymentId,
+        paymentOrderId,
+        paymentStatus: "PAID",
+        discountAmount,
+        taxAmount,
+        billingAddress,
+        shippingAddress,
+        billingContact: {
+          name: billingFullName,
+          email: billingEmail,
+          phone: billingPhone,
+        },
+        shippingContact: {
+          name: shippingFullName || billingFullName,
+          email: shippingEmail || billingEmail,
+          phone: shippingPhone || billingPhone,
+        },
+        shippingSameAsBilling,
+        snapshot,
+        metadata,
+      };
+
+      const normalizedNotes = JSON.stringify(notesPayload);
+
+      let orderId;
+      try {
+        orderId = await withTransaction(async (connection) => {
+          const [result] = await connection.query(
+            `
+            INSERT INTO orders (user_id, order_number, status, total_amount, currency, items_json, shipping_address, notes)
+            VALUES (?, ?, 'confirmed', ?, ?, ?, ?, ?)
+            `,
+            [userId, orderNumber, amount, currency, normalizedItemsJson, shippingAddress, normalizedNotes]
+          );
+
+          const createdOrderId = result.insertId;
+
+          if (items.length) {
+            const values = items.map((item) => [
+              createdOrderId,
+              item.product_id || item.productId || null,
+              item.product_name || item.productName || item.name || "Product",
+              item.quantity ?? 1,
+              item.price ?? 0,
+              item.metadata ? JSON.stringify(item.metadata) : null,
+            ]);
+            await connection.query(
+              `
+              INSERT INTO order_items (order_id, product_id, product_name, quantity, price, metadata)
+              VALUES ?
+              `,
+              [values]
+            );
+          }
+
+          await connection.query(
+            `
+            INSERT INTO payments (order_id, transaction_id, amount, currency, method, status)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+              amount = VALUES(amount),
+              currency = VALUES(currency),
+              method = VALUES(method),
+              status = VALUES(status)
+            `,
+            [createdOrderId, paymentId, amount, currency, paymentMethod, "completed"]
+          );
+
+          await connection.query(
+            `
+            INSERT INTO order_status_history (order_id, status, notes, changed_by)
+            VALUES (?, 'confirmed', 'Payment received', NULL)
+            `,
+            [createdOrderId]
+          );
+
+          return createdOrderId;
+        });
+      } catch (error) {
+        if (error.code === "ER_DUP_ENTRY") {
+          return res.status(409).json({ message: "Order number already exists" });
+        }
+        throw error;
+      }
+
+      const createdOrder = await loadOrderWithRelations(orderId);
+      if (!createdOrder) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+
+      const invoiceData = buildInvoiceDetails(createdOrder);
+      const invoiceDoc = renderInvoicePdf(invoiceData);
+      const invoiceBuffer = await collectPdfBuffer(invoiceDoc);
+
+      const customerEmail = createdOrder.order.email_id || createdOrder.order.users?.email;
+      const customerName =
+        createdOrder.order.full_name || createdOrder.order.users?.full_name || billingFullName;
+      const emailResults = await Promise.allSettled([
+        sendOrderConfirmationEmail({
+          to: customerEmail,
+          customerName,
+          orderNumber: createdOrder.order.order_number,
+          createdAt: createdOrder.order.created_at,
+          items: createdOrder.items,
+          totals: invoiceData.totals,
+          currency: createdOrder.order.currency,
+          paymentMethod,
+          paymentId,
+        }),
+        sendInvoiceEmail({
+          to: customerEmail,
+          orderNumber: createdOrder.order.order_number,
+          currency: createdOrder.order.currency,
+          totals: invoiceData.totals,
+          pdfBuffer: invoiceBuffer,
+        }),
+        sendAdminOrderAlertEmail({
+          orderNumber: createdOrder.order.order_number,
+          customerName,
+          phone: createdOrder.order.mobile_no || billingPhone,
+          paymentStatus: "PAID",
+          total: Number(createdOrder.order.total_amount),
+          currency: createdOrder.order.currency,
+          items: createdOrder.items,
+          paymentMethod,
+          transactionId: paymentId,
+        }),
+      ]);
+
+      emailResults.forEach((result) => {
+        if (result.status === "rejected") {
+          console.error("Order notification failed", result.reason);
+        }
+      });
+
+        res.status(201).json(sanitizeOrder(createdOrder.order, { payments: createdOrder.payments }));
+    } catch (error) {
+      next(error);
+    }
+  }
+);
 router.put(
   "/:id",
   [
@@ -713,7 +825,7 @@ router.put(
 
       const updatedOrder = await loadOrderWithRelations(orderId);
 
-      res.json(sanitizeOrder(updatedOrder.order));
+      res.json(sanitizeOrder(updatedOrder.order, { payments: updatedOrder.payments }));
     } catch (error) {
       next(error);
     }
@@ -727,17 +839,46 @@ router.patch(
     body("status").isIn(["pending", "processing", "confirmed", "shipped", "delivered", "cancelled", "refunded"]),
     body("notes").optional().isString(),
     body("adminId").optional().isString(),
+    body("courierName").optional().isString(),
+    body("trackingId").optional().isString(),
+    body("trackingUrl").optional().isString(),
+    body("estimatedDelivery").optional().isISO8601(),
   ],
   validateRequest,
   async (req, res, next) => {
     try {
       const orderId = Number(req.params.id);
-      const { status, notes, adminId } = req.body;
+      const { status, notes, adminId, courierName, trackingId, trackingUrl, estimatedDelivery } = req.body;
 
-      const [result] = await pool.query("UPDATE orders SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", [
-        status,
-        orderId,
-      ]);
+      const [existingRows] = await pool.query("SELECT status, notes FROM orders WHERE id = ?", [orderId]);
+      if (!existingRows.length) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      const previousStatus = existingRows[0].status;
+      const existingNotes = parseMaybeJson(existingRows[0].notes) || {};
+      const courierData = { ...(existingNotes.courier || {}) };
+      if (courierName) {
+        courierData.name = courierName;
+      }
+      if (trackingId) {
+        courierData.trackingId = trackingId;
+      }
+      if (trackingUrl) {
+        courierData.trackingUrl = trackingUrl;
+      }
+      if (estimatedDelivery) {
+        courierData.estimatedDelivery = estimatedDelivery;
+      }
+      const updatedNotes = { ...existingNotes };
+      if (Object.keys(courierData).length) {
+        updatedNotes.courier = courierData;
+      }
+      const normalizedNotes = JSON.stringify(updatedNotes);
+
+      const [result] = await pool.query(
+        "UPDATE orders SET status = ?, notes = COALESCE(?, notes), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        [status, normalizedNotes, orderId]
+      );
 
       if (!result.affectedRows) {
         return res.status(404).json({ message: "Order not found" });
@@ -750,6 +891,51 @@ router.patch(
         `,
         [orderId, status, notes || null, adminId || null]
       );
+
+      const shouldSendShippedEmail = status === "shipped" && previousStatus !== "shipped";
+      const shouldSendDeliveredEmail = status === "delivered" && previousStatus !== "delivered";
+      if (shouldSendShippedEmail || shouldSendDeliveredEmail) {
+        const details = await loadOrderWithRelations(orderId);
+        if (details) {
+          const metadata = parseMaybeJson(details.order.notes) || {};
+          const courierMeta = metadata.courier || {};
+          const customerEmail = details.order.email_id || details.order.users?.email;
+          const customerName =
+            details.order.full_name ||
+            details.order.users?.full_name ||
+            (updatedNotes.shippingContact?.name || updatedNotes.billingContact?.name) ||
+            "";
+          const emailTasks = [];
+          if (shouldSendShippedEmail) {
+            emailTasks.push(
+              sendShippedEmail({
+                to: customerEmail,
+                customerName,
+                orderNumber: details.order.order_number || String(details.order.id),
+                courierName: courierMeta.name,
+                trackingId: courierMeta.trackingId || courierMeta.tracking,
+                trackingUrl: courierMeta.trackingUrl,
+                estimatedDelivery: courierMeta.estimatedDelivery,
+              })
+            );
+          }
+          if (shouldSendDeliveredEmail) {
+            emailTasks.push(
+              sendDeliveredEmail({
+                to: customerEmail,
+                customerName,
+                orderNumber: details.order.order_number || String(details.order.id),
+              })
+            );
+          }
+          const emailResults = await Promise.allSettled(emailTasks);
+          emailResults.forEach((result) => {
+            if (result.status === "rejected") {
+              console.error("Order status notification failed", result.reason);
+            }
+          });
+        }
+      }
 
       res.json({ success: true });
     } catch (error) {
@@ -795,4 +981,6 @@ module.exports.__internals = {
   buildInvoiceDetails,
   normalizeLineItems,
   renderInvoicePdf,
+  sanitizeOrder,
+  loadOrderWithRelations,
 };

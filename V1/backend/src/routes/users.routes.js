@@ -4,6 +4,7 @@ const { body, param, query } = require("express-validator");
 const validateRequest = require("../middleware/validateRequest");
 const { pool } = require("../../config/db");
 const { ensureTable } = require("../utils/dbHelpers");
+const { markIdleUsersInactive } = require("../services/userState");
 
 const router = Router();
 
@@ -59,6 +60,7 @@ router.get(
   validateRequest,
   async (req, res, next) => {
     try {
+      await markIdleUsersInactive();
       const { status, search } = req.query;
       const conditions = [];
       const params = [];
@@ -132,6 +134,7 @@ router.patch(
   validateRequest,
   async (req, res, next) => {
     try {
+      await markIdleUsersInactive();
       const userId = Number(req.params.id);
       const { status } = req.body;
 

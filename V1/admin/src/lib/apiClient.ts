@@ -26,9 +26,11 @@ export class ApiError extends Error {
   }
 }
 
+export type RequestParamValue = string | number | boolean | Array<string | number | boolean>;
+
 export type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-  params?: Record<string, string | number | boolean | undefined>;
+  params?: Record<string, RequestParamValue | undefined>;
   body?: unknown;
   headers?: Record<string, string>;
   signal?: AbortSignal;
@@ -36,13 +38,27 @@ export type RequestOptions = {
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || DEFAULT_BASE_URL;
 
+const appendParam = (url: URL, key: string, value: RequestParamValue) => {
+  if (Array.isArray(value)) {
+    value.forEach((item) => appendParam(url, key, item));
+    return;
+  }
+  if (value === undefined || value === null) {
+    return;
+  }
+  if (typeof value === 'string' && value === '') {
+    return;
+  }
+  url.searchParams.append(key, String(value));
+};
+
 const buildUrl = (path: string, params?: RequestOptions['params']) => {
   const url = new URL(path.startsWith('http') ? path : `${apiBaseUrl}${path.startsWith('/') ? '' : '/'}${path}`);
 
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== '') {
-        url.searchParams.append(key, String(value));
+      if (value !== undefined && value !== null) {
+        appendParam(url, key, value);
       }
     });
   }

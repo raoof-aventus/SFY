@@ -5,12 +5,21 @@ import Header from './components/Header';
 import { useAuth } from '../lib/authContext';
 
 export default function AdminPanel() {
-  const { admin, logout, features } = useAuth();
+  const { admin, logout, roles, features } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const filteredFeatures = useMemo(
-    () => (features || []).filter((feature) => feature.id !== 'products' && feature.id !== 'finance'),
-    [features]
+    () => {
+      const baseFeatures = (features || []).filter((feature) => feature.id !== 'products' && feature.id !== 'finance');
+      const hiddenRoles = new Set(['superadmin', 'manager', 'support']);
+      const hiddenFeatureIds = new Set(['reviews', 'support']);
+      const hasHiddenRole = (roles || []).some((role) => hiddenRoles.has(role.name.toLowerCase()));
+
+      return hasHiddenRole
+        ? baseFeatures.filter((feature) => !hiddenFeatureIds.has(feature.id))
+        : baseFeatures;
+    },
+    [features, roles]
   );
 
   const activeTab = useMemo(() => {

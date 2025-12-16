@@ -483,6 +483,91 @@ async function listAdminUsers() {
   });
 }
 
+async function updateAdminUser(adminUserId, { fullName, email, password, isActive }) {
+  const trimmedName = String(fullName || '').trim();
+  const normalizedEmail = normalizeEmail(email || '');
+  if (!trimmedName) {
+    const error = new Error('Admin user full name is required');
+    error.status = 400;
+    throw error;
+  }
+  if (!normalizedEmail) {
+    const error = new Error('Admin user email is required');
+    error.status = 400;
+    throw error;
+  }
+
+  const [existingUserRows] = await pool.query("SELECT id FROM admin_users WHERE id = ? LIMIT 1", [adminUserId]);
+  if (!existingUserRows.length) {
+    const error = new Error('Admin user not found');
+    error.status = 404;
+    throw error;
+  }
+
+  const [conflictRows] = await pool.query("SELECT id FROM admin_users WHERE email = ? AND id <> ? LIMIT 1", [
+    normalizedEmail,
+    adminUserId,
+  ]);
+  if (conflictRows.length) {
+    const error = new Error('Email is already used by another admin');
+    error.status = 409;
+    throw error;
+  }
+
+  const updates = ['full_name = ?', 'email = ?'];
+  const params = [trimmedName, normalizedEmail];
+
+  if (typeof isActive === 'boolean') {
+    updates.push('is_active = ?');
+    params.push(isActive ? 1 : 0);
+  }
+
+  if (password) {
+    const { hash, salt } = hashPassword(password);
+    updates.push('password_hash = ?', 'password_salt = ?');
+    params.push(hash, salt);
+  }
+
+  params.push(adminUserId);
+  await pool.query(`UPDATE admin_users SET ${updates.join(', ')} WHERE id = ?`, params);
+
+  const [rows] = await pool.query("SELECT id, full_name, email, is_active, last_login, created_at FROM admin_users WHERE id = ? LIMIT 1", [
+    adminUserId,
+  ]);
+  return rows[0] || null;
+}
+
+async function deleteAdminUser(adminUserId) {
+  const [userRows] = await pool.query("SELECT id FROM admin_users WHERE id = ? LIMIT 1", [adminUserId]);
+  if (!userRows.length) {
+    const error = new Error('Admin user not found');
+    error.status = 404;
+    throw error;
+  }
+
+  const [superRoleRows] = await pool.query(
+    `
+    SELECT ar.id
+    FROM admin_user_roles aur
+    INNER JOIN admin_roles ar ON ar.id = aur.role_id
+    WHERE aur.admin_user_id = ? AND LOWER(ar.name) = 'superadmin'
+    LIMIT 1
+    `,
+    [adminUserId]
+  );
+  if (superRoleRows.length) {
+    const total = await countSuperAdmins();
+    if (total <= 1) {
+      const error = new Error('Cannot delete the last Super Admin user');
+      error.status = 403;
+      throw error;
+    }
+  }
+
+  await pool.query("DELETE FROM admin_users WHERE id = ?", [adminUserId]);
+  return true;
+}
+
 async function listAdminRoles() {
   const [roles] = await pool.query("SELECT id, name, description, is_system_role, created_at FROM admin_roles ORDER BY name ASC");
   if (!roles.length) return [];
@@ -518,6 +603,81 @@ async function listAdminRoles() {
   }));
 }
 
+async function createAdminRole({ name, description }) {
+  const trimmedName = String(name || '').trim();
+  if (!trimmedName) {
+    const error = new Error('Role name is required');
+    error.status = 400;
+    throw error;
+  }
+  const normalizedName = trimmedName.toLowerCase();
+  const [existing] = await pool.query("SELECT id FROM admin_roles WHERE LOWER(name) = ? LIMIT 1", [normalizedName]);
+  if (existing.length) {
+    const error = new Error('Role already exists');
+    error.status = 409;
+    throw error;
+  }
+  const [result] = await pool.query("INSERT INTO admin_roles (name, description) VALUES (?, ?)", [
+    trimmedName,
+    description || null,
+  ]);
+  const [rows] = await pool.query(
+    "SELECT id, name, description, is_system_role, created_at FROM admin_roles WHERE id = ? LIMIT 1",
+    [result.insertId]
+  );
+  return rows[0] || null;
+}
+
+async function updateAdminRole(roleId, { name, description }) {
+  const trimmedName = String(name || '').trim();
+  if (!trimmedName) {
+    const error = new Error('Role name is required');
+    error.status = 400;
+    throw error;
+  }
+  const [existingRole] = await pool.query("SELECT id FROM admin_roles WHERE id = ? LIMIT 1", [roleId]);
+  if (!existingRole.length) {
+    const error = new Error('Role not found');
+    error.status = 404;
+    throw error;
+  }
+  const normalizedName = trimmedName.toLowerCase();
+  const [conflicts] = await pool.query("SELECT id FROM admin_roles WHERE LOWER(name) = ? AND id <> ? LIMIT 1", [
+    normalizedName,
+    roleId,
+  ]);
+  if (conflicts.length) {
+    const error = new Error('Role name is already in use');
+    error.status = 409;
+    throw error;
+  }
+  await pool.query("UPDATE admin_roles SET name = ?, description = ? WHERE id = ?", [
+    trimmedName,
+    description || null,
+    roleId,
+  ]);
+  const [rows] = await pool.query(
+    "SELECT id, name, description, is_system_role, created_at FROM admin_roles WHERE id = ? LIMIT 1",
+    [roleId]
+  );
+  return rows[0] || null;
+}
+
+async function deleteAdminRole(roleId) {
+  const [roleRows] = await pool.query("SELECT is_system_role FROM admin_roles WHERE id = ? LIMIT 1", [roleId]);
+  if (!roleRows.length) {
+    const error = new Error('Role not found');
+    error.status = 404;
+    throw error;
+  }
+  if (roleRows[0].is_system_role) {
+    const error = new Error('System roles cannot be deleted');
+    error.status = 403;
+    throw error;
+  }
+  await pool.query("DELETE FROM admin_roles WHERE id = ?", [roleId]);
+}
+
 async function listAdminPermissions() {
   const [permissions] = await pool.query(
     `
@@ -532,6 +692,182 @@ async function listAdminPermissions() {
   }));
 }
 
+async function createPermission({ name, resource, action, description, metadata }) {
+  const metadataJson = metadata ? JSON.stringify(metadata) : null;
+  const [result] = await pool.query(
+    `
+    INSERT INTO admin_permissions (name, resource, action, description, metadata)
+    VALUES (?, ?, ?, ?, ?)
+    `,
+    [name, resource, action, description || null, metadataJson]
+  );
+  const [rows] = await pool.query("SELECT id, name, resource, action, description, metadata FROM admin_permissions WHERE id = ?", [result.insertId]);
+  return rows[0] ? { ...rows[0], metadata: parseMetadata(rows[0].metadata) } : null;
+}
+
+async function updatePermission(permissionId, { name, resource, action, description, metadata }) {
+  const metadataJson = metadata ? JSON.stringify(metadata) : null;
+  await pool.query(
+    `
+    UPDATE admin_permissions
+    SET name = ?, resource = ?, action = ?, description = ?, metadata = ?
+    WHERE id = ?
+    `,
+    [name, resource, action, description || null, metadataJson, permissionId]
+  );
+  const [rows] = await pool.query("SELECT id, name, resource, action, description, metadata FROM admin_permissions WHERE id = ?", [permissionId]);
+  return rows[0] ? { ...rows[0], metadata: parseMetadata(rows[0].metadata) } : null;
+}
+
+async function deletePermission(permissionId) {
+  await pool.query("DELETE FROM admin_permissions WHERE id = ?", [permissionId]);
+}
+
+async function restoreSuperAdminRole(adminUserId) {
+  const [countRows] = await pool.query(
+    `
+    SELECT COUNT(*) AS total
+    FROM admin_user_roles aur
+    INNER JOIN admin_roles ar ON ar.id = aur.role_id
+    WHERE LOWER(ar.name) = 'superadmin'
+    `
+  );
+  if ((countRows[0]?.total ?? 0) > 0) {
+    const error = new Error('At least one Super Admin already exists');
+    error.status = 409;
+    throw error;
+  }
+
+  const [roleRows] = await pool.query("SELECT id FROM admin_roles WHERE LOWER(name) = 'superadmin' LIMIT 1");
+  if (!roleRows.length) {
+    const error = new Error('Super Admin role is missing');
+    error.status = 500;
+    throw error;
+  }
+
+  await pool.query(
+    `
+    INSERT IGNORE INTO admin_user_roles (admin_user_id, role_id)
+    VALUES (?, ?)
+    `,
+    [adminUserId, roleRows[0].id]
+  );
+
+  return fetchAdminAccess(adminUserId);
+}
+
+async function isSuperAdminRole(roleId) {
+  const [rows] = await pool.query("SELECT name FROM admin_roles WHERE id = ? LIMIT 1", [roleId]);
+  if (!rows.length) return false;
+  return String(rows[0].name).toLowerCase() === 'superadmin';
+}
+
+async function countSuperAdmins() {
+  const [rows] = await pool.query(
+    `
+    SELECT COUNT(*) AS total
+    FROM admin_user_roles aur
+    INNER JOIN admin_roles ar ON ar.id = aur.role_id
+    WHERE LOWER(ar.name) = 'superadmin'
+    `
+  );
+  return rows[0]?.total || 0;
+}
+
+async function restoreSuperAdminRoleByEmail(email) {
+  const normalized = normalizeEmail(email || '');
+  const [rows] = await pool.query("SELECT id FROM admin_users WHERE email = ? LIMIT 1", [normalized]);
+  if (!rows.length) {
+    const error = new Error('User not found');
+    error.status = 404;
+    throw error;
+  }
+  return restoreSuperAdminRole(rows[0].id);
+}
+
+async function createAdminUser({ fullName, email, password, roleIds = [] }) {
+  const normalizedEmail = normalizeEmail(email);
+  const [existingRows] = await pool.query("SELECT id FROM admin_users WHERE email = ? LIMIT 1", [normalizedEmail]);
+  if (existingRows.length) {
+    const error = new Error("Admin user already exists");
+    error.status = 409;
+    throw error;
+  }
+
+  const { hash, salt } = hashPassword(password);
+  const [result] = await pool.query(
+    `
+    INSERT INTO admin_users (full_name, email, password_hash, password_salt, is_active, created_at)
+    VALUES (?, ?, ?, ?, 1, NOW())
+    `,
+    [fullName, normalizedEmail, hash, salt]
+  );
+
+  const adminUserId = result.insertId;
+  const filteredRoleIds = Array.isArray(roleIds)
+    ? Array.from(
+        new Set(
+          roleIds
+            .map((id) => Number(id))
+            .filter((id) => Number.isFinite(id))
+        )
+      )
+    : [];
+  if (filteredRoleIds.length) {
+    const values = filteredRoleIds.map((roleId) => [adminUserId, roleId]);
+    await pool.query(
+      `
+      INSERT INTO admin_user_roles (admin_user_id, role_id)
+      VALUES ?
+      ON DUPLICATE KEY UPDATE admin_user_id = admin_user_id
+      `,
+      [values]
+    );
+  }
+
+  return adminUserId;
+}
+
+async function removeAdminRole(adminUserId, roleId) {
+  if (await isSuperAdminRole(roleId)) {
+    const total = await countSuperAdmins();
+    if (total <= 1) {
+      const error = new Error('Cannot remove the last Super Admin role. Use the recovery override to restore access.');
+      error.status = 403;
+      throw error;
+    }
+  }
+  await pool.query("DELETE FROM admin_user_roles WHERE admin_user_id = ? AND role_id = ?", [adminUserId, roleId]);
+}
+
+async function changeAdminPassword(adminUserId, oldPassword, newPassword, options = {}) {
+  const executor = options.connection || pool;
+  const [rows] = await executor.query(
+    "SELECT password_hash, password_salt FROM admin_users WHERE id = ? LIMIT 1",
+    [adminUserId]
+  );
+  if (!rows.length) {
+    const error = new Error("Admin user not found");
+    error.status = 404;
+    throw error;
+  }
+
+  const admin = rows[0];
+  if (!verifyPassword(oldPassword, admin.password_hash, admin.password_salt)) {
+    const error = new Error("Current password is incorrect");
+    error.status = 400;
+    throw error;
+  }
+
+  const { hash, salt } = hashPassword(newPassword);
+  await executor.query("UPDATE admin_users SET password_hash = ?, password_salt = ? WHERE id = ?", [
+    hash,
+    salt,
+    adminUserId,
+  ]);
+  return true;
+}
+
 module.exports = {
   ensureAdminAccessReady,
   AdminAuthError,
@@ -542,4 +878,19 @@ module.exports = {
   listAdminRoles,
   listAdminPermissions,
   fetchAdminAccess,
+  createAdminUser,
+  removeAdminRole,
+  updateAdminUser,
+  deleteAdminUser,
+  createAdminRole,
+  updateAdminRole,
+  deleteAdminRole,
+  changeAdminPassword,
+  createPermission,
+  updatePermission,
+  deletePermission,
+  restoreSuperAdminRole,
+  restoreSuperAdminRoleByEmail,
+  countSuperAdmins,
+  isSuperAdminRole,
 };

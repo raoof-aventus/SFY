@@ -5,8 +5,20 @@ const { pool } = require("../../config/db");
 const validateRequest = require("../middleware/validateRequest");
 const requireAdminScope = require("../middleware/requireAdminScope");
 const { ensureIndex } = require("../utils/dbHelpers");
+const { markIdleUsersInactive } = require("../services/userState");
 
 const router = Router();
+const ORDER_STATUSES = [
+  "pending",
+  "processing",
+  "confirmed",
+  "shipped",
+  "delivered",
+  "cancelled",
+  "refunded",
+];
+const SUCCESSFUL_PAYMENT_STATUSES = ["completed", "paid", "captured"];
+const SUCCESSFUL_PAYMENT_STATUS_FILTER = SUCCESSFUL_PAYMENT_STATUSES.map((status) => `'${status}'`).join(", ");
 
 async function ensureDataIndexes() {
   await Promise.all([
@@ -59,6 +71,7 @@ router.get(
   validateRequest,
   async (req, res, next) => {
     try {
+      await markIdleUsersInactive();
       const limit = coerceLimit(req.query.limit, 25, 200);
       const search = (req.query.search || "").trim();
       const city = (req.query.city || "").trim();
@@ -110,6 +123,7 @@ router.get(
   validateRequest,
   async (req, res, next) => {
     try {
+      await markIdleUsersInactive();
       const limit = coerceLimit(req.query.limit, 100, 200);
       const { status } = req.query;
       const search = (req.query.search || "").trim();
@@ -161,7 +175,17 @@ router.get(
   "/admin/orders",
   [
     requireAdminScope("data:orders"),
-    query("status").optional().isIn(["pending", "processing", "confirmed", "shipped", "delivered", "cancelled", "refunded"]),
+    query("status")
+      .optional()
+      .custom((value) => {
+        const statuses = Array.isArray(value) ? value : value ? [value] : [];
+        for (const status of statuses) {
+          if (typeof status !== "string" || !ORDER_STATUSES.includes(status)) {
+            throw new Error(`Invalid order status: ${status}`);
+          }
+        }
+        return true;
+      }),
     query("search").optional().isLength({ min: 2 }),
     query("limit").optional().isInt({ min: 1, max: 200 }),
   ],
@@ -169,15 +193,25 @@ router.get(
   async (req, res, next) => {
     try {
       const limit = coerceLimit(req.query.limit, 100, 200);
-      const { status } = req.query;
+      const statusParam = req.query.status;
       const search = (req.query.search || "").trim();
+
+      const requestedStatuses = Array.isArray(statusParam)
+        ? statusParam
+        : statusParam
+        ? [statusParam]
+        : [];
+      const filteredStatuses = requestedStatuses
+        .map((value) => (typeof value === "string" ? value.trim() : ""))
+        .filter((value) => value && ORDER_STATUSES.includes(value));
 
       const conditions = [];
       const params = [];
 
-      if (status) {
-        conditions.push("o.status = ?");
-        params.push(status);
+      if (filteredStatuses.length) {
+        const placeholders = filteredStatuses.map(() => "?").join(", ");
+        conditions.push(`o.status IN (${placeholders})`);
+        params.push(...filteredStatuses);
       }
 
       if (search) {
@@ -191,13 +225,23 @@ router.get(
         SELECT o.id,
                o.order_number,
                o.status,
+               COALESCE(UPPER(o.status), 'PENDING') AS orderStatus,
                o.total_amount,
                o.currency,
                o.created_at,
                u.name AS customer_name,
-               u.email_id AS customer_email
+               u.email_id AS customer_email,
+               COALESCE(UPPER(pay.latest_payment_status), 'PENDING') AS paymentStatus,
+               IF(COALESCE(pay.has_successful_payment, 0) > 0, TRUE, FALSE) AS hasSuccessfulPayment
         FROM orders o
         LEFT JOIN \`user\` u ON u.id = o.user_id
+        LEFT JOIN (
+          SELECT order_id,
+                 SUBSTRING_INDEX(GROUP_CONCAT(status ORDER BY created_at DESC SEPARATOR ','), ',', 1) AS latest_payment_status,
+                 MAX(CASE WHEN LOWER(status) IN (${SUCCESSFUL_PAYMENT_STATUS_FILTER}) THEN 1 ELSE 0 END) AS has_successful_payment
+          FROM payments
+          GROUP BY order_id
+        ) pay ON pay.order_id = o.id
         ${whereClause}
         ORDER BY o.created_at DESC
         LIMIT ?

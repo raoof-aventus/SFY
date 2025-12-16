@@ -39,7 +39,9 @@ router.get("/overview", async (_req, res, next) => {
     const [[revenueToday]] = await pool.query(
       "SELECT IFNULL(SUM(total_amount),0) AS revenue FROM orders WHERE DATE(created_at) = CURDATE()"
     );
-    const [[pendingOrders]] = await pool.query("SELECT COUNT(*) AS count FROM orders WHERE status = 'pending'");
+    const [[pendingOrders]] = await pool.query(
+      "SELECT COUNT(*) AS count FROM orders WHERE status IN ('pending', 'processing')"
+    );
 
     const activeUsersRow = await safeSingle(
       "SELECT COUNT(*) AS count FROM user_admin_state WHERE status = 'active' AND is_online = 1",
@@ -89,7 +91,7 @@ router.get(
     try {
       const period = req.query.period || "daily";
       const rangeMap = {
-        daily: { unit: "DAY", amount: 7, format: "%Y-%m-%d" },
+        daily: { unit: "DAY", amount: 30, format: "%Y-%m-%d" },
         weekly: { unit: "WEEK", amount: 12, format: "%x-W%v" },
         monthly: { unit: "MONTH", amount: 12, format: "%Y-%m" },
       };
@@ -119,11 +121,27 @@ router.get(
 router.get("/traffic-sources", async (_req, res, next) => {
   try {
     const rows = await safeQuery(
-      "SELECT source, visits FROM traffic_sources ORDER BY visits DESC LIMIT 5",
+      `
+      SELECT
+        'IN' AS country,
+        COALESCE(state.location_state, 'Unknown') AS state,
+        COUNT(*) AS user_count
+      FROM \`user\` u
+      LEFT JOIN user_admin_state state ON state.user_id = u.id
+      GROUP BY COALESCE(state.location_state, 'Unknown')
+      ORDER BY user_count DESC
+      LIMIT 8
+      `,
       [],
       []
     );
-    res.json(rows);
+    res.json(
+      rows.map((row) => ({
+        country: row.country,
+        state: row.state,
+        user_count: Number(row.user_count || 0),
+      }))
+    );
   } catch (error) {
     next(error);
   }

@@ -91,8 +91,25 @@ export const adminAuthApi = {
   },
 };
 
-const withFilters = (filters?: Record<string, string | number | boolean | undefined>) =>
-  filters ? Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== undefined && value !== '')) : undefined;
+type FilterValue = string | number | boolean | Array<string | number | boolean>;
+
+const isFilterEmpty = (value: FilterValue | undefined) => {
+  if (value === undefined || value === null) {
+    return true;
+  }
+  if (Array.isArray(value)) {
+    return value.length === 0;
+  }
+  if (typeof value === 'string') {
+    return value.trim() === '';
+  }
+  return false;
+};
+
+const withFilters = (filters?: Record<string, FilterValue | undefined>) =>
+  filters
+    ? Object.fromEntries(Object.entries(filters).filter(([, value]) => !isFilterEmpty(value)))
+    : undefined;
 
 const defaultAdminScopes =
   (import.meta.env.VITE_ADMIN_SCOPES || '')
@@ -130,7 +147,7 @@ export const dataApi = {
       headers: scopeHeaders(['data:read']),
     });
   },
-  listOrders(filters?: { status?: string; search?: string; limit?: number }) {
+  listOrders(filters?: { status?: string | string[]; search?: string; limit?: number }) {
     return request<OrderSummary[]>('/data/admin/orders', {
       params: withFilters(filters),
       headers: scopeHeaders(['data:orders']),
@@ -171,12 +188,22 @@ export const orderApi = {
   getOrderDetails(orderId: string) {
     return request<OrderDetails>(`/orders/${orderId}`);
   },
-  async updateOrderStatus(orderId: string, status: string, notes?: string, adminId?: string) {
-    await request(`/orders/${orderId}/status`, { method: 'PATCH', body: { status, notes, adminId } });
+  async updateOrderStatus(orderId: string, status: string, payload?: Record<string, unknown>) {
+    await request(`/orders/${orderId}/status`, {
+      method: 'PATCH',
+      body: { status, ...(payload ?? {}) },
+    });
     return true;
   },
   getOrderStatusHistory(orderId: string) {
     return request<OrderStatusHistoryEntry[]>(`/orders/${orderId}/status-history`);
+  },
+  async cancelOrder(orderId: string, reason: string) {
+    return request<{ success: boolean; order: OrderSummary }>(`/admin/orders/${orderId}/cancel`, {
+      method: 'POST',
+      body: { reason },
+      headers: scopeHeaders(['orders:write']),
+    });
   },
 };
 
@@ -245,11 +272,36 @@ export const marketingApi = {
   createCampaign(campaign: Record<string, unknown>) {
     return request('/marketing/campaigns', { method: 'POST', body: campaign });
   },
+  sendCampaign(
+    campaignId: string | number,
+    payload: {
+      sendTo?: 'all' | 'emails';
+      emails?: string[];
+      subject: string;
+      message: string;
+      html?: string;
+    }
+  ) {
+    return request<{
+      success: boolean;
+      recipients: number;
+      campaign: CampaignRecord;
+    }>(`/marketing/campaigns/${campaignId}/send`, {
+      method: 'POST',
+      body: payload,
+    });
+  },
   getCoupons() {
     return request<CouponRecord[]>('/marketing/coupons');
   },
   createCoupon(coupon: Record<string, unknown>) {
-    return request('/marketing/coupons', { method: 'POST', body: coupon });
+    return request<CouponRecord>('/marketing/coupons', { method: 'POST', body: coupon });
+  },
+  updateCoupon(couponId: string | number, coupon: Record<string, unknown>) {
+    return request<CouponRecord>(`/marketing/coupons/${couponId}`, { method: 'PATCH', body: coupon });
+  },
+  deleteCoupon(couponId: string | number) {
+    return request(`/marketing/coupons/${couponId}`, { method: 'DELETE' });
   },
 };
 
@@ -303,6 +355,9 @@ export const cmsApi = {
   uploadOccasionAsset(payload: { fileName: string; data: string }) {
     return request<{ url?: string }>('/cms/occasions/uploads', { method: 'POST', body: payload });
   },
+  uploadBannerAsset(payload: { fileName: string; data: string }) {
+    return request<{ url?: string }>('/cms/banners/uploads', { method: 'POST', body: payload });
+  },
 };
 
 export const adminApi = {
@@ -312,12 +367,56 @@ export const adminApi = {
   getRoles() {
     return request<AdminRoleSummary[]>('/admin/roles');
   },
+  createRole(payload: { name: string; description?: string }) {
+    return request('/admin/roles', { method: 'POST', body: payload });
+  },
   getPermissions() {
     return request<AdminPermission[]>('/admin/permissions');
+  },
+  updateRole(roleId: string | number, payload: { name: string; description?: string | null }) {
+    return request(`/admin/roles/${roleId}`, { method: 'PATCH', body: payload });
   },
   async assignRole(adminUserId: string, roleId: string) {
     await request(`/admin/users/${adminUserId}/roles`, { method: 'POST', body: { roleId } });
     return true;
+  },
+  createAdminUser(payload: { fullName: string; email: string; password: string; roleIds?: number[] }) {
+    return request('/admin/users', { method: 'POST', body: payload });
+  },
+  updateAdminUser(
+    adminUserId: string | number,
+    payload: { fullName: string; email: string; password?: string; isActive?: boolean }
+  ) {
+    return request(`/admin/users/${adminUserId}`, { method: 'PATCH', body: payload });
+  },
+  removeAdminRole(adminUserId: string, roleId: string) {
+    return request(`/admin/users/${adminUserId}/roles/${roleId}`, {
+      method: 'DELETE',
+    });
+  },
+  deleteAdminUser(adminUserId: string | number) {
+    return request(`/admin/users/${adminUserId}`, { method: 'DELETE' });
+  },
+  createPermission(payload: {
+    name: string;
+    resource: string;
+    action: string;
+    description?: string;
+    metadata?: { path?: string };
+  }) {
+    return request('/admin/permissions', { method: 'POST', body: payload });
+  },
+  updatePermission(permissionId: string, payload: { name: string; resource: string; action: string; description?: string; metadata?: { path?: string } }) {
+    return request(`/admin/permissions/${permissionId}`, { method: 'PATCH', body: payload });
+  },
+  deletePermission(permissionId: string) {
+    return request(`/admin/permissions/${permissionId}`, { method: 'DELETE' });
+  },
+  deleteRole(roleId: string | number) {
+    return request(`/admin/roles/${roleId}`, { method: 'DELETE' });
+  },
+  restoreSuperAdmin(payload?: { adminUserId?: number }) {
+    return request('/admin/roles/superadmin/restore', { method: 'POST', body: payload });
   },
 };
 
@@ -340,6 +439,13 @@ export const settingsApi = {
       method: 'POST',
       body: { actionId, payload },
       headers: scopeHeaders(['settings:test']),
+    });
+  },
+  changePassword(payload: { oldPassword: string; newPassword: string; confirmPassword: string }) {
+    return request<{ success: boolean; message: string }>('/settings/profile/password', {
+      method: 'POST',
+      body: payload,
+      headers: scopeHeaders(['settings:write']),
     });
   },
 };

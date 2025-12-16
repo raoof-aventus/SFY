@@ -40,7 +40,7 @@ const formatRecipients = (value) => {
     .filter(Boolean);
 };
 
-async function sendEmail({ to, subject, text, html, from }) {
+async function sendEmail({ to, subject, text, html, from, attachments }) {
   const recipients = formatRecipients(to);
   if (!recipients.length) {
     throw new Error("No email recipients provided");
@@ -55,6 +55,7 @@ async function sendEmail({ to, subject, text, html, from }) {
     subject,
     text,
     html,
+    attachments,
   };
 
   if (hasSmtpConfig) {

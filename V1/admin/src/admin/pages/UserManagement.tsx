@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search, Ban, Check, Circle } from 'lucide-react';
 import Table, { TableColumn } from '../components/Table';
 import Badge from '../components/Badge';
@@ -13,10 +14,43 @@ export default function UserManagement() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const highlightNewUsers = searchParams.get('highlight') === 'new';
+  const normalizedStatusFromQuery = useMemo(() => {
+    const values = searchParams
+      .getAll('status')
+      .map((value) => value.trim())
+      .filter(Boolean);
+    return values.length > 0 ? values.join(',') : '';
+  }, [searchParams]);
+  useEffect(() => {
+    setStatusFilter(normalizedStatusFromQuery);
+  }, [normalizedStatusFromQuery]);
   const [selectedUser, setSelectedUser] = useState<AdminUserRecord | null>(null);
   const [showUserModal, setShowUserModal] = useState(false);
   const [userActivity, setUserActivity] = useState<UserActivityEntry[]>([]);
   const [showActiveUsers, setShowActiveUsers] = useState(false);
+  const todayKey = useMemo(() => new Date().toDateString(), []);
+  const isRegisteredToday = (value?: string) => {
+    if (!value) {
+      return false;
+    }
+    return new Date(value).toDateString() === todayKey;
+  };
+  const handleStatusChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    const value = event.target.value;
+    setStatusFilter(value);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete('status');
+    if (value) {
+      value
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter(Boolean)
+        .forEach((status) => nextParams.append('status', status));
+    }
+    setSearchParams(nextParams);
+  };
 
   const loadUsers = useCallback(async (filters?: { status?: string; search?: string }) => {
     setLoading(true);
@@ -158,6 +192,11 @@ export default function UserManagement() {
           Active Users ({activeUsers.length})
         </button>
       </div>
+      {highlightNewUsers && (
+        <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Highlighting users who registered today. Use filters to refine the view.
+        </div>
+      )}
 
       {showActiveUsers && (
         <div className="bg-white rounded-lg border border-gray-200 p-6">
@@ -201,10 +240,7 @@ export default function UserManagement() {
           </div>
           <select
             value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              loadUsers({ status: e.target.value });
-            }}
+            onChange={handleStatusChange}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="">All Status</option>
@@ -225,7 +261,14 @@ export default function UserManagement() {
         {loading ? (
           <div className="text-center py-12 text-gray-500">Loading users...</div>
         ) : (
-          <Table columns={columns} data={users} onRowClick={handleViewUser} />
+          <Table
+            columns={columns}
+            data={users}
+            onRowClick={handleViewUser}
+            rowClassName={(row) =>
+              highlightNewUsers && isRegisteredToday(row.created_at) ? 'bg-yellow-50' : ''
+            }
+          />
         )}
       </div>
 

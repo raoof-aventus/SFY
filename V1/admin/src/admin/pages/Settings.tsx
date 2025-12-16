@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
   AlertTriangle,
@@ -33,6 +33,7 @@ import type {
 } from './settings/types';
 import settingsBlueprint from '../../../public/settingsBlueprint.json';
 import { settingsApi } from '../../lib/api';
+import { useAuth } from '../../lib/authContext';
 
 const iconRegistry: Record<string, LucideIcon> = {
   Settings: SettingsIcon,
@@ -53,6 +54,12 @@ const iconRegistry: Record<string, LucideIcon> = {
 };
 
 type Feedback = { type: 'success' | 'error'; message: string } | null;
+
+type PasswordFormState = {
+  oldPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+};
 
 const STATUS_STYLES: Record<string, { label: string; className: string }> = {
   configured: { label: 'Configured', className: 'bg-green-100 text-green-700' },
@@ -91,11 +98,25 @@ export default function Settings() {
   const [saving, setSaving] = useState(false);
   const [actionState, setActionState] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
+  const [passwordPayload, setPasswordPayload] = useState<PasswordFormState>({
+    oldPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [passwordSaving, setPasswordSaving] = useState(false);
+  const [passwordFeedback, setPasswordFeedback] = useState<Feedback>(null);
 
   const activeModule = useMemo(
     () => settingsModules.find((module) => module.id === activeModuleId),
     [activeModuleId]
   );
+
+  const { roles } = useAuth();
+  const roleLabel = useMemo(() => {
+    const names = (roles || []).map((role) => role.name).filter(Boolean);
+    return names.length ? names.join(', ') : 'your role';
+  }, [roles]);
+  const roleDisplayName = roleLabel === 'your role' ? 'your signed-in account' : roleLabel;
 
   const refreshSummaries = useCallback(async () => {
     try {
@@ -253,6 +274,51 @@ export default function Settings() {
     }
   };
 
+  const handlePasswordFieldChange = (field: keyof PasswordFormState, value: string) => {
+    setPasswordPayload((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const handlePasswordSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (passwordPayload.newPassword !== passwordPayload.confirmPassword) {
+      setPasswordFeedback({ type: 'error', message: 'New password and confirmation must match.' });
+      return;
+    }
+    if (passwordPayload.oldPassword === passwordPayload.newPassword) {
+      setPasswordFeedback({ type: 'error', message: 'New password must differ from the current password.' });
+      return;
+    }
+
+    setPasswordSaving(true);
+    setPasswordFeedback(null);
+    try {
+      const response = await settingsApi.changePassword({
+        oldPassword: passwordPayload.oldPassword,
+        newPassword: passwordPayload.newPassword,
+        confirmPassword: passwordPayload.confirmPassword,
+      });
+      setPasswordFeedback({
+        type: 'success',
+        message: response?.message || 'Password updated successfully.',
+      });
+      setPasswordPayload({
+        oldPassword: '',
+        newPassword: '',
+        confirmPassword: '',
+      });
+    } catch (error) {
+      setPasswordFeedback({
+        type: 'error',
+        message: error instanceof Error ? error.message : 'Failed to update password.',
+      });
+    } finally {
+      setPasswordSaving(false);
+    }
+  };
+
   const activeState = activeModule ? moduleStates[activeModule.id] : null;
   const payload = activeState?.payload || activeModule?.defaults || {};
   const extras: SettingsExtras = activeState?.extras || {};
@@ -270,7 +336,7 @@ export default function Settings() {
       <div>
         <h2 className="text-2xl font-bold text-gray-900">Settings Studio</h2>
         <p className="text-gray-600 mt-1">
-          Administrators can update their password from this screen. All other settings have been disabled.
+          Admin, manager, and support accounts can rotate their password here. Other modules remain read-only.
         </p>
       </div>
 
@@ -325,6 +391,84 @@ export default function Settings() {
         </nav>
 
         <section className="space-y-6">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
+            <div>
+              <p className="text-lg font-semibold text-gray-900">Change password</p>
+              <p className="text-sm text-gray-500">
+                Admin, manager, and support accounts can rotate their password with a confirmation step. Changes only affect {roleDisplayName}.
+              </p>
+            </div>
+            {passwordFeedback && (
+              <div
+                className={`rounded-md px-4 py-3 text-sm flex items-start gap-2 ${
+                  passwordFeedback.type === 'success'
+                    ? 'bg-green-50 text-green-800 border border-green-100'
+                    : 'bg-red-50 text-red-700 border border-red-100'
+                }`}
+              >
+                {passwordFeedback.type === 'success' ? (
+                  <CheckCircle2 className="h-4 w-4 mt-0.5" />
+                ) : (
+                  <AlertTriangle className="h-4 w-4 mt-0.5" />
+                )}
+                <span>{passwordFeedback.message}</span>
+              </div>
+            )}
+            <form onSubmit={handlePasswordSubmit} className="space-y-4">
+              <div className="grid gap-4 md:grid-cols-3">
+                <label className="flex flex-col gap-2 text-sm font-medium text-gray-700">
+                  Current Password
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    value={passwordPayload.oldPassword}
+                    onChange={(event) => handlePasswordFieldChange('oldPassword', event.target.value)}
+                    className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </label>
+                <label className="flex flex-col gap-2 text-sm font-medium text-gray-700">
+                  New Password
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    required
+                    value={passwordPayload.newPassword}
+                    onChange={(event) => handlePasswordFieldChange('newPassword', event.target.value)}
+                    className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </label>
+                <label className="flex flex-col gap-2 text-sm font-medium text-gray-700">
+                  Confirm Password
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    required
+                    value={passwordPayload.confirmPassword}
+                    onChange={(event) => handlePasswordFieldChange('confirmPassword', event.target.value)}
+                    className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </label>
+              </div>
+              <div className="flex flex-col gap-3 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between">
+                <span>Passwords must contain at least 8 characters.</span>
+                <button
+                  type="submit"
+                  disabled={passwordSaving}
+                  className="inline-flex items-center gap-2 justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+                >
+                  {passwordSaving ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Lock className="h-4 w-4" />
+                  )}
+                  Update password
+                </button>
+              </div>
+            </form>
+          </div>
           {activeModule && (
             <>
               <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">

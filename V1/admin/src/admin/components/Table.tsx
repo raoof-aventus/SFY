@@ -11,6 +11,7 @@ interface TableProps<T> {
   data: T[];
   onRowClick?: (row: T) => void;
   emptyMessage?: string;
+  rowClassName?: (row: T) => string;
 }
 
 export default function Table<T extends { id?: string | number }>({
@@ -18,6 +19,7 @@ export default function Table<T extends { id?: string | number }>({
   data,
   onRowClick,
   emptyMessage = 'No data available',
+  rowClassName,
 }: TableProps<T>) {
   const getCellValue = (row: T, column: TableColumn<T>) => {
     if (typeof column.accessor === 'function') {
@@ -53,7 +55,12 @@ export default function Table<T extends { id?: string | number }>({
               <tr
                 key={row.id || rowIndex}
                 onClick={() => onRowClick?.(row)}
-                className={onRowClick ? 'cursor-pointer hover:bg-gray-50 transition-colors' : ''}
+                className={[
+                  onRowClick ? 'cursor-pointer hover:bg-gray-50 transition-colors' : '',
+                  rowClassName?.(row) || '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
               >
                 {columns.map((column, colIndex) => (
                   <td key={colIndex} className={`px-6 py-4 whitespace-nowrap text-sm ${column.className || ''}`}>
