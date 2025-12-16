@@ -238,22 +238,11 @@ const ctaLinks: { label: string; page: StaticNavbarPage }[] = [
 
           {/* Desktop CTAs */}
           <div className="flex items-center gap-3">
-            {ctaLinks.map(({ label, page }) => (
-              <div
-                key={page}
-                className="hero-btn"
-                style={{
-                  fontFamily: '"Kanit", sans-serif',
-                  fontStyle: 'normal',
-                  fontSize: '16px',
-                }}
-              >
-                <button type="button" onClick={() => handleNavigate(page)} className="theme-btn">
-                  {label}{' '}
-                  <i className="fa fa-arrow-right" aria-hidden="true"></i>
-                </button>
-              </div>
-            ))}
+           <a className="theme-btn"
+                 href="/design/book" 
+                 data-aos="zoom-in">Design Your Book <i className="fa fa-arrow-right"></i></a>
+                <a className="theme-btn theme-btn-one" href="/design" 
+                data-aos="zoom-in">Design Your Album <i className="fa fa-arrow-right"></i></a>
           </div>
         </div>
       </div>

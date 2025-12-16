@@ -69,11 +69,21 @@ const FaqsPage = ({ onNavigateHome }: FaqsPageProps) => {
                   type="button"
                   onClick={() => toggleIndex(index)}
                   className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm sm:text-base font-semibold text-[#133a27]"
-                >
+                style={{
+    borderRadius: "8px",
+    background: "transparent",
+    fontWeight: 640,
+    fontFamily: '"Playfair Display", serif',
+    fontSize: "18px",
+    color: "rgb(19, 58, 39)",
+    boxShadow: "none",
+    padding: "7px 20px",
+    cursor: "pointer",
+  }}>
                   <span>{question}</span>
                   {isOpen ? <Minus size={18} /> : <Plus size={18} />}
                 </button>
-                {isOpen && <p className="px-5 pb-4 text-sm text-[#6b7f7a] leading-relaxed">{answer}</p>}
+                {isOpen && <p className="px-6 pt-1 pb-1 text-sm leading-relaxed text-[#6b7f7a] sm:px-10 block">{answer}</p>}
               </div>
             );
           })}
