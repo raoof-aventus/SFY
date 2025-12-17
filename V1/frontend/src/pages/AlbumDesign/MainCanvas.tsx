@@ -50,7 +50,7 @@ type MainCanvasProps = {
 
 type CropPosition = Pick<Area, 'x' | 'y'>;
 
-const clampZoom = (value: number) => Math.min(2, Math.max(0.5, Number(value.toFixed(2))));
+const clampZoom = (value: number) => Math.min(1, Math.max(0.5, Number(value.toFixed(2))));
 const PAGE_PREVIEW_SIZE = {
   width: 400,
   height: 400,

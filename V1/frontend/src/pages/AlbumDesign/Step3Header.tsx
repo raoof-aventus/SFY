@@ -1,7 +1,7 @@
 import { ArrowLeft, Eye, Menu, Redo2, Save, ShoppingCart, Undo2, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { useState } from 'react';
 
-const clampZoom = (value: number) => Math.min(2, Math.max(0.5, Number(value.toFixed(2))));
+const clampZoom = (value: number) => Math.min(1, Math.max(0.5, Number(value.toFixed(2))));
 
 type Step3HeaderProps = {
   projectName: string;

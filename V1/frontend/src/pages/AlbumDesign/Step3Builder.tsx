@@ -820,7 +820,7 @@ export const DesignAlbumStep3 = ({
     setBuilderState((current) => {
       const next = {
         ...current,
-        zoom: Math.min(1.5, Math.max(0.6, value)),
+        zoom: Math.min(1, Math.max(0.5, value)),
       };
       notifyStateChange(next);
       return next;
