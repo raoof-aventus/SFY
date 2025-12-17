@@ -576,7 +576,11 @@ export const DesignAlbumStep3 = ({
   };
 
   const handleSlotCropChange = useCallback(
-    (pageId: string, slotId: string, updates: { offsetX?: number; offsetY?: number }) => {
+    (
+      pageId: string,
+      slotId: string,
+      updates: { offsetX?: number; offsetY?: number; zoom?: number }
+    ) => {
       if (isLockedPage(pageId)) {
         return;
       }
@@ -594,6 +598,9 @@ export const DesignAlbumStep3 = ({
         }
         if (typeof updates.offsetY === 'number') {
           slot.offsetY = Math.max(-0.5, Math.min(0.5, updates.offsetY));
+        }
+        if (typeof updates.zoom === 'number') {
+          slot.zoom = Math.min(2, Math.max(0.5, updates.zoom));
         }
       });
     },

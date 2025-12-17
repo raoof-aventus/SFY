@@ -6,12 +6,12 @@ import 'react-easy-crop/react-easy-crop.css';
 import '../../bootstrap.min.css';
 import {
   ArrowLeftRight,
+  Crop,
   Move,
   Plus,
   Redo2,
   RotateCcw,
   RotateCw,
-  
   Trash2,
   Undo2,
   ZoomIn,
@@ -44,13 +44,30 @@ type MainCanvasProps = {
     source: { pageId: string; slotId: string },
     target: { pageId: string; slotId: string }
   ) => void;
-  onCropSlot: (pageId: string, slotId: string, updates: { offsetX?: number; offsetY?: number }) => void;
+  onCropSlot: (
+    pageId: string,
+    slotId: string,
+    updates: { offsetX?: number; offsetY?: number; zoom?: number }
+  ) => void;
   frontCoverPreview: FrontCoverPreviewContent;
 };
 
 type CropPosition = Pick<Area, 'x' | 'y'>;
 
+type CropSession = {
+  pageId: string;
+  slotId: string;
+  imageUrl: string;
+  rotation: number;
+  zoom: number;
+  crop: CropPosition;
+  fileName?: string;
+};
+
 const clampZoom = (value: number) => Math.min(1, Math.max(0.5, Number(value.toFixed(2))));
+const clampSlotZoom = (value: number) => Math.min(2, Math.max(0.5, Number(value.toFixed(2))));
+const clampCropCoordinate = (value: number) => Math.min(50, Math.max(-50, Number(value.toFixed(2))));
+const clampSlotOffset = (value: number) => Math.min(0.5, Math.max(-0.5, value));
 const PAGE_PREVIEW_SIZE = {
   width: 400,
   height: 400,
@@ -103,9 +120,7 @@ export default function MainCanvas({
 }: MainCanvasProps) {
   const [draggedSlot, setDraggedSlot] = useState<string | null>(null);
   const [swapSource, setSwapSource] = useState<{ pageId: string; slotId: string } | null>(null);
-  const [activeCropSlotId, setActiveCropSlotId] = useState<string | null>(null);
-  const [cropperPosition, setCropperPosition] = useState<CropPosition>({ x: 0, y: 0 });
-  const [cropperAspect, ] = useState(1);
+  const [cropSession, setCropSession] = useState<CropSession | null>(null);
   
   const [isMobile, setIsMobile] = useState(false);
 
@@ -116,6 +131,17 @@ export default function MainCanvas({
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
+  useEffect(() => {
+    if (!cropSession) {
+      return;
+    }
+    const page = pages.find((entry) => entry.id === cropSession.pageId);
+    const slot = page?.slots.find((candidate) => candidate.id === cropSession.slotId);
+    if (!slot || !slot.imageId) {
+      setCropSession(null);
+    }
+  }, [pages, cropSession]);
+
   const totalPages = pages.length;
   const spreadIndices = getDisplaySpreadIndices(currentPageIndex, totalPages);
   const { primaryIndex, secondaryIndex } = isMobile
@@ -124,28 +150,16 @@ export default function MainCanvas({
 
   const currentPage = typeof primaryIndex === 'number' ? pages[primaryIndex] : undefined;
   const nextPage = typeof secondaryIndex === 'number' ? pages[secondaryIndex] : undefined;
-
-  useEffect(() => {
-    if (activeCropSlotId && activeCropSlotId !== selectedSlotId) {
-      setActiveCropSlotId(null);
-    }
-  }, [activeCropSlotId, selectedSlotId]);
-
-  useEffect(() => {
-    if (!activeCropSlotId) {
-      return;
-    }
-    for (const pageEntry of pages) {
-      const targetSlot = pageEntry.slots.find((slot) => slot.id === activeCropSlotId);
-      if (targetSlot) {
-        setCropperPosition({
-          x: -(targetSlot.offsetX ?? 0) * 100,
-          y: -(targetSlot.offsetY ?? 0) * 100,
-        });
-        break;
+  const cropPreviewOffsets = cropSession
+    ? {
+        offsetX: clampSlotOffset(-(cropSession.crop.x / 100)),
+        offsetY: clampSlotOffset(-(cropSession.crop.y / 100)),
       }
-    }
-  }, [activeCropSlotId, pages]);
+    : { offsetX: 0, offsetY: 0 };
+  const cropPreviewObjectPosition = {
+    x: Math.max(0, Math.min(100, 50 + cropPreviewOffsets.offsetX * 100)),
+    y: Math.max(0, Math.min(100, 50 + cropPreviewOffsets.offsetY * 100)),
+  };
 
   const handleDragOver = (event: React.DragEvent, slotId: string) => {
     event.preventDefault();
@@ -181,6 +195,56 @@ export default function MainCanvas({
     setSwapSource(null);
   };
 
+  const openCropModal = (page: AlbumPage, slot: AlbumSlot, image: SelectedPhoto) => {
+    setCropSession({
+      pageId: page.id,
+      slotId: slot.id,
+      imageUrl: image.url,
+      rotation: slot.rotation ?? 0,
+      zoom: clampSlotZoom(slot.zoom ?? 1),
+      crop: {
+        x: clampCropCoordinate(-(slot.offsetX ?? 0) * 100),
+        y: clampCropCoordinate(-(slot.offsetY ?? 0) * 100),
+      },
+      fileName: image.originalFileName || image.file?.name,
+    });
+  };
+
+  const handleModalCropChange = (position: CropPosition) => {
+    setCropSession((previous) =>
+      previous
+        ? {
+            ...previous,
+            crop: {
+              x: Number(position.x.toFixed(2)),
+              y: Number(position.y.toFixed(2)),
+            },
+          }
+        : previous
+    );
+  };
+
+  const handleModalZoomChange = (value: number) => {
+    setCropSession((previous) => (previous ? { ...previous, zoom: clampSlotZoom(value) } : previous));
+  };
+
+  const handleModalApply = () => {
+    const session = cropSession;
+    if (!session) {
+      return;
+    }
+    onCropSlot(session.pageId, session.slotId, {
+      zoom: session.zoom,
+      offsetX: clampSlotOffset(-(session.crop.x / 100)),
+      offsetY: clampSlotOffset(-(session.crop.y / 100)),
+    });
+    setCropSession(null);
+  };
+
+  const handleModalCancel = () => {
+    setCropSession(null);
+  };
+
   const renderSlot = (page: AlbumPage, slot: AlbumSlot, slotIndex: number) => {
     const isSelected = slot.id === selectedSlotId;
     const assignedImage = getSlotImage(slot, photos);
@@ -193,12 +257,12 @@ export default function MainCanvas({
     const offsetY = slot.offsetY ?? 0;
     const objectPositionX = Math.max(0, Math.min(100, 50 + offsetX * 100));
     const objectPositionY = Math.max(0, Math.min(100, 50 + offsetY * 100));
-    const isCropOpen = activeCropSlotId === slot.id && Boolean(assignedImage);
+    const isCropActive = Boolean(cropSession && cropSession.pageId === page.id && cropSession.slotId === slot.id);
     const slotClasses = [
       'relative group flex items-center justify-center rounded-1xl border-2 bg-white/80  text-sm text-gray-500 transition overflow-hidden',
       isSwapSource
         ? 'border-orange-500 ring-2 ring-orange-200'
-        : isCropOpen
+        : isCropActive
         ? 'border-pink-500 ring-2 ring-pink-300'
         : isSelected
         ? 'border-blue-500 ring-2 ring-blue-200'
@@ -247,13 +311,22 @@ export default function MainCanvas({
       if (isSwapSource) {
         setSwapSource(null);
       }
-      if (activeCropSlotId === slot.id) {
-        setActiveCropSlotId(null);
+      if (cropSession?.pageId === page.id && cropSession.slotId === slot.id) {
+        setCropSession(null);
       }
     };
 
     const handleRotate = (delta: number) => {
       onRotateSlot(page.id, slot.id, delta);
+    };
+
+    const handleCropButtonClick = (event: React.MouseEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!assignedImage || !page) {
+        return;
+      }
+      openCropModal(page, slot, assignedImage);
     };
 
     
@@ -266,17 +339,6 @@ export default function MainCanvas({
           return null;
         }
         return { pageId: page.id, slotId: slot.id };
-      });
-    };
-
-    const handleCropChange = (position: CropPosition) => {
-      if (!isCropOpen) {
-        return;
-      }
-      setCropperPosition(position);
-      onCropSlot(page.id, slot.id, {
-        offsetX: -(position.x / 100),
-        offsetY: -(position.y / 100),
       });
     };
 
@@ -296,34 +358,15 @@ export default function MainCanvas({
         {assignedImage ? (
           <>
             <div className="relative h-full w-full rounded-lg overflow-hidden">
-              {isCropOpen ? (
-                <Cropper
-                  image={assignedImage.url}
-                  crop={cropperPosition}
-                  onCropChange={handleCropChange}
-                  zoom={slot.zoom}
-                  onZoomChange={() => undefined}
-                  aspect={cropperAspect}
-                  cropShape="rect"
-                  showGrid={false}
-                  zoomWithScroll={false}
-                  objectFit="cover"
-                  rotation={rotation}
-                  mediaProps={{
-                    alt: assignedImage.originalFileName || assignedImage.file?.name || 'Selected photo',
-                  }}
-                />
-              ) : (
-                <img
-                  src={assignedImage.url}
-                  alt={assignedImage.originalFileName || assignedImage.file?.name || 'Selected photo'}
-                  className="h-full w-full rounded-lg object-cover pointer-events-none"
-                  style={{
-                    transform: `scale(${slot.zoom}) rotate(${rotation}deg)`,
-                    objectPosition: `${objectPositionX}% ${objectPositionY}%`,
-                  }}
-                />
-              )}
+              <img
+                src={assignedImage.url}
+                alt={assignedImage.originalFileName || assignedImage.file?.name || 'Selected photo'}
+                className="h-full w-full rounded-lg object-cover pointer-events-none"
+                style={{
+                  transform: `scale(${slot.zoom}) rotate(${rotation}deg)`,
+                  objectPosition: `${objectPositionX}% ${objectPositionY}%`,
+                }}
+              />
             </div>
             <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 shadow-sm opacity-0 group-hover:opacity-100 transition">
               <span className="inline-flex items-center justify-center rounded-full p-1 text-gray-600 cursor-grab">
@@ -358,6 +401,14 @@ export default function MainCanvas({
                 title="Rotate right"
               >
                 <RotateCw className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleCropButtonClick}
+                className="inline-flex items-center justify-center rounded-full p-1 text-gray-600 hover:bg-gray-100"
+                title="Crop image"
+              >
+                <Crop className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
@@ -528,6 +579,94 @@ export default function MainCanvas({
           </div>
         )}
       </div>
+      {cropSession && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 py-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Crop selected image"
+          tabIndex={-1}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              handleModalCancel();
+            }
+          }}
+        >
+          <div className="w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="grid gap-6 p-5 md:p-6 lg:grid-cols-[1.2fr_0.8fr]">
+              <div className="relative h-80 w-full overflow-hidden rounded-2xl bg-black">
+                <Cropper
+                  image={cropSession.imageUrl}
+                  crop={cropSession.crop}
+                  onCropChange={handleModalCropChange}
+                  zoom={cropSession.zoom}
+                  onZoomChange={handleModalZoomChange}
+                  aspect={undefined}
+                  cropShape="rect"
+                  showGrid={false}
+                  zoomWithScroll={false}
+                  objectFit="cover"
+                  rotation={cropSession.rotation}
+                  minZoom={0.5}
+                  maxZoom={2}
+                  mediaProps={{
+                    alt: cropSession.fileName || 'Selected photo',
+                  }}
+                />
+              </div>
+              <div className="flex flex-col gap-5">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Zoom</p>
+                  <div className="mt-2 flex items-center justify-between text-sm text-gray-700">
+                    <span>Level</span>
+                    <span>{Math.round(cropSession.zoom * 100)}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0.5}
+                    max={2}
+                    step={0.01}
+                    value={cropSession.zoom}
+                    aria-label="Zoom level"
+                    className="mt-3 h-1 w-full cursor-pointer appearance-none rounded-full bg-gray-200 accent-gray-600"
+                    onChange={(event) => handleModalZoomChange(Number(event.target.value))}
+                  />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Live preview</p>
+                  <div className="mt-3 h-36 w-full overflow-hidden rounded-2xl border border-gray-200 bg-black">
+                    <img
+                      src={cropSession.imageUrl}
+                      alt={cropSession.fileName || 'Live preview'}
+                      className="h-full w-full object-cover"
+                      style={{
+                        transform: `scale(${cropSession.zoom}) rotate(${cropSession.rotation}deg)`,
+                        objectPosition: `${cropPreviewObjectPosition.x}% ${cropPreviewObjectPosition.y}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="mt-auto flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={handleModalCancel}
+                    className="flex-1 rounded-2xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleModalApply}
+                    className="flex-1 rounded-2xl bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-500"
+                  >
+                    Apply crop
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
