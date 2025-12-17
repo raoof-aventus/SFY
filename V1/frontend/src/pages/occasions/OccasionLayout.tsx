@@ -94,7 +94,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
           className="absolute inset-0 -z-10 h-full w-full object-cover opacity-60"
         />
         <div className="absolute inset-0 -z-10 bg-[#020101]/70" />
-        <div className="relative mx-auto flex min-h-[420px] w-full max-w-6xl flex-col items-center justify-center gap-6 px-4 py-16 text-center sm:px-6 sm:py-20 lg:min-h-[520px] lg:items-start lg:px-8 lg:py-24 lg:text-left">
+        <div className="relative flex min-h-[420px] w-full flex-col items-start justify-center gap-6 px-4 py-16 text-left sm:px-6 sm:py-20 lg:min-h-[520px] lg:px-8 lg:py-24 ">
           {hero.eyebrow ? (
             <span className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-100 "style={{display:"none"}}>
               {hero.eyebrow}

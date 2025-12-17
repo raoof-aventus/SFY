@@ -288,24 +288,30 @@ html, body {
 /* ===============================
    occasion button(existing)
 =============================== */
-
-  .design-btn-mobile {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .design-btn-mobile .theme-btn {
-    width: 100%;
-    justify-content: space-between;
-    padding: 14px 18px;
-    font-size: 16px;
-  }
-
-  .design-btn-mobile .theme-btn i {
-    margin-left: auto;
-  }
+.design-btn-mobile {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;   /* row starts from left */
+  align-items: flex-start;       /* buttons align from top */
+  gap: 12px;
 }
 
+/* Button inner alignment */
+.design-btn-mobile .theme-btn {
+  display: flex;
+  align-items: center;           /* vertical center */
+  justify-content: center;       /* horizontal center */
+  text-align: center;
+
+  padding: 14px 20px;
+  min-width: 180px;
+}
+
+/* Icon spacing */
+.design-btn-mobile .theme-btn i {
+  margin-left: 10px;
+}
+}
 
 @media (min-width: 992px) {
   .col-lg-1  { width: 8.333333%;  }
@@ -584,11 +590,10 @@ footer css
 }
 
 .footer-widget-title {
-    color: #fff;
+     color: #fff;
     position: relative;
-    padding-bottom: 20px;
-    margin-bottom: 30px;
-    font-size: 20px;
+    
+    font-size: 26px;
     z-index: 1;
     color: #fff;
     position: relative;
@@ -673,7 +678,12 @@ footer css
   background: #f4efdc;
   color: #fff;
 }
-
+.footer-newsletter {
+       display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  /* font-family: 'Kanit', sans-serif; */
+}
 .footer-newsletter .subscribe-form .form-control {
   border: 2px solid #e8e8e8;
   height: 55px;
@@ -833,6 +843,7 @@ footer css
     font-size: 14px;
     transition: all .5s 
 ease-in-out;
+font-family: 'Kanit', sans-serif !important;
 }
 .footer-contact li i {
     background: #f4efdc !important;

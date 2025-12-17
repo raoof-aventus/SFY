@@ -186,11 +186,11 @@ function MobileActionBar({
     <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#1b452f] bg-[#0f3725] px-4 py-3 shadow-[0_-6px_18px_rgba(0,0,0,0.15)] md:hidden"style={{fontFamily: '"Kanit", sans-serif',
   fontStyle: 'normal',
   fontSize: '16px',}}>
-      <div className="mx-auto flex max-w-md items-center gap-1">
+      <div className="mx-auto flex max-w-md items-center gap-5">
         <button
           type="button"
           onClick={onDesignBook}
-          className="theme-btn"style={{fontSize:'13px'}}>
+          className="theme-btn"style={{fontSize:'10px'}}>
                                   Design Your Book{" "}
                                   <i className="fa fa-arrow-right"></i>
 
@@ -198,8 +198,7 @@ function MobileActionBar({
         <button
           type="button"
           onClick={onDesignAlbum}
-          className="flex-1 rounded-full border border-[#c0cda8] bg[ #133a27] py-3 text-center text-sm font-semibold text-[#ffffff] shadow-[0_8px_20px_rgba(0,0,0,0.1)] transition hover:bg-[#23231e]"style={{fontSize:'13px'}}
-        >
+          className="theme-btn"style={{fontSize:'10px'}}>
           Design Your Album{" "}
                                   <i className="fa fa-arrow-right"></i>
         </button>
@@ -559,7 +558,7 @@ function AppContent() {
               <section className="py-120 bg albumsection akuSection">
                 <div className="container mx-auto px-4">
                   <div className="row align-items-center">
-                    <div className="col-md-8  order-md-1 order-2">
+                    <div className="col-md-8">
                       <div className="about-right">
                         <div className="site-heading mb-3">
                           <span className="site-title-tagline">Albums</span>
@@ -581,7 +580,7 @@ function AppContent() {
 
                         <a
                           href="/design"
-                          className="theme-btn inline-flex items-center mt-4"
+                          className="theme-btn inline-flex items-center mt-4 mb-4"
                         >
                           Design Your Album
                           <i className="fa fa-arrow-right ml-2"></i>
@@ -589,7 +588,7 @@ function AppContent() {
                       </div>
                     </div>
 
-                    <div className="col-md-4 order-md-2 order-1">
+                    <div className="col-md-4">
                       <div className="about-left">
                         <div className="about-img">
                           <img

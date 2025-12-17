@@ -84,7 +84,8 @@ const Header = ({ onNavigate, userSession }: HeaderProps) => {
               ))}
 
             {/* SUPPORT */}
-            <li className="nav-item">
+            <li className="nav-item"style={{fontFamily: "'Kanit', sans-serif",
+  fontSize: "14px",}}>
               {onNavigate ? (
                 <button
                   type="button"
@@ -99,7 +100,8 @@ const Header = ({ onNavigate, userSession }: HeaderProps) => {
             </li>
 
             {/* FAQS */}
-            <li className="nav-item">
+            <li className="nav-item"style={{fontFamily: "'Kanit', sans-serif",
+  fontSize: "14px",}}>
               {onNavigate ? (
                 <button
                   type="button"
@@ -114,7 +116,8 @@ const Header = ({ onNavigate, userSession }: HeaderProps) => {
             </li>
 
             {/* LOGIN / PROFILE */}
-            <li className="nav-item">
+            <li className="nav-item"style={{fontFamily: "'Kanit', sans-serif",
+  fontSize: "14px",}}>
               {userSession ? (
                 <button
                   type="button"
