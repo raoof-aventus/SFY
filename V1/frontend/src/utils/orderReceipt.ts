@@ -1,4 +1,5 @@
 import type { OrderData, PaymentMethod } from '../pages/bookDesign/types';
+import type { SerializableAsset } from '../types/media';
 
 export const ORDER_RECEIPT_HISTORY_KEY = 'stories-order-receipts';
 
@@ -6,6 +7,7 @@ const isBrowser = () => typeof window !== 'undefined' && typeof localStorage !==
 
 export type OrderDataReceiptSnapshot = Omit<OrderData, 'photos'> & {
   photosCount: number;
+  photos?: SerializableAsset[];
 };
 
 export type OrderReceipt<T = OrderDataReceiptSnapshot> = {

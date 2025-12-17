@@ -2,7 +2,7 @@ import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Lock } from 'lucide-react';
 import { BuilderState } from './layouts';
-import { useDesignAlbum } from '../../context/DesignAlbumContext';
+import { serializeSelectedPhotos, useDesignAlbum } from '../../context/DesignAlbumContext';
 import { CartItem, CheckoutFormData } from './types';
 import { calculateAlbumPrice } from './pricing';
 import { resolveApiUrl } from '../../utils/apiBase';
@@ -36,7 +36,7 @@ export default function Step6PaymentGateway({
   onPlaceOrder,
   logActivity,
 }: Step6PaymentGatewayProps) {
-  const { coverInfo } = useDesignAlbum();
+  const { coverInfo, photos } = useDesignAlbum();
   const session = useMemo(() => loadUserSession(), []);
   const isLoggedIn = Boolean(session?.id);
 
@@ -87,6 +87,7 @@ export default function Step6PaymentGateway({
   const [isPaymentProcessing, setIsPaymentProcessing] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [createdOrderNumber, setCreatedOrderNumber] = useState<string | null>(null);
 
   const [discountStatus, setDiscountStatus] = useState<string | null>(null);
 
@@ -126,14 +127,27 @@ export default function Step6PaymentGateway({
 
     try {
       const fullName = customerName || [form.firstName, form.lastName].filter(Boolean).join(' ').trim() || form.email;
+      const serializedPhotos = serializeSelectedPhotos(photos);
+      const coverPhotoAsset = {
+        id: 'cover-photo',
+        url: coverInfo.coverPhoto,
+        remoteUrl: coverInfo.coverPhotoRemoteUrl ?? null,
+        originalFileName: coverInfo.coverPhotoName,
+      };
       const snapshot = {
         cartItems: hydratedItems,
         builderState,
+        photos: serializedPhotos,
+        photosCount: serializedPhotos.length,
+        coverPhoto: coverPhotoAsset,
         coverDetails: {
           albumTitle: coverInfo.albumTitle,
           albumSubtitle: coverInfo.albumSubtitle,
           coverColor: coverInfo.coverColor,
+          selectedFont: coverInfo.selectedFont?.label ?? coverInfo.selectedFont?.fontFamily ?? '',
           selectedPages: coverInfo.selectedPages,
+          specialNotes: coverInfo.specialNotes,
+          coverPhotoUrl: coverPhotoAsset.remoteUrl || coverPhotoAsset.url,
         },
         discountApplied: discountValue,
         total,
@@ -203,9 +217,17 @@ export default function Step6PaymentGateway({
       if (!response.ok) {
         const errorText = await response.text().catch(() => null);
         console.warn('Unable to persist album order to backend', { status: response.status, body: errorText });
+        return null;
+      }
+      try {
+        return await response.json();
+      } catch (parseError) {
+        console.warn('Unable to parse album order response', parseError);
+        return null;
       }
     } catch (error) {
       console.error('Failed to persist album order to backend', error);
+      return null;
     }
   };
 
@@ -314,7 +336,7 @@ export default function Step6PaymentGateway({
         },
         notes,
         theme: { color: '#133a27' },
-        handler: (payload: RazorpaySuccessResponse) => {
+        handler: async (payload: RazorpaySuccessResponse) => {
           const updatedForm: CheckoutFormData = {
             ...form,
             paymentProvider: 'razorpay',
@@ -335,8 +357,20 @@ export default function Step6PaymentGateway({
             total,
           };
           const persistedOrderNumber = payload.razorpay_order_id ?? order.id ?? `album-${Date.now()}`;
+          const backendOrder = await persistOrderToBackend({
+            orderNumber: persistedOrderNumber,
+            shippingAddress: shippingAddress || form.address,
+            customerName: fullName || form.email,
+            paymentId: payload.razorpay_payment_id,
+            paymentOrderId: payload.razorpay_order_id ?? order.id,
+          });
+          const confirmedOrderNumber =
+            backendOrder?.orderNumber ??
+            backendOrder?.order_number ??
+            backendOrder?.id ??
+            persistedOrderNumber;
           appendOrderReceipt({
-            orderId: persistedOrderNumber,
+            orderId: confirmedOrderNumber,
             amount: total,
             paymentMethod: 'ONLINE',
             transactionId: payload.razorpay_payment_id,
@@ -348,20 +382,14 @@ export default function Step6PaymentGateway({
             createdAt: new Date().toISOString(),
             orders: designOrderSnapshot,
           });
-          void persistOrderToBackend({
-            orderNumber: persistedOrderNumber,
-            shippingAddress: shippingAddress || form.address,
-            customerName: fullName || form.email,
-            paymentId: payload.razorpay_payment_id,
-            paymentOrderId: payload.razorpay_order_id ?? order.id,
-          });
+          setCreatedOrderNumber(confirmedOrderNumber);
           logActivity?.('payment_success', {
             paymentId: payload.razorpay_payment_id,
             paymentOrderId: payload.razorpay_order_id ?? order.id,
             amount: total,
           });
           logActivity?.('order_completed', {
-            orderId: persistedOrderNumber,
+            orderId: confirmedOrderNumber,
             amount: total,
             paymentMethod: 'ONLINE',
             paymentOrderId: payload.razorpay_order_id ?? order.id,
@@ -402,7 +430,7 @@ export default function Step6PaymentGateway({
     event.preventDefault();
     logActivity?.('payment_form_submitted', { total, discount: effectiveDiscount });
     handlePayment();
-  };
+  };  
 
   if (orderPlaced) {
     return (
@@ -411,7 +439,10 @@ export default function Step6PaymentGateway({
           <section className="rounded-3xl border border-[#d7e3db] bg-white p-8 text-center shadow-xl sm:p-10">
             <h2 className="text-3xl font-semibold text-green-600 sm:text-4xl">Thank you for your order</h2>
             <p className="mt-4 text-sm text-[#6b7f7a]">
-              We&apos;re emailing your order confirmation and redirecting you to your orders dashboard shortly.
+              We&apos;re emailing your order confirmation and sharing the Storybook layout with our team for approval before dispatching it.
+            </p>
+            <p className="mt-3 text-xs text-[#6b7f7a]">
+              Order #{createdOrderNumber ?? 'processing…'}
             </p>
           </section>
         </div>

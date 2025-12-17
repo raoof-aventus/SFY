@@ -9,6 +9,7 @@ import { OrderData, PaymentMethod, UpdateOrderDataFn } from '../types';
 import type { OccasionAnswersSnapshot } from '../../../utils/designFlowAnswers';
 import type { RazorpaySuccessResponse } from '../../../types/razorpay';
 import { getCoupons } from '../../../api/marketing';
+import { serializeAsset } from '../../../types/media';
 
 type Step7Props = {
   orderData: OrderData;
@@ -134,6 +135,7 @@ export function Step7({
 }: Step7Props) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [createdOrderNumber, setCreatedOrderNumber] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [promoCode, setPromoCode] = useState('');
@@ -304,21 +306,29 @@ export function Step7({
       };
 
       try {
-        const response = await fetch(`${ordersApiBase}/checkout`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
+      const response = await fetch(`${ordersApiBase}/checkout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => null);
+        console.warn('Unable to persist book order to backend', {
+          status: response.status,
+          body: errorBody,
         });
-        if (!response.ok) {
-          const errorBody = await response.json().catch(() => null);
-          console.warn('Unable to persist book order to backend', {
-            status: response.status,
-            body: errorBody,
-          });
-        }
-      } catch (error) {
-        console.error('Failed to persist book order to backend', error);
+        return null;
       }
+      try {
+        return await response.json();
+      } catch (parseError) {
+        console.warn('Unable to parse book order from backend', parseError);
+        return null;
+      }
+    } catch (error) {
+      console.error('Failed to persist book order to backend', error);
+      return null;
+    }
     },
     [ordersApiBase, orderData, appliedPromo, questionnaireAnswers]
   );
@@ -368,18 +378,44 @@ export function Step7({
   }, [orderData]);
 
   const handleOrderSuccess = useCallback(
-    (
+    async (
       createdRecord?: { id?: number | string; order_id?: number | string },
       paymentDetails?: PaymentDetails
     ) => {
-      const { photos, ...restData } = orderData;
-      const snapshot = {
-        ...restData,
-        photosCount: photos.length,
-      };
+    const { photos, ...restData } = orderData;
+    const serializedPhotos = photos.map((photo) => serializeAsset(photo));
+    const coverPhotoAsset = serializedPhotos[0] ?? null;
+    const snapshot = {
+      ...restData,
+      photos: serializedPhotos,
+      photosCount: serializedPhotos.length,
+      coverPhoto: coverPhotoAsset,
+    };
       const shippingAddress = buildShippingAddress(orderData);
+      const temporaryOrderId = createdRecord?.id ?? createdRecord?.order_id ?? `local-${Date.now()}`;
+      let backendOrder = null;
+      try {
+        backendOrder = await persistOrderToBackend({
+          orderNumber: temporaryOrderId,
+          amount: payableAmount,
+          shippingAddress: shippingAddress || orderData.address,
+          customerName: orderData.fullName,
+          paymentId: paymentDetails?.transactionId,
+          paymentOrderId: paymentDetails?.paymentOrderId,
+          snapshot,
+          paymentMethod: orderData.paymentMethod,
+          questionnaireAnswers: questionnaireAnswers?.answers ?? null,
+        });
+      } catch (persistError) {
+        console.error('Error persisting book order to backend', persistError);
+      }
+      const confirmedOrderNumber =
+        backendOrder?.orderNumber ??
+        backendOrder?.order_number ??
+        backendOrder?.id ??
+        temporaryOrderId;
       const receipt = {
-        orderId: createdRecord?.id ?? createdRecord?.order_id ?? `local-${Date.now()}`,
+        orderId: confirmedOrderNumber,
         amount: payableAmount,
         paymentMethod: orderData.paymentMethod,
         transactionId: paymentDetails?.transactionId,
@@ -392,19 +428,9 @@ export function Step7({
         orders: snapshot,
       };
       appendOrderReceipt(receipt);
-      void persistOrderToBackend({
-        orderNumber: receipt.orderId,
-        amount: receipt.amount,
-        shippingAddress: shippingAddress || orderData.address,
-        customerName: receipt.customerName,
-        paymentId: receipt.transactionId,
-        paymentOrderId: receipt.paymentOrderId,
-        snapshot,
-        paymentMethod: orderData.paymentMethod,
-        questionnaireAnswers: questionnaireAnswers?.answers ?? null,
-      });
+      setCreatedOrderNumber(confirmedOrderNumber);
       logActivity?.('order_completed', {
-        orderId: receipt.orderId,
+        orderId: confirmedOrderNumber,
         amount: receipt.amount,
         paymentMethod: receipt.paymentMethod,
         paymentOrderId: receipt.paymentOrderId,
@@ -412,7 +438,7 @@ export function Step7({
       setOrderPlaced(true);
       onClearQuestionnaireAnswers?.();
     },
-    [logActivity, orderData, payableAmount, onClearQuestionnaireAnswers, persistOrderToBackend]
+    [logActivity, orderData, payableAmount, onClearQuestionnaireAnswers, persistOrderToBackend, questionnaireAnswers]
   );
 
   useEffect(() => {
@@ -493,7 +519,7 @@ export function Step7({
               paymentOrderId: payload.razorpay_order_id,
               amount: payableAmount,
             });
-            handleOrderSuccess(createdOrder, {
+            await handleOrderSuccess(createdOrder, {
               transactionId: payload.razorpay_payment_id,
               paymentOrderId: payload.razorpay_order_id,
             });
@@ -538,7 +564,7 @@ export function Step7({
     if (orderData.paymentMethod === 'COD') {
       try {
         const createdOrder = await placeSupabaseOrder();
-        handleOrderSuccess(createdOrder);
+        await handleOrderSuccess(createdOrder);
       } catch (orderError) {
         console.error('Error placing order:', orderError);
         setErrorMessage('Failed to place the order. Please try again shortly.');
@@ -558,7 +584,10 @@ export function Step7({
           Thank you for your order
         </h2>
         <p className="text-lg mb-4" style={{ fontFamily: 'cursive' }}>
-          We're emailing your order summary and redirecting you to your orders dashboard now.
+          We're emailing your order summary, preparing the Storybook layout for admin review, and redirecting you to your orders dashboard now.
+        </p>
+        <p className="text-xs text-[#6b7f7a]">
+          Order #{createdOrderNumber ?? 'processing…'}
         </p>
       </section>
     );

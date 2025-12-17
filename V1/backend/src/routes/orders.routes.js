@@ -16,12 +16,17 @@ const {
 } = require("../utils/orderInvoice");
 const {
   sendOrderConfirmationEmail,
+  sendThankYouEmail,
   sendInvoiceEmail,
   sendAdminOrderAlertEmail,
   sendShippedEmail,
   sendDeliveredEmail,
+  sendAdminReviewPdfEmail,
   getTrackingUrl,
+  ADMIN_ORDER_ALERT_EMAILS,
 } = require("../utils/orderNotifications");
+const { collectPdfBuffer } = require("../utils/pdfHelpers");
+const { generateBookLayoutPdf } = require("../utils/bookLayoutPdf");
 
 const DEFAULT_PAYMENT_STATUS = "PAID";
 const SUCCESSFUL_PAYMENT_STATUSES = new Set(["PAID", "COMPLETED", "CAPTURED"]);
@@ -114,16 +119,6 @@ async function recordPaymentForOrder({ orderId, amount, currency, notes }) {
   }
 }
 
-function collectPdfBuffer(doc) {
-  return new Promise((resolve, reject) => {
-    const chunks = [];
-    doc.on("data", (chunk) => chunks.push(chunk));
-    doc.on("end", () => resolve(Buffer.concat(chunks)));
-    doc.on("error", reject);
-    doc.end();
-  });
-}
-
 async function loadOrderWithRelations(orderId) {
   const [[order]] = await pool.query(
     `
@@ -134,7 +129,12 @@ async function loadOrderWithRelations(orderId) {
            u.address AS user_address,
            u.city AS user_city,
            u.pincode AS user_pincode,
-           COALESCE(pay.paid_payment_count, 0) AS paid_payment_count
+           COALESCE(pay.paid_payment_count, 0) AS paid_payment_count,
+           (
+             SELECT COUNT(*)
+             FROM order_items oi
+             WHERE oi.order_id = o.id
+           ) AS items_count
     FROM orders o
     LEFT JOIN \`user\` u ON u.id = o.user_id
     LEFT JOIN (
@@ -284,6 +284,12 @@ const sanitizeOrder = (row, options = {}) => {
     null;
   const refundExpected = refundInfo.expected || null;
   const payments = Array.isArray(options.payments) ? options.payments : [];
+  const itemsCount =
+    Array.isArray(options.items) && options.items.length
+      ? options.items.length
+      : Number.isFinite(Number(row.items_count ?? row.itemsCount ?? 0))
+      ? Number(row.items_count ?? row.itemsCount ?? 0)
+      : 0;
   const normalizedOrderStatus = normalizeStatusValue(row.orderStatus || row.status);
   const basePaymentStatus =
     row.paymentStatus || metadata.paymentStatus || metadata.status || (payments[0]?.status ?? null);
@@ -343,6 +349,7 @@ const sanitizeOrder = (row, options = {}) => {
     },
     cancellationReason,
     cancelledAt,
+    itemsCount,
     refundAmount,
     refundStatus,
     refundReference,
@@ -387,7 +394,12 @@ router.get(
       const [rows] = await pool.query(
         `
         SELECT o.*, u.name AS full_name, u.email_id, u.mobile_no,
-               COALESCE(pay.paid_payment_count, 0) AS paid_payment_count
+               COALESCE(pay.paid_payment_count, 0) AS paid_payment_count,
+               (
+                 SELECT COUNT(*)
+                 FROM order_items oi
+                 WHERE oi.order_id = o.id
+               ) AS items_count
         FROM orders o
         LEFT JOIN \`user\` u ON u.id = o.user_id
         LEFT JOIN (
@@ -419,7 +431,7 @@ router.get("/:id", [param("id").isInt({ min: 1 })], validateRequest, async (req,
       return res.status(404).json({ message: "Order not found" });
     }
 
-    const sanitized = sanitizeOrder(details.order, { payments: details.payments });
+    const sanitized = sanitizeOrder(details.order, { payments: details.payments, items: details.items });
     res.json({
       ...sanitized,
       order_items: details.items,
@@ -551,7 +563,9 @@ router.post(
       });
 
       const createdOrder = await loadOrderWithRelations(orderId);
-      res.status(201).json(sanitizeOrder(createdOrder.order, { payments: createdOrder.payments }));
+      res.status(201).json(
+        sanitizeOrder(createdOrder.order, { payments: createdOrder.payments, items: createdOrder.items })
+      );
     } catch (error) {
       if (error.code === "ER_DUP_ENTRY") {
         return res.status(409).json({ message: "Order number already exists" });
@@ -724,14 +738,42 @@ router.post(
       const invoiceDoc = renderInvoicePdf(invoiceData);
       const invoiceBuffer = await collectPdfBuffer(invoiceDoc);
 
-      const customerEmail = createdOrder.order.email_id || createdOrder.order.users?.email;
+      const storedNotes = parseMaybeJson(createdOrder.order.notes) || {};
+      const snapshotFromNotes =
+        storedNotes.snapshot ||
+        parseMaybeJson(createdOrder.order.items_json) ||
+        null;
+      let bookLayoutBuffer = null;
+      try {
+        bookLayoutBuffer = await generateBookLayoutPdf(snapshotFromNotes);
+      } catch (pdfError) {
+        console.error("Failed to generate book layout PDF", pdfError);
+      }
+
+      const customerEmail =
+        createdOrder.order.email_id || createdOrder.order.users?.email;
       const customerName =
-        createdOrder.order.full_name || createdOrder.order.users?.full_name || billingFullName;
-      const emailResults = await Promise.allSettled([
+        createdOrder.order.full_name ||
+        createdOrder.order.users?.full_name ||
+        billingFullName;
+      const resolvedOrderNumber =
+        createdOrder.order.order_number || String(createdOrder.order.id);
+      const courierMeta = storedNotes.courier || {};
+      const courierName = courierMeta.name || "Stories for You Fulfillment";
+      const trackingId = courierMeta.trackingId || courierMeta.tracking || null;
+      const trackingUrl = courierMeta.trackingUrl || null;
+      const estimatedDelivery =
+        courierMeta.estimatedDelivery || courierMeta.estimated_delivery || null;
+      const storySummary =
+        typeof snapshotFromNotes === "object" && snapshotFromNotes?.storyDescription
+          ? snapshotFromNotes.storyDescription
+          : "";
+
+      const emailTasks = [
         sendOrderConfirmationEmail({
           to: customerEmail,
           customerName,
-          orderNumber: createdOrder.order.order_number,
+          orderNumber: resolvedOrderNumber,
           createdAt: createdOrder.order.created_at,
           items: createdOrder.items,
           totals: invoiceData.totals,
@@ -741,13 +783,33 @@ router.post(
         }),
         sendInvoiceEmail({
           to: customerEmail,
-          orderNumber: createdOrder.order.order_number,
+          orderNumber: resolvedOrderNumber,
           currency: createdOrder.order.currency,
           totals: invoiceData.totals,
           pdfBuffer: invoiceBuffer,
         }),
+        sendThankYouEmail({
+          to: customerEmail,
+          customerName,
+          orderNumber: resolvedOrderNumber,
+          storySummary,
+        }),
+        sendShippedEmail({
+          to: customerEmail,
+          customerName,
+          orderNumber: resolvedOrderNumber,
+          courierName,
+          trackingId,
+          trackingUrl,
+          estimatedDelivery,
+        }),
+        sendDeliveredEmail({
+          to: customerEmail,
+          customerName,
+          orderNumber: resolvedOrderNumber,
+        }),
         sendAdminOrderAlertEmail({
-          orderNumber: createdOrder.order.order_number,
+          orderNumber: resolvedOrderNumber,
           customerName,
           phone: createdOrder.order.mobile_no || billingPhone,
           paymentStatus: "PAID",
@@ -757,15 +819,56 @@ router.post(
           paymentMethod,
           transactionId: paymentId,
         }),
-      ]);
+        sendInvoiceEmail({
+          to: ADMIN_ORDER_ALERT_EMAILS,
+          orderNumber: resolvedOrderNumber,
+          currency: createdOrder.order.currency,
+          totals: invoiceData.totals,
+          pdfBuffer: invoiceBuffer,
+        }),
+        sendThankYouEmail({
+          to: ADMIN_ORDER_ALERT_EMAILS,
+          customerName,
+          orderNumber: resolvedOrderNumber,
+          storySummary,
+        }),
+        sendShippedEmail({
+          to: ADMIN_ORDER_ALERT_EMAILS,
+          customerName,
+          orderNumber: resolvedOrderNumber,
+          courierName,
+          trackingId,
+          trackingUrl,
+          estimatedDelivery,
+        }),
+        sendDeliveredEmail({
+          to: ADMIN_ORDER_ALERT_EMAILS,
+          customerName,
+          orderNumber: resolvedOrderNumber,
+        }),
+      ];
+      if (bookLayoutBuffer) {
+        emailTasks.push(
+          sendAdminReviewPdfEmail({
+            orderNumber,
+            customerName,
+            pdfBuffer: bookLayoutBuffer,
+          })
+        );
+      }
 
+      const emailResults = await Promise.allSettled(emailTasks);
       emailResults.forEach((result) => {
         if (result.status === "rejected") {
           console.error("Order notification failed", result.reason);
         }
       });
 
-        res.status(201).json(sanitizeOrder(createdOrder.order, { payments: createdOrder.payments }));
+      res
+        .status(201)
+        .json(
+          sanitizeOrder(createdOrder.order, { payments: createdOrder.payments, items: createdOrder.items })
+        );
     } catch (error) {
       next(error);
     }
@@ -825,7 +928,9 @@ router.put(
 
       const updatedOrder = await loadOrderWithRelations(orderId);
 
-      res.json(sanitizeOrder(updatedOrder.order, { payments: updatedOrder.payments }));
+      res.json(
+        sanitizeOrder(updatedOrder.order, { payments: updatedOrder.payments, items: updatedOrder.items })
+      );
     } catch (error) {
       next(error);
     }
