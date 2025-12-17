@@ -27,13 +27,18 @@ export function Step5({ orderData, onNext, onBack }: Step5Props) {
 
   return (
     <section className="bg-white reviewiSection rounded-1xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
-      <h2 className="mb-3 akuStep1Title" 
+      <h2 className="mb-3 akuStep1Title" style={{fontSize:"26px" ,}}
       >
         Step 5: Review &amp; Confirm
       </h2>
 
-      <div className="bg-gray-50 rounded-xl p-6 mb-6 space-y-3
-      reviewiContentSection  max-h-96 overflow-y-auto">
+      <div
+  className="bg-gray-50 rounded-xl p-6 mb-6 space-y-3 reviewiContentSection max-h-96 overflow-y-auto"
+  style={{
+    fontSize: "18px",
+    fontFamily: "'Caveat', cursive",
+  }}
+>
         {[
           { label: 'Recipient Type', value: orderData.recipientType || '—' },
           { label: 'Image Type', value: orderData.imageType || '—' },
@@ -51,29 +56,29 @@ export function Step5({ orderData, onNext, onBack }: Step5Props) {
           const displayValue = shouldCapitalize(label, stringValue);
           return (
             <div key={label} className='reviewContentList'>
-              <span className="font-semibold" style={{ fontFamily: 'cursive', textTransform: 'capitalize' }}>
+              <span className="font-semibold" style={{ fontFamily: 'caveat,cursive', textTransform: 'capitalize', fontSize: '20px', color:'#000' }}>
                 {label}:{' '}
               </span>
-              <span style={{ fontFamily: 'cursive' }}>{displayValue}</span>
+              <span style={{ fontFamily: 'caveat, cursive', fontSize: '20px', color:'#757F95' }}>{displayValue}</span>
             </div>
           );
         })}
         <div className='reviewContentList'>
-          <span className="font-semibold" style={{ fontFamily: 'cursive' }}>
+          <span className="font-semibold" style={{ fontFamily: 'caveat, cursive', fontSize: '20px', color:'#000' }}>
             Special Note:
           </span>
-          <p className="mt-1 text-gray-700 break-words whitespace-normal reviewContentList" style={{ fontFamily: 'cursive' }}>
+          <p className="mt-1 text-gray-700 break-words whitespace-normal reviewContentList" style={{ fontFamily: 'caveat, cursive', fontSize: '20px', color: '#757F95' }}>
             {orderData.storyDescription || '—'}
           </p>
         </div>
         {(orderData.customTitle || orderData.customSubtitle) && (
           <div>
-            <span className="font-semibold" style={{ fontFamily: 'cursive' }}>
+            <span className="font-semibold" style={{ fontFamily: 'caveat, cursive', fontSize: '20px', color:'#000' }}>
               Custom Title/Subtitle:{' '}
             </span>
-            <div style={{ fontFamily: 'cursive' }}>
-              {orderData.customTitle && <p className="mb-1">{orderData.customTitle}</p>}
-              {orderData.customSubtitle && <p className="text-sm text-gray-600">{orderData.customSubtitle}</p>}
+            <div style={{ fontFamily: 'caveat, cursive', fontSize: '20px',  }}>
+              {orderData.customTitle && <p className="mb-1"style={{ fontFamily: 'caveat, cursive', fontSize: '20px',  color:'#757F95'}}>{orderData.customTitle}</p>}
+              {orderData.customSubtitle && <p className="text-sm text-gray-600"style={{ fontFamily: 'caveat, cursive', fontSize: '20px', color:'#757F95' }}>{orderData.customSubtitle}</p>}
             </div>
           </div>
         )}
@@ -87,7 +92,7 @@ export function Step5({ orderData, onNext, onBack }: Step5Props) {
             onChange={(event) => setConfirmed(event.target.checked)}
             className="w-5 h-5 accent-[#1a4d3f]"
           />
-          <span style={{ fontFamily: 'cursive' }}>I confirm the above details are correct</span>
+          <span style={{ fontFamily: 'caveat,cursive', fontSize: '20px', color:'#000'}}>I confirm the above details are correct</span>
         </label>
       </div>
 
@@ -96,7 +101,7 @@ export function Step5({ orderData, onNext, onBack }: Step5Props) {
           type="button"
           onClick={onBack}
           className="px-6 sm:px-8 py-3 bg-gray-400 text-white rounded-full hover:bg-gray-500 transition-colors"
-          style={{ fontFamily: 'cursive' }}
+          style={{ fontFamily: 'caveat, cursive', fontSize: '16px' }}
         >
           Back
         </button>
@@ -105,7 +110,7 @@ export function Step5({ orderData, onNext, onBack }: Step5Props) {
           onClick={onNext}
           disabled={!confirmed}
           className="px-6 sm:px-8 py-3 bg-[#1a4d3f] text-white rounded-full hover:bg-[#2a5d4f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          style={{ fontFamily: 'cursive' }}
+          style={{ fontFamily: 'Caveat, cursive', fontSize: '16px' }}
         >
           Proceed
         </button>

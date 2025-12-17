@@ -28,13 +28,13 @@ export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props
 
   return (
     <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
-      <h2 className="text-3xl sm:text-4xl mb-3 akuStep1Title" 
+      <h2 className="text-3xl sm:text-4xl mb-3 akuStep1Title" style={{fontSize:"26px"}}
       >
         Step 3: Choose Color
       </h2>
 
       <div className="mb-3">
-        <label className="block mb-3 text-gray-700 akuStep1subTitle"
+        <label className="block mb-3 text-gray-700 akuStep1subTitle" style={{fontSize:"22px"}}
         >
           Select Cover Color*
         </label>
@@ -67,7 +67,7 @@ export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props
           type="button"
           onClick={onBack}
           className="px-6 sm:px-8 py-3 bg-gray-400 text-white rounded-full hover:bg-gray-500 transition-colors"
-          style={{ fontFamily: 'cursive' }}
+          style={{ fontFamily: "'Caveat', cursive", fontSize: "16px" }}
         >
           Back
         </button>
@@ -76,7 +76,7 @@ export function Step3({ orderData, updateOrderData, onNext, onBack }: Step3Props
           onClick={onNext}
           disabled={!canProceed}
           className="px-6 sm:px-8 py-3 bg-[#1a4d3f] text-white rounded-full hover:bg-[#2a5d4f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          style={{ fontFamily: 'cursive' }}
+          style={{ fontFamily: "'Caveat', cursive", fontSize: "16px"}}
         >
           Next Step
         </button>

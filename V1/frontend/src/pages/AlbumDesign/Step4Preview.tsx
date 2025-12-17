@@ -25,7 +25,7 @@ type Step4PreviewProps = {
 
 const clampZoom = (value: number) => Math.min(2, Math.max(0.6, Number(value.toFixed(2))));
 const PAGE_PREVIEW_WIDTH = 400;
-const PAGE_PREVIEW_HEIGHT = 350;
+const PAGE_PREVIEW_HEIGHT = 400;
 
 const getPageLabel = (index: number) => {
   if (index === 0) return 'Back Cover';

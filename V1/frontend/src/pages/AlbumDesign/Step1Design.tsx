@@ -101,7 +101,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
             <h1
               className="text-2xl sm:text-3xl font-semibold text-[#133a27] caveat-font"
               style={{
-                fontSize: '1.875rem',
+                fontSize: '26px',
                 lineHeight: '1.25rem',
                 fontFamily: "'Caveat', cursive",
               }}
@@ -115,7 +115,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
               <div
                 className="flex flex-col gap-2 text-sm font-semibold text-[#133a27] caveat-font"
                 style={{
-                  fontSize: '1.25rem',
+                  fontSize: '22px',
                   lineHeight: '1.25rem',
                   fontFamily: "'Caveat', cursive",
                 }}
@@ -127,7 +127,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   className="group flex items-center justify-center gap-2 rounded-lg border border-dashed border-[#9ab0a8] bg-[#ffffff] px-4 py-3 text-sm font-medium text-[#133a27] transition hover:border-[#133a27] hover:bg-[#f1ede4] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27]"
                 >
                   <UploadCloud size={18} className="text-[#133a27]" />
-                  <span style={{ fontSize: '24px' }}>Upload Cover Photo</span>
+                  <span style={{ fontSize: '22px' }}>Upload Cover Photo</span>
                 </button>
                 <input
                   ref={fileInputRef}
@@ -136,26 +136,26 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   className="hidden"
                   onChange={handleCoverPhotoChange}
                 />
-                <p className="text-xs font-normal text-[#6b7f7a]" style={{fontFamily: "'Caveat', cursive"}}>
+                <p className="text-xs font-normal text-[#6b7f7a]" style={{fontFamily: "'Caveat', cursive",  }}>
                   {coverInfo.coverPhotoName
                     ? `Selected: ${coverInfo.coverPhotoName}`
                     : 'JPG or PNG - up to 10MB'}
                 </p>
                 {coverInfo.coverPhotoStatus === 'uploading' && (
-                  <p className="text-xs font-semibold text-[#133a27]"style={{fontFamily: "'Caveat', cursive"}}>Uploading cover photo...</p>
+                  <p className="text-xs font-semibold text-[#133a27]"style={{fontFamily: "'Caveat', cursive", fontSize:"16px" }}>Uploading cover photo...</p>
                 )}
                 {coverInfo.coverPhotoStatus === 'error' && (
-                  <p className="text-xs font-semibold text-red-600"style={{fontFamily: "'Caveat', cursive"}}>Upload failed. Please try again.</p>
+                  <p className="text-xs font-semibold text-red-600"style={{fontFamily: "'Caveat', cursive", fontSize:"16px" }}>Upload failed. Please try again.</p>
                 )}
                 {!isCoverPhotoCustom && (
-                  <p className="text-xs font-semibold text-red-600"style={{fontFamily: "'Caveat', cursive"}}>Upload a custom cover</p>
+                  <p className="text-xs font-semibold text-red-600"style={{fontFamily: "'Caveat', cursive", fontSize:"16px" }}>Upload a custom cover</p>
                 )}
               </div>
 
               <label
                 className="flex flex-col gap-2 text-sm font-semibold text-[#133a27] caveat-font"
                 style={{
-                  fontSize: '1.25rem',
+                  fontSize: '22px',
                   lineHeight: '1.25rem',
                   fontFamily: "'Caveat', cursive",
                 }}
@@ -172,13 +172,13 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   }
                   placeholder="Stories For You"
                   className="rounded-lg border border-[#d7e3db] px-4 py-2 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/40"
-                  style={{ fontSize: '24px' }}
+                  style={{ fontFamily: 'caveat,cursive', fontSize:"22px"   }}
                 />
-                <p className="text-xs font-normal text-[#6b7f7a]"style={{fontFamily: "'Caveat', cursive"}}>
+                <p className="text-xs font-normal text-[#6b7f7a]"style={{fontFamily: "'Caveat', cursive", fontSize:"16px" }}>
                   Up to {TITLE_CHAR_LIMIT} characters.
                 </p>
                 {!trimmedTitle && (
-                  <p className="text-xs font-semibold text-red-600"style={{fontFamily: "'Caveat', cursive"}}>
+                  <p className="text-xs font-semibold text-red-600"style={{fontFamily: "'Caveat', cursive",fontSize:"16px" }}>
                     Album title is required.
                   </p>
                 )}
@@ -187,7 +187,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
               <label
                 className="flex flex-col gap-2 text-sm font-semibold text-[#133a27] caveat-font"
                 style={{
-                  fontSize: '1.25rem',
+                  fontSize: '22px',
                   lineHeight: '1.25rem',
                   fontFamily: "'Caveat', cursive",
                 }}
@@ -204,9 +204,9 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   }
                   placeholder="2025 - Family Edition"
                   className="rounded-lg border border-[#d7e3db] px-4 py-2 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/40"
-                  style={{ fontSize: '24px' }}
+                  style={{ fontFamily: 'caveat,cursive', fontSize:"22px"  }}
                 />
-                <p className="text-xs font-normal text-[#6b7f7a]"style={{fontFamily: "'Caveat', cursive"}}>
+                <p className="text-xs font-normal text-[#6b7f7a]"style={{fontFamily: "'Caveat', cursive",fontSize:"16px" }}>
                   Up to {SUBTITLE_CHAR_LIMIT} characters. Optional
                 </p>
                 {!trimmedSubtitle && (
@@ -219,7 +219,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
               <p
                 className="mb-4 text-sm font-semibold text-[#133a27] caveat-font"
                 style={{
-                  fontSize: '1.25rem',
+                  fontSize: '22px',
                   lineHeight: '1.25rem',
                   fontFamily: "'Caveat', cursive",
                 }}
@@ -248,7 +248,7 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
               <p
                 className="mb-4 text-sm font-semibold text-[#133a27] caveat-font"
                 style={{
-                  fontSize: '1.25rem',
+                  fontSize: '22px',
                   lineHeight: '1.25rem',
                   fontFamily: "'Caveat', cursive",
                 }}
@@ -274,34 +274,48 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
               </div>
             </section>
 
-            <section className='mobile-margin-10'>
-              <label
-                className="flex flex-col gap-3 text-sm font-semibold text-[#133a27] caveat-font"
-                style={{
-                  fontSize: '1.25rem',
-                  lineHeight: '1.25rem',
-                  fontFamily: "'Caveat', cursive",
-                }}
-              >
-                <span className="caveat-font">Special Notes*</span>
-                <textarea
-                  rows={4}
-                  maxLength={500}
-                  value={specialNotes}
-                  onChange={(event) => setSpecialNotes(event.target.value)}
-                  placeholder="Add any special instructions or notes..."
-                  className="rounded-lg border border-[#d7e3db] px-4 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/40"
-                  style={{ fontSize: '24px' }}
-                />
-              </label>
-              <p className="mt-1 text-xs text-[#6b7f7a]">{specialNotes.length} / 500</p>
-            </section>
+           <section className="mobile-margin-10">
+  <label
+    className="flex flex-col gap-3 text-sm font-semibold text-[#133a27] caveat-font"
+    style={{
+      fontSize: "22px",
+      lineHeight: "1.25rem",
+      fontFamily: "'Caveat', cursive",
+    }}
+  >
+    <span className="caveat-font">Special Notes*</span>
+
+    <textarea
+      rows={6}
+      minLength={500}
+      maxLength={5000}
+      value={specialNotes}
+      onChange={(event) => setSpecialNotes(event.target.value)}
+      placeholder="Add your special moments (minimum 500 characters)..."
+      className={`rounded-lg border px-4 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:outline-none focus:ring-2 ${
+        specialNotes.length < 500
+          ? "border-red-400 focus:ring-red-300"
+          : "border-[#d7e3db] focus:border-[#133a27] focus:ring-[#133a27]/40"
+      }`}
+      style={{ fontSize: "24px", fontFamily: "'Caveat', cursive" }}
+    />
+  </label>
+
+  {/* Character counter + hint */}
+  <p
+    className={`mt-1 text-xs ${
+      specialNotes.length < 500 ? "text-red-500" : "text-[#6b7f7a]"
+    }`}
+  >
+    (Minimum 500 characters required)
+  </p>
+</section>
 
             <section className='mobile-margin-10'>
               <p
                 className="mb-2 text-sm font-semibold text-[#133a27] caveat-font"
                 style={{
-                  fontSize: '1.25rem',
+                  fontSize: '22px',
                   lineHeight: '1.25rem',
                   fontFamily: "'Caveat', cursive",
                 }}
@@ -325,14 +339,14 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
                   </button>
                 ))}
               </div>
-              <p className="mt-3 text-xs text-[#6b7f7a]"style={{fontFamily: "'Caveat', cursive"}}>
+              <p className="mt-3 text-xs text-[#6b7f7a]"style={{fontFamily: "'Caveat', cursive", fontSize:"16px"  }}>
                 Your album will include{' '}
                 <span className="font-semibold text-[#133a27]">{totalPages}</span> total pages
                 (including front and back covers).
               </p>
             </section>
 
-            <label className="flex items-center gap-3 text-sm text-[#133a27]">
+            <label className="flex items-center gap-3 text-sm text-[#133a27]"style={{fontFamily: 'caveat,cursive', fontSize:"22px"  }}>
               <input
                 type="checkbox"
                 className="h-4 w-4 rounded border-[#d7e3db] text-[#133a27] focus:ring-[#133a27]"
@@ -347,11 +361,11 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
               disabled={!isConfirmed || isSubmitting || !isFormValid}
               className="inline-flex items-center justify-center gap-3 rounded-full bg-[#133a27] px-6 sm:px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-[#133a27]/20 transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#133a27] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
             >
-              <span className="caveat-font">{isSubmitting ? 'Saving...' : 'Proceed'}</span>
+              <span className="caveat-font"style={{fontFamily: 'caveat,cursive', fontSize:"16px"  }}>{isSubmitting ? 'Saving...' : 'Proceed'}</span>
               <ArrowRight size={18} />
             </button>
             {!isFormValid && (
-              <p className="text-xs font-semibold text-red-600"style={{fontFamily: "'Caveat', cursive"}}>
+              <p className="text-xs font-semibold text-red-600"style={{fontFamily: "'Caveat', cursive", fontSize:"16px"  }}>
                 Complete the cover photo, album title, color, and font selections to continue.
               </p>
             )}

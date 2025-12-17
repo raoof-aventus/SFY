@@ -26,7 +26,7 @@ type BookPreviewProps = {
 const bookFontFamilyMap: Record<string, string> = {
   Canyon: "'Buffalo', cursive",
   Moon: "'Luna', cursive",
-  Rova: "'Rumba', cursive",
+  // Rova: "'Rumba', cursive",
   Ember: "'Candal', cursive",
 };
 
@@ -43,11 +43,11 @@ const fontPreviewSettings: Record<string, CoverPreviewTypography> = {
     title: { size: '18px', lineHeight: '1.9' },
     subtitle: { size: '14px', lineHeight: '1.5' },
   },
-  Rova: {
-    family: "'Rumba', cursive",
-    title: { size: '26px', lineHeight: '1.25' },
-    subtitle: { size: '20px', lineHeight: '1.9' },
-  },
+  // Rova: {
+  //   family: "'Rumba', cursive",
+  //   title: { size: '26px', lineHeight: '1.25' },
+  //   subtitle: { size: '20px', lineHeight: '1.9' },
+  // },
   Ember: {
     family: "'Candal', cursive",
     title: { size: '28px', lineHeight: '1.2' },
@@ -237,9 +237,9 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
       <div className="flex flex-col items-center gap-6">
         <div
           className="relative overflow-hidden rounded-1xl shadow-2xl border border-black/5 transition-all duration-300 "
-          style={{ backgroundColor: previewCoverColor, width: `16rem`, borderRadius: "2px 25px 25px 2px" }}
+          style={{ backgroundColor: previewCoverColor, width: `18rem`, height: `18rem`,boxSizing: "border-box",}}
         >
-          <div style={{ height: `${previewHeightRem}rem`, width: '65%', margin: '2px auto' }}>
+          <div style={{ height: `${previewHeightRem}rem`, width: '100%', margin: '2px auto' }}>
             {displayRecipientPreview && previewImage ? (
               <img
                 src={previewImage}

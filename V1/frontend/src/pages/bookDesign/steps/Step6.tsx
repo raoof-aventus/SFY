@@ -19,9 +19,9 @@ type Step6Props = {
 };
 
 const IMAGE_REQUIREMENTS: Record<number, { min: number; max: number }> = {
-  20: { min: 20, max: 30 },
-  25: { min: 25, max: 35 },
-  30: { min: 30, max: 40 },
+  20: { min: 10, max: 15 },
+  25: { min: 12, max: 20 },
+  30: { min: 15, max: 25 },
 };
 
 const MIN_ZOOM = 1;
@@ -349,18 +349,18 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
 
   return (
     <section className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-3xl w-full">
-      <h2 className="akuStep1Title mb-3"
+      <h2 className="akuStep1Title mb-3" style={{fontFamily: 'caveat,cursive', fontSize:"26px"}}
       >
         Step 6: Upload Photos
       </h2>
       
 
       <div className="mb-6">
-        <p className="akuStep1subTitle mb-3 text-gray-700"
+        <p className="akuStep1subTitle mb-3 text-gray-700" style={{fontFamily: 'caveat,cursive', fontSize:"22px"}}
         >
           Upload minimum {imageRequirement.min} & up to {imageRequirement.max} photos
         </p>
-        <p className="text-sm mb-4 text-gray-600" style={{ fontFamily: 'cursive' }}>
+        <p className="text-sm mb-4 text-gray-600" style={{ fontFamily: 'caveat,cursive', fontSize:"18px" }}>
           Photos uploaded: {totalPhotos} / {imageRequirement.max}
         </p>
 
@@ -370,10 +370,10 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
           className="w-full border-2 border-dashed border-gray-300 rounded-xl p-10 sm:p-12 text-center transition-all hover:border-[#1a4d3f] hover:bg-gray-50"
         >
           <Upload className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-          <p className="text-lg mb-2" style={{ fontFamily: 'cursive' }}>
+          <p className="text-lg mb-2" style={{ fontFamily: 'caveat,cursive', fontSize:"16px" }}>
             Choose photos
           </p>
-          <p className="text-sm text-gray-500" style={{ fontFamily: 'cursive' }}>
+          <p className="text-sm text-gray-500" style={{ fontFamily: 'caveat,cursive', fontSize:"16px" }}>
             Click to select files
           </p>
         </button>
@@ -383,10 +383,10 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
 
       {existingPhotos.length > 0 && (
         <div className="mb-6">
-          <h3 className="text-lg mb-3" style={{ fontFamily: 'cursive' }}>
+          <h3 className="text-lg mb-3" style={{ fontFamily: 'caveat,cursive', fontSize:"16px" }}>
             Selected Photos
           </h3>
-          <p className="text-sm text-gray-600 mb-3" style={{ fontFamily: 'cursive' }}>
+          <p className="text-sm text-gray-600 mb-3" style={{ fontFamily: 'caveat,cursive', fontSize:"16px"  }}>
             Drag photos to reorder them. The order shown here will be used for the page sequence in your book.
           </p>
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 max-h-64 overflow-y-auto">
@@ -567,7 +567,7 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
           type="button"
           onClick={onBack}
           className="px-6 sm:px-8 py-3 bg-gray-400 text-white rounded-full hover:bg-gray-500 transition-colors"
-          style={{ fontFamily: 'cursive' }}
+          style={{ fontFamily: 'Caveat, cursive', fontSize: '16px'}}
         >
           Back
         </button>
@@ -576,7 +576,7 @@ export function Step6({ orderData, updateOrderData, onNext, onBack }: Step6Props
           onClick={onNext}
           disabled={!canProceed}
           className="px-6 sm:px-8 py-3 bg-[#1a4d3f] text-white rounded-full hover:bg-[#2a5d4f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          style={{ fontFamily: 'cursive' }}
+          style={{fontFamily: 'Caveat, cursive', fontSize: '16px' }}
         >
           Next Step
         </button>

@@ -28,7 +28,9 @@ html, body {
 .theme-btn.theme-btn-one:hover {
     background: #23231e;
 }
-
+.rolex{
+  height: 50px;
+}
 .dropdownlsubmenu{
   button{
      font-size: 14px;
@@ -79,6 +81,7 @@ html, body {
   padding-left: 1rem;
   padding-right: 1rem;
 }
+
 
 /* ================================
    Columns (12 grid)
@@ -1009,7 +1012,7 @@ font-family: Caveat, cursive;
 
 
   font-weight: 700;
-  font-size: 26px;
+  font-size: 22px;
   font-family: 'Caveat', cursive !important;
   margin-bottom: 0.5rem;
   margin-top: 10px;

@@ -52,7 +52,7 @@ type CropPosition = Pick<Area, 'x' | 'y'>;
 
 const clampZoom = (value: number) => Math.min(2, Math.max(0.5, Number(value.toFixed(2))));
 const PAGE_PREVIEW_SIZE = {
-  width: 350,
+  width: 400,
   height: 400,
 } as const;
 

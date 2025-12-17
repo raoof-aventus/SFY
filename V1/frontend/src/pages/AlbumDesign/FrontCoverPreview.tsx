@@ -17,11 +17,11 @@ const fontPreviewSettings: Record<string, CoverPreviewTypography> = {
     title: { size: '16px', lineHeight: '1.65' },
     subtitle: { size: '10px', lineHeight: '1.9' },
   },
-  Rova: {
-    family: "'Rumba', cursive",
-    title: { size: '20px', lineHeight: '1.25' },
-    subtitle: { size: '16px', lineHeight: '1.9' },
-  },
+  // Rova: {
+  //   family: "'Rumba', cursive",
+  //   title: { size: '20px', lineHeight: '1.25' },
+  //   subtitle: { size: '16px', lineHeight: '1.9' },
+  // },
   Ember: {
     family: "'Candal', cursive",
     title: { size: '18px', lineHeight: '1.3' },
@@ -46,7 +46,7 @@ const lightColorSet = new Set(lightCoverFontColors.map((color) => color.trim().t
 const darkColorSet = new Set(darkCoverFontColors.map((color) => color.trim().toLowerCase()));
 
 export const FRONT_COVER_CANVAS_HEIGHT = 400;
-export const FRONT_COVER_CANVAS_WIDTH = 350;
+export const FRONT_COVER_CANVAS_WIDTH = 400;
 
 export type FrontCoverPreviewContent = {
   coverPhoto?: string | null;
@@ -126,7 +126,7 @@ export const FrontCoverPreviewCanvas = ({
         <img src={previewImage} alt="Album preview cover" className="w-full h-56 object-cover sm:h-60" />
       </div>
 
-      <div className=" flex flex-1 flex-col justify-center text-center"style={{marginBottom:'-3rem'}}>
+      <div className=" flex flex-1 flex-col justify-center text-center mt-6">
         <p
           className="italic font-semibold"
           style={{
@@ -153,7 +153,8 @@ export const FrontCoverPreviewCanvas = ({
           className="text-lg font-semibold text-white drop-shadow-sm"
           style={{
             fontFamily: 'Sarabun, sans-serif',
-            fontSize: '16px',
+            fontSize: '14px',
+            justifyContent: "flex-end",
             color: previewTextColor,
           }}
         >

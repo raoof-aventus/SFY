@@ -618,10 +618,10 @@ export function Step7({
         <div className="row align-items-start">
           <div className="col-12 col-md-6 order-md-1 order-2">
             <div className="rounded-3xl border mobile-mt-30 border-[#d7e3db] shadow-sm overflow-hidden bg-white w-100 h-100">
-              <div className="bg-[#0f3a2b] px-6 py-3 text-white font-semibold text-lg">Customer Details</div>
+              <div className="bg-[#0f3a2b] px-6 py-3 text-white font-semibold text-lg"style={{fontFamily: 'Caveat, cursive', fontSize: '26px'}}>Customer Details</div>
               <div className="px-6 py-7 space-y-6  padding-15-mobile">
                 <div className="space-y-4">
-                  <p className="text-xl font-semibold" style={{ fontFamily: 'cursive' }}>
+                  <p className="text-xl font-semibold" style={{ fontFamily: 'caveat,cursive', fontSize:"22px"  }}>
                     Billing Address:
                   </p>
 
@@ -649,7 +649,7 @@ export function Step7({
     <div key={label} className={`${col} mb-3`}>
       <label
         className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]"
-        style={{ fontFamily: 'cursive' }}
+         style={{fontFamily: 'caveat,cursive', fontSize:"18px"  }}
       >
         {label}
       </label>
@@ -660,7 +660,7 @@ export function Step7({
         onChange={(e) => onChange(e.target.value)}
         className="w-full border border-gray-300 rounded-xl px-4 py-2 
                    focus:border-[#1a4d3f] focus:outline-none shadow-sm"
-        style={{ fontFamily: 'cursive' }}
+         style={{fontFamily: 'caveat,cursive', fontSize:"22px"  }}
       />
     </div>
   ))}
@@ -682,7 +682,7 @@ export function Step7({
                       },
                     ].map(({ label, value, onChange }) => (
                       <div key={label}>
-                        <label className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]" style={{ fontFamily: 'cursive' }}>
+                        <label className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]" style={{fontFamily: 'caveat,cursive', fontSize:"18px"  }}>
                           {label}
                         </label>
                         <input
@@ -690,14 +690,14 @@ export function Step7({
                           value={value}
                           onChange={(event) => onChange(event.target.value)}
                           className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:border-[#1a4d3f] focus:outline-none shadow-sm"
-                          style={{ fontFamily: 'cursive' }}
+                          style={{fontFamily: 'caveat,cursive', fontSize:"18px"  }}
                         />
                       </div>
                     ))}
                   </div>
 
                   <div>
-                    <label className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]" style={{ fontFamily: 'cursive' }}>
+                    <label className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]" style={{fontFamily: 'caveat,cursive', fontSize:"18px"  }}>
                       Pincode*
                     </label>
                     <input
@@ -710,7 +710,7 @@ export function Step7({
                   </div>
 
                   <div>
-                    <label className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]" style={{ fontFamily: 'cursive' }}>
+                    <label className="block text-sm mb-2 uppercase tracking-wider text-[#233e37]" style={{fontFamily: 'caveat,cursive', fontSize:"18px"  }}>
                       Address*
                     </label>
                     <textarea
@@ -858,7 +858,7 @@ export function Step7({
                   </div>
                 )}
 
-                <div className="rounded-2xl border border-[#d7e3db] bg-[#f4efdc] p-4 text-sm text-[#1a4d3f] space-y-2" style={{ fontFamily: 'cursive' }}>
+                <div className="rounded-2xl border border-[#d7e3db] bg-[#f4efdc] p-4 text-sm text-[#1a4d3f] space-y-2" style={{ fontFamily: 'caveat,cursive', fontSize:"16px"   }}>
                   <p>
                     Subtotal for {selectedPages} pages: <span className="font-semibold">{formatCurrency(subtotalAmount)}</span>
                   </p>
@@ -868,12 +868,12 @@ export function Step7({
                       <span className="font-semibold text-green-600">-{formatCurrency(discountAmount)}</span>
                     </p>
                   ) : (
-                    <p className="promocodeContent">Use promo code {FIRST_ORDER_PROMO_CODE} for 10% off your first storybook order.</p>
+                    <p className="promocodeContent"style={{fontFamily: 'caveat,cursive', fontSize:"18px"  }}>Use promo code {FIRST_ORDER_PROMO_CODE} for 10% off your first storybook order.</p>
                   )}
-                  <p>
-                    Payable today: <span className="font-semibold">{formatCurrency(payableAmount)}</span>
+                  <p className=''style={{fontFamily: 'caveat,cursive', fontSize:"18px"  }}>
+                    Payable today: <span className="font-semibold" style={{ fontFamily: 'caveat,cursive', fontSize:"18px" }}>{formatCurrency(payableAmount)}</span>
                   </p>
-                  <p className="text-xs text-[#416b5f]">
+                  <p className="text-xs text-[#416b5f]"style={{fontFamily: 'caveat,cursive', fontSize:"16px"  }}>
                     Need more pages? Each additional page is {formatCurrency(ADDITIONAL_PAGE_PRICE)} beyond your selected package.
                   </p>
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -890,7 +890,7 @@ export function Step7({
                       disabled={isApplyingPromo}
                       className={`rounded-full px-4 py-2 text-sm font-semibold text-white transition ${
                         isApplyingPromo ? 'bg-[#1a4d3f]/70 cursor-not-allowed' : 'bg-[#1a4d3f] hover:bg-[#2a5d4f]'
-                      }`}
+                      }`}style={{fontFamily: 'caveat,cursive', fontSize:"22px"  }}
                     >
                       {isApplyingPromo ? 'Checking...' : 'Apply'}
                     </button>
@@ -908,13 +908,13 @@ export function Step7({
                       {promoMessage}
                     </p>
                   )}
-                  <p className="text-xs text-[#416b5f]">
+                <p className="text-xs text-[#416b5f]"style={{fontFamily: 'caveat,cursive', fontSize:"16px"}}>
                     Upload between {imageRequirement.min} and {imageRequirement.max} images.
                   </p>
                 </div>
 
                 {orderData.paymentMethod === 'ONLINE' && (
-                  <p className="text-sm text-[#133a27]" style={{ fontFamily: 'cursive' }}>
+                  <p className="text-sm text-[#133a27]" style={{ fontFamily: 'caveat,cursive', fontSize:"16px" }}>
                     Total payable via Razorpay: {formatCurrency(payableAmount)}.
                   </p>
                 )}
@@ -936,7 +936,7 @@ export function Step7({
                     type="button"
                     onClick={onBack}
                     className="px-6 sm:px-8 py-3 border border-gray-300 text-[#1a4d3f] rounded-full hover:bg-gray-50 transition-colors"
-                    style={{ fontFamily: 'cursive' }}
+                    style={{ fontFamily: 'caveat,cursive', fontSize:"16px"  }}
                   >
                     Back
                   </button>
@@ -945,7 +945,7 @@ export function Step7({
                     onClick={handleSubmit}
                     disabled={!canProceed || isSubmitting}
                     className="px-6 sm:px-8 py-3 bg-[#1a4d3f] text-white rounded-full hover:bg-[#2a5d4f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    style={{ fontFamily: 'cursive' }}
+                    style={{ fontFamily: 'caveat,cursive', fontSize:"16px"  }}
                   >
                     {submitLabel}
                   </button>
@@ -957,8 +957,8 @@ export function Step7({
           <div className="col-12 col-md-6 order-md-2 order-1">
             <div className="w-100 ">
               <div className="rounded-3xl border border-[#d7e3db] shadow-sm overflow-hidden bg-white">
-                <div className="bg-[#0f3a2b] px-6 py-3 text-white font-semibold text-lg">Customer Details</div>
-                <div className="px-6 py-6 space-y-4 text-sm text-[#1b4036]" style={{ fontFamily: 'cursive' }}>
+                <div className="bg-[#0f3a2b] px-6 py-3 text-white font-semibold text-lg"style={{fontFamily: 'Caveat, cursive', fontSize: '26px'}}>Customer Details</div>
+                <div className="px-6 py-6 space-y-4 text-sm text-[#1b4036]" style={{ fontFamily: 'caveat,cursive', fontSize:"22px"  }}>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
                     {summaryFields.map(({ label, value }) => (
                       <div key={label} className="flex flex-col1 sm:flex-row sm:items-center sm:gap-2">
@@ -969,7 +969,7 @@ export function Step7({
                   </div>
                   <hr className="border-dashed border-[#d3e1d5]" />
                   <div>
-                    <p className="text-base font-semibold mb-2">Description:</p>
+                    <p className="text-base font-semibold mb-2"style={{fontFamily: 'caveat,cursive', fontSize:"22px" }}>Description:</p>
                     <p className="text-sm leading-relaxed text-[#2f4c40] max-h-48 overflow-y-auto whitespace-pre-wrap break-words">
                       {descriptionText}
                     </p>
@@ -978,7 +978,7 @@ export function Step7({
                {hasQuestionnaireAnswers && (
                 <div className="rounded-3xl border border-[#d7e3db] shadow-sm overflow-hidden">
                   <div className="bg-[#0f3a2b] px-6 py-3 text-white font-semibold text-lg">Review Your Answers</div>
-                  <div className="px-6 py-6 space-y-4 text-sm text-[#1b4036]" style={{ fontFamily: 'cursive' }}>
+                  <div className="px-6 py-6 space-y-4 text-sm text-[#1b4036]" style={{ fontFamily: 'caveat,cursive', fontSize:"16px"  }}>
                     {questionnaireAnswers?.answers.map((entry) => (
                       <div
                         key={entry.id}
@@ -995,10 +995,10 @@ export function Step7({
               
 
               <div className="rounded-3xl border border-[#d7e3db] shadow-sm overflow-hidden bg-white mt-4">
-                <div className="bg-[#0f3a2b] px-6 py-3 text-white font-semibold text-lg">Uploaded Photos</div>
+                <div className="bg-[#0f3a2b] px-6 py-3 text-white font-semibold text-lg"style={{fontFamily: 'caveat,cursive', fontSize:"22px" }}>Uploaded Photos</div>
                 <div className="px-6 py-5 padding-15-mobile">
                   {photosToShow.length === 0 ? (
-                    <p className="text-sm text-[#365842]" style={{ fontFamily: 'cursive' }}>
+                    <p className="text-sm text-[#365842]" style={{ fontFamily: 'caveat,cursive', fontSize:"16px"  }}>
                       Upload photos earlier in the flow to see them here once they are ready.
                     </p>
                   ) : (

@@ -31,10 +31,10 @@ export const fontOptions: FontOption[] = [
     label: 'Moon',
     fontFamily: "'Luna', cursive",
   },
-  {
-    label: 'Rova',
-    fontFamily: "'Rumba', cursive",
-  },
+  // {
+  //   label: 'Rova',
+  //   fontFamily: "'Rumba', cursive",
+  // },
   {
     label: 'Ember',
     fontFamily: "'Candal', cursive",
