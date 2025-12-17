@@ -66,10 +66,23 @@ const clonePage = (page: AlbumPage): AlbumPage => ({
   slots: page.slots.map(cloneSlot),
 });
 
+const ensureCoverOrder = (pages: AlbumPage[]): AlbumPage[] => {
+  const backCover = pages.find((page) => page.id === BACK_COVER_PAGE_ID);
+  const frontCover = pages.find((page) => page.id === FRONT_COVER_PAGE_ID);
+  const interiorPages = pages.filter(
+    (page) => page.id !== BACK_COVER_PAGE_ID && page.id !== FRONT_COVER_PAGE_ID
+  );
+  const ordered: AlbumPage[] = [];
+  if (backCover) ordered.push(backCover);
+  if (frontCover) ordered.push(frontCover);
+  ordered.push(...interiorPages);
+  return ordered;
+};
+
 const cloneBuilderState = (state: BuilderState): BuilderState => ({
   zoom: state.zoom,
   activePageId: state.activePageId,
-  pages: state.pages.map(clonePage),
+  pages: ensureCoverOrder(state.pages.map(clonePage)),
 });
 
 const refreshPageNames = (pages: AlbumPage[]): AlbumPage[] => {
@@ -128,7 +141,7 @@ export const DesignAlbumStep3 = ({
   const { coverInfo, photos, addPhotos, removePhoto, replacePhoto, updateCoverInfo } = useDesignAlbum();
   const replacementInputRef = useRef<HTMLInputElement | null>(null);
   const initialInteriorCount = Math.max(2, getTotalPages(coverInfo.selectedPages) - 2);
-  const maxPages = getTotalPages(coverInfo.selectedPages);
+  const packagePages = getTotalPages(coverInfo.selectedPages);
 
   const [builderState, setBuilderState] = useState<BuilderState>(() => {
     if (initialState) {
@@ -327,7 +340,8 @@ export const DesignAlbumStep3 = ({
       }
 
       const draft = cloneBuilderState(current);
-      const basePages = draft.pages.filter((page) => page.id === BACK_COVER_PAGE_ID || page.id === FRONT_COVER_PAGE_ID);
+      const backCover = draft.pages.find((page) => page.id === BACK_COVER_PAGE_ID);
+      const frontCover = draft.pages.find((page) => page.id === FRONT_COVER_PAGE_ID);
       const interiorPages = draft.pages.filter((page) => page.id !== BACK_COVER_PAGE_ID && page.id !== FRONT_COVER_PAGE_ID);
 
       if (desiredInterior > interiorPages.length) {
@@ -340,7 +354,8 @@ export const DesignAlbumStep3 = ({
         interiorPages.splice(desiredInterior);
       }
 
-      const nextPages = refreshPageNames([...basePages.slice(0, 1), ...interiorPages, ...basePages.slice(1)]);
+      const orderedBase = [backCover, frontCover].filter(Boolean) as AlbumPage[];
+      const nextPages = refreshPageNames([...orderedBase, ...interiorPages]);
       draft.pages = nextPages;
       if (!draft.pages.some((page) => page.id === draft.activePageId)) {
         draft.activePageId = draft.pages[0]?.id ?? '';
@@ -808,7 +823,24 @@ export const DesignAlbumStep3 = ({
       return;
     }
     commit((draft) => {
-      draft.pages = draft.pages.filter((page) => page.id !== pageId);
+      const targetIndex = draft.pages.findIndex((page) => page.id === pageId);
+      if (targetIndex < 2) {
+        return;
+      }
+      const interiorStart = Math.max(2, targetIndex - (targetIndex % 2 === 0 ? 0 : 1));
+      const removableIds = new Set<string>();
+      const firstRemovable = draft.pages[interiorStart];
+      if (firstRemovable && interiorStart >= 2) {
+        removableIds.add(firstRemovable.id);
+        const secondRemovable = draft.pages[interiorStart + 1];
+        if (secondRemovable) {
+          removableIds.add(secondRemovable.id);
+        }
+      }
+      if (removableIds.size === 0) {
+        return;
+      }
+      draft.pages = draft.pages.filter((page) => !removableIds.has(page.id));
       draft.pages = refreshPageNames(draft.pages);
       if (!draft.pages.some((page) => page.id === draft.activePageId)) {
         draft.activePageId = draft.pages[0]?.id ?? '';
@@ -953,7 +985,8 @@ export const DesignAlbumStep3 = ({
           onReorder={handleReorderPages}
           onAddPage={handleAddPage}
           onDeletePage={handleDeletePage}
-          maxPages={maxPages}
+          packagePages={packagePages}
+          frontCoverPreview={frontCoverPreview}
         />
       )}
 
