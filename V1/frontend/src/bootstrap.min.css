@@ -67,6 +67,12 @@ html, body {
 
 @media (min-width: 1200px){ .container { max-width: 1320px; } }
 
+
+.preview-canvas {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
 /* ================================
    Row
 ================================ */

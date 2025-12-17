@@ -67,7 +67,6 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
       const slotsForPreview: (AlbumSlot | null)[] =
         page.slots.length > 0 ? page.slots : Array.from({ length: template.slotCount }, () => null);
       const isFrontCover = page.id === 'front-cover';
-      const isBackCover = page.id === 'back-cover';
       const previewWidth = PREVIEW_FIXED_SIZE;
       const previewHeight = PREVIEW_FIXED_SIZE;
       const previewContainerClasses = [
@@ -106,12 +105,8 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
                   height={PREVIEW_FIXED_SIZE}
                   className="step4-preview__cover-canvas"
                 />
-              ) : isBackCover ? (
-                <div className="flex h-full w-full items-center justify-center rounded-2xl border-2 border-dashed border-[#d7e3db] bg-[#f9f6f0] text-center text-[11px] text-[#6b7f7a] px-4">
-                  Back cover prints blank by design.
-                </div>
               ) : (
-                <div className={`grid h-full w-full ${template.canvasClass}`}>
+                <div className={`grid h-full w-full ${template.canvasClass}`} style={{ backgroundColor: page.background || '#ffffff' }}>
                   {slotsForPreview.map((slot, slotIndex) => {
                     const photoUrl = slot?.imageId ? photoLookup.get(slot.imageId) : undefined;
                     return (

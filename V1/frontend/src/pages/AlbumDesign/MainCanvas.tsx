@@ -451,13 +451,18 @@ export default function MainCanvas({
   const renderLockedBackCover = (backgroundColor: string) => (
     <div className="flex flex-col items-center" style={{ width: PAGE_PREVIEW_SIZE.width }}>
       <div
-        className="w-full h-full rounded-1xl border border-white/40 shadow-inner flex flex-col items-center justify-center text-center px-6"
-        style={{ width: PAGE_PREVIEW_SIZE.width, height: PAGE_PREVIEW_SIZE.height, backgroundColor, justifyContent:'end' }}
+        className="w-full h-full rounded-1xl border border-white/40 shadow-inner flex flex-col items-center justify-end  px-6 preview-canvas"
+        style={{ width: PAGE_PREVIEW_SIZE.width, height: PAGE_PREVIEW_SIZE.height, backgroundColor}}
       >
-        <p className="text-lg font-semibold text-white drop-shadow-sm"style={{fontFamily: "Sarabun, sans-serif",
-  fontSize: "16px",
-  color: "rgba(4, 4, 4, 1)",
-  }}>Storiesforyou</p>
+        <p className="text-lg font-semibold mb-4"
+  style={{
+    fontFamily: "Sarabun, sans-serif",
+    fontSize: "16px",
+    color: "rgba(4, 4, 4, 1)",
+  }}
+>
+  Storiesforyou
+</p>
         
       </div>
       <p className="mt-3 text-sm font-medium text-gray-600">Back Cover (locked)</p>
