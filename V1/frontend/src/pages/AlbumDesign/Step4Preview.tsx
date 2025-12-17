@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Image as ImageIcon, LayoutGrid, ShoppingCart
 import { BuilderState, AlbumPage, AlbumSlot, getLayoutTemplate } from './layouts';
 import { useDesignAlbum } from '../../context/DesignAlbumContext';
 import { calculateAlbumPrice } from './pricing';
-import { FrontCoverPreviewCanvas, FRONT_COVER_CANVAS_HEIGHT, FRONT_COVER_CANVAS_WIDTH } from './FrontCoverPreview';
+import { FrontCoverPreviewCanvas } from './FrontCoverPreview';
 import type { FrontCoverPreviewContent } from './FrontCoverPreview';
 import './Step4Preview.css';
 
@@ -23,9 +23,8 @@ type Step4PreviewProps = {
   onProceedToCart: () => void;
 };
 
-const clampZoom = (value: number) => Math.min(2, Math.max(0.6, Number(value.toFixed(2))));
-const PAGE_PREVIEW_WIDTH = 400;
-const PAGE_PREVIEW_HEIGHT = 400;
+const PREVIEW_FIXED_SIZE = 400;
+const clampZoom = (value: number) => Math.min(1, Math.max(0.5, Number(value.toFixed(2))));
 
 const getPageLabel = (index: number) => {
   if (index === 0) return 'Back Cover';
@@ -69,8 +68,8 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
         page.slots.length > 0 ? page.slots : Array.from({ length: template.slotCount }, () => null);
       const isFrontCover = page.id === 'front-cover';
       const isBackCover = page.id === 'back-cover';
-      const previewWidth = isFrontCover ? FRONT_COVER_CANVAS_WIDTH : PAGE_PREVIEW_WIDTH;
-      const previewHeight = isFrontCover ? FRONT_COVER_CANVAS_HEIGHT : PAGE_PREVIEW_HEIGHT;
+      const previewWidth = PREVIEW_FIXED_SIZE;
+      const previewHeight = PREVIEW_FIXED_SIZE;
       const previewContainerClasses = [
         'relative rounded-2xl flex items-center justify-center',
         isFrontCover ? 'bg-transparent p-0' : 'border border-[#d7e3db] bg-white p-1',
@@ -103,8 +102,8 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
                   coverColor={frontCoverPreview.coverColor}
                   coverPhoto={frontCoverPreview.coverPhoto}
                   fontOption={frontCoverPreview.fontOption}
-                  width={FRONT_COVER_CANVAS_WIDTH}
-                  height={FRONT_COVER_CANVAS_HEIGHT}
+                  width={PREVIEW_FIXED_SIZE}
+                  height={PREVIEW_FIXED_SIZE}
                   className="step4-preview__cover-canvas"
                 />
               ) : isBackCover ? (
@@ -112,7 +111,7 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
                   Back cover prints blank by design.
                 </div>
               ) : (
-                <div className={`grid h-full w-full ${template.canvasClass} max-w-[200px] max-h-[233px]`}>
+                <div className={`grid h-full w-full ${template.canvasClass}`}>
                   {slotsForPreview.map((slot, slotIndex) => {
                     const photoUrl = slot?.imageId ? photoLookup.get(slot.imageId) : undefined;
                     return (
@@ -334,4 +333,3 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
     </main>
   );
 }
-
