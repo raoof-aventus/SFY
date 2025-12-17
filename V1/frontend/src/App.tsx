@@ -703,6 +703,7 @@ function AppContent() {
                         spaceBetween={20}
                         slidesPerView={1}
                         breakpoints={{
+                          0: { slidesPerView: 2, spaceBetween: 2 },
                           640: { slidesPerView: 2, spaceBetween: 28 },
                           1024: { slidesPerView: 3, spaceBetween: 20 },
                           1280: { slidesPerView: 4, spaceBetween: 30 },

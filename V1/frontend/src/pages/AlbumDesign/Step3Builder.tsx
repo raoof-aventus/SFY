@@ -796,11 +796,9 @@ export const DesignAlbumStep3 = ({
 
   const handleAddPage = () => {
     commit((draft) => {
-      if (draft.pages.length >= maxPages) {
-        return;
-      }
       const nextNumber = Math.max(1, draft.pages.length - 1);
       draft.pages.push(createBlankPage(nextNumber));
+      draft.pages.push(createBlankPage(nextNumber + 1));
       draft.pages = refreshPageNames(draft.pages);
     });
   };

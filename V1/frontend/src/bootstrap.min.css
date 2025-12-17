@@ -156,7 +156,7 @@ html, body {
 
   /* 4️⃣ Safe scale for mobile */
   .main-canvas-wrapper [style*="transform: scale"] {
-    transform: scale(0.85) !important;
+    /* transform: scale(0.85) !important; */
     transform-origin: center top !important;
   }
 }

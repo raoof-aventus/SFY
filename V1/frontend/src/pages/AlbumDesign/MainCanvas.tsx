@@ -191,6 +191,8 @@ export default function MainCanvas({
     const isSwapSource = swapSource?.pageId === page.id && swapSource.slotId === slot.id;
     const offsetX = slot.offsetX ?? 0;
     const offsetY = slot.offsetY ?? 0;
+    const objectPositionX = Math.max(0, Math.min(100, 50 + offsetX * 100));
+    const objectPositionY = Math.max(0, Math.min(100, 50 + offsetY * 100));
     const isCropOpen = activeCropSlotId === slot.id && Boolean(assignedImage);
     const slotClasses = [
       'relative group flex items-center justify-center rounded-1xl border-2 bg-white/80  text-sm text-gray-500 transition overflow-hidden',
@@ -317,7 +319,8 @@ export default function MainCanvas({
                   alt={assignedImage.originalFileName || assignedImage.file?.name || 'Selected photo'}
                   className="h-full w-full rounded-lg object-cover pointer-events-none"
                   style={{
-                    transform: `translate(${offsetX * 100}%, ${offsetY * 100}%) scale(${slot.zoom}) rotate(${rotation}deg)`,
+                    transform: `scale(${slot.zoom}) rotate(${rotation}deg)`,
+                    objectPosition: `${objectPositionX}% ${objectPositionY}%`,
                   }}
                 />
               )}
@@ -444,7 +447,7 @@ export default function MainCanvas({
       <div className="flex flex-col items-center" style={{ width: PAGE_PREVIEW_SIZE.width }}>
         <div className="shadow-1xl rounded-1xl p-4 sm:p-5 relative border border-white/40 overflow-hidden" style={pageStyle}>
           <div className={`flex h-full flex-col ${hasCaption ? 'gap-3' : ''}`}>
-            <div className={`grid flex-1 ${template.canvasClass}`}>{page.slots.map((slot, slotIndex) => renderSlot(page, slot, slotIndex))}</div>
+            <div className={`grid flex-1 min-h-0 ${template.canvasClass}`}>{page.slots.map((slot, slotIndex) => renderSlot(page, slot, slotIndex))}</div>
             {hasCaption && (
               <p className={`shrink-0 text-center font-medium text-gray-700 break-words px-2 ${captionSizeClass}`}>
                 {captionText}
@@ -528,5 +531,3 @@ export default function MainCanvas({
     </div>
   );
 }
-
-
