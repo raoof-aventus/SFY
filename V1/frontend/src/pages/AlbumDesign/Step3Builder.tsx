@@ -909,79 +909,72 @@ export const DesignAlbumStep3 = ({
         canRedo={canRedo}
       />
 
-      <div className="step-builder-wrapper flex flex-1 overflow-hidden flex-col xl:flex-row min-h-0">
-        <div className='row'>
+      <div className="step-builder-wrapper flex flex-1 min-h-0 flex-col">
+        <div className="flex flex-1 flex-col min-h-0 lg:flex-row">
+          <div className="flex flex-col w-full border-b border-gray-200 lg:border-b-0 lg:border-r lg:w-[20rem]">
+            <LeftSidebar
+              images={sidebarImages}
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
+              onUpload={handleSidebarUpload}
+              onDeleteImage={handleDeletePhoto}
+              onAutoFill={handleAutoFill}
+              uploadProgress={uploadProgress}
+              onReplaceImage={handleReplaceRequest}
+              className="h-full w-full"
+            />
+          </div>
 
-        <div className='col-md-3 akup0'>
+          <div className="flex flex-1 flex-col min-h-0 px-4 py-4 lg:px-10 lg:py-0">
+            <div className="flex-1 min-h-0">
+              <MainCanvas
+                pages={builderState.pages}
+                currentPageIndex={activeIndex}
+                zoom={builderState.zoom}
+                onZoomChange={handleZoomChange}
+                onUndo={handleUndo}
+                onRedo={handleRedo}
+                canUndo={canUndo}
+                canRedo={canRedo}
+                photos={photos}
+                selectedSlotId={selectedSlotId}
+                onSelectSlot={setSelectedSlotId}
+                onClearSlot={handleClearSlot}
+                onDropImage={handleDropImage}
+                onSetActivePage={handleSetActivePageId}
+                onRotateSlot={handleRotateSlot}
+                onSwapSlots={handleSwapSlots}
+                onCropSlot={handleSlotCropChange}
+                frontCoverPreview={frontCoverPreview}
+              />
+            </div>
 
-        
-        <LeftSidebar
-          images={sidebarImages}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-          onUpload={handleSidebarUpload}
-          onDeleteImage={handleDeletePhoto}
-          onAutoFill={handleAutoFill}
-          uploadProgress={uploadProgress}
-          onReplaceImage={handleReplaceRequest}
-          className="w-full lg:flex-shrink-0 border-b lg:border-b-0 lg:border-r border-gray-200"
-          
-        />
+            <div className="mt-4">
+              <PageNavigation
+                pages={builderState.pages}
+                photos={photos}
+                frontCoverPreview={frontCoverPreview}
+                currentIndex={activeIndex}
+                onPageChange={handlePageChange}
+                onOrganizePages={() => setIsOrganizeOpen(true)}
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col w-full border-t border-gray-200 lg:border-t-0 lg:border-l lg:w-[24rem]">
+            <RightSidebar
+              page={activePage}
+              selectedSlotId={selectedSlotId}
+              onSlotZoomChange={handleSlotZoomChange}
+              onTextChange={handleTextChange}
+              onLayoutChange={handleLayoutChange}
+              onBackgroundChange={handleBackgroundChange}
+              className="h-full w-full"
+              isLocked={isActivePageLocked}
+              lockedCopy={lockedSidebarCopy}
+            />
+          </div>
         </div>
-
-<div className="col-md-7 akup0">
-        <div className="flex-1 flex flex-col min-h-0">
-          <MainCanvas
-            pages={builderState.pages}
-            currentPageIndex={activeIndex}
-            zoom={builderState.zoom}
-            onZoomChange={handleZoomChange}
-            onUndo={handleUndo}
-            onRedo={handleRedo}
-            canUndo={canUndo}
-            canRedo={canRedo}
-            photos={photos}
-            selectedSlotId={selectedSlotId}
-            onSelectSlot={setSelectedSlotId}
-            onClearSlot={handleClearSlot}
-            onDropImage={handleDropImage}
-            onSetActivePage={handleSetActivePageId}
-            onRotateSlot={handleRotateSlot}
-            onSwapSlots={handleSwapSlots}
-            onCropSlot={handleSlotCropChange}
-            frontCoverPreview={frontCoverPreview}
-          />
-
-          <PageNavigation
-            pages={builderState.pages}
-            photos={photos}
-            frontCoverPreview={frontCoverPreview}
-            currentIndex={activeIndex}
-            onPageChange={handlePageChange}
-            onOrganizePages={() => setIsOrganizeOpen(true)}
-          />
-        </div>
-        </div>
-
-        <div className="col-md-2 akup0">
-
-        <RightSidebar
-          page={activePage}
-          selectedSlotId={selectedSlotId}
-          onSlotZoomChange={handleSlotZoomChange}
-          onTextChange={handleTextChange}
-          onLayoutChange={handleLayoutChange}
-          onBackgroundChange={handleBackgroundChange}
-          className=" lg:flex-shrink-0 border-t lg:border-t-0 lg:border-l border-gray-200"
-          isLocked={isActivePageLocked}
-          lockedCopy={lockedSidebarCopy}
-          
-        />
-        </div>
-        </div>
-
-
-
       </div>
 
       {isOrganizeOpen && (
