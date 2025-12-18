@@ -567,7 +567,7 @@ export default function MainCanvas({
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-7 flex items-center justify-center">
+      <div className="flex-1 overflow-auto py-4 sm:p-6 lg:p-7 flex items-center justify-center">
         <div
           className="flex items-center md:items-start flex-col md:flex-row gap-4 md:gap-6 lg:gap-7"
           style={{ transform: `scale(${zoom})`, transformOrigin: 'center' }}

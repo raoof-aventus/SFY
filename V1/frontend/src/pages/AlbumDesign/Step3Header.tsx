@@ -126,7 +126,7 @@ export default function Step3Header({
           {/* EXIT */}
           <button
             onClick={onExit}
-            className="hover:bg-gray-100 flex items-center gap-2 rounded-lg transition-colors lg:hidden"
+            className="hover:bg-gray-100 flex items-center gap-2 rounded-lg transition-colors 2xl:hidden"
             title="Exit"
             type="button"
           >
