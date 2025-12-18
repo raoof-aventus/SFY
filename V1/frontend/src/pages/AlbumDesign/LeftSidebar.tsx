@@ -66,10 +66,10 @@ export default function LeftSidebar({
     <div className={`flex h-full flex-col bg-white left-sidebar ${className ?? ''}`} style={style}>
       <div className={`p-4 pb-0 md:!pb-4 ${images?.length > 0 ? 'border-b border-gray-200' : ''}`}>
         {/* Upload and Image grid */}
-        <div className="flex items-center justify-between mb-4">          
-          <span className="hidden xl:inline-flex text-sm font-medium">Upload</span>
-          <div className='xl:hidden'>
-            <label className="flex items-center bg-gray-200 px-8 py-2 rounded-md gap-3 text-sm cursor-pointer">
+        <div className="flex md:flex-col-reverse gap-5 2xl:gap-0 2xl:flex-row 2xl:items-center justify-between mb-4">          
+          <span className="hidden 2xl:inline-flex text-sm font-medium">Upload</span>
+          <div className='2xl:hidden'>
+            <label className="flex w-fit mx-auto items-center bg-gray-200 px-8 xl:px-[70px] py-2 rounded-md gap-3 text-sm cursor-pointer">
               <Upload className="w-5 h-5 mx-auto" />
               <span className='inline-block'>Upload Images</span>
               <input
@@ -81,7 +81,7 @@ export default function LeftSidebar({
               />
             </label>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex justify-end items-center gap-1">
             <button
               onClick={onAutoFill}
               className="p-1.5 hover:bg-gray-100 rounded transition-colors"
@@ -103,7 +103,7 @@ export default function LeftSidebar({
             <button
               onClick={() => onViewModeChange('small')}
               className={`p-1.5 hidden
-                 xl:block rounded transition-colors ${
+                 2xl:block rounded transition-colors ${
                 viewMode === 'small' ? 'bg-gray-800 text-white' : 'hover:bg-gray-100'
               }`}
               title="Small Icons"
@@ -126,7 +126,7 @@ export default function LeftSidebar({
         
         {/* Drag and drop images or browse files */}
         <div
-          className={`hidden xl:block border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+          className={`hidden 2xl:block border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
             isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300'
           }`}
           onDragOver={handleDragOver}

@@ -107,7 +107,7 @@ export default function RightSidebar({
 
   if (isLocked) {
     return (
-      <div className={`bg-white hidden xl:flex flex-col h-full ${className ?? 'w-80 border-l border-gray-200'}`} style={style}>
+      <div className={`bg-white hidden 2xl:flex flex-col h-full ${className ?? 'w-80 border-l border-gray-200'}`} style={style}>
         <div className="p-2 space-y-3">
           <p className="text-base font-semibold text-gray-800">{lockedCopy?.title ?? 'Editing locked'}</p>
           <p className="text-sm text-gray-600">
@@ -352,7 +352,7 @@ export default function RightSidebar({
       {/* ============================
             MOBILE: sticky nav (editable)
          ============================ */}
-      <div className="xl:hidden">
+      <div className="2xl:hidden">
 
         {isNavMinimized ? (
           <button
