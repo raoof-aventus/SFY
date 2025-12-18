@@ -106,21 +106,25 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
           
           <p className="max-w-2xl text-sm text-slate-100 sm:text-base">{hero.description}</p>
           <div className="d-flex gap-3 align-items-center flex-wrap design-btn-mobile">
-  <a
-    className="theme-btn w-100 w-md-auto"
-    href="/design/book"
-    data-aos="zoom-in"
-  >
-    Design Your Book <i className="fa fa-arrow-right"></i>
-  </a>
-
-  <a
+    <div className="flex w-full flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
+            <button
+              type="button"
+              onClick={onPrimaryCta}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-transparent bg-[#23231e] px-6 py-3 text-base font-medium capitalize text-white shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[#2f2f29] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#23231e] sm:w-auto sm:px-8 sm:py-3.5"
+            >
+              {hero.primaryCtaLabel}
+              <ArrowRight size={18} />
+            </button>
+             <a
     className="theme-btn theme-btn-one w-100 w-md-auto"
     href="/design"
     data-aos="zoom-in"
   >
     Design Your Album <i className="fa fa-arrow-right"></i>
   </a>
+          </div>
+
+ 
 </div>
 
         </div>
