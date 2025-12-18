@@ -1,9 +1,11 @@
-import { memo, useMemo, useState } from 'react';
-import { AlertTriangle, GripVertical, Plus, Trash2, X } from 'lucide-react';
-import { AlbumPage, AlbumSlot, getLayoutTemplate } from './layouts';
+import { useMemo, useState } from 'react';
+import { GripVertical, Plus, Trash2, X } from 'lucide-react';
+import { AlbumPage } from './layouts';
 import { ALBUM_ADDITIONAL_PAGE_PRICE } from './pricing';
+import { PAGE_PREVIEW_DIMENSION, SharedPagePreview } from './PagePreviewTile';
 import type { FrontCoverPreviewContent } from './FrontCoverPreview';
 import { SelectedPhoto } from '../../context/DesignAlbumContext';
+import './OrganizePages.css';
 
 type OrganizePagesProps = {
   pages: AlbumPage[];
@@ -24,118 +26,6 @@ const getPageLabel = (index: number) => {
 
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
-
-const renderSlotPreview = (
-  slot: AlbumSlot,
-  slotIndex: number,
-  previewSlotClassNames: string[] | undefined,
-  photoMap: Map<string, SelectedPhoto>,
-  fullScreen?: boolean
-) => {
-  const baseClass = previewSlotClassNames?.[slotIndex] ?? '';
-  const sizingClass = fullScreen ? 'w-full h-full' : '';
-  const placeholderClasses = `flex flex-col items-center justify-center gap-1 rounded-sm border border-dashed text-[10px] uppercase tracking-wide ${baseClass} ${sizingClass}`;
-
-  if (!slot.imageId) {
-    return (
-      <div
-        key={slot.id ?? `slot-${slotIndex}`}
-        className={`${placeholderClasses} bg-gray-50 border-gray-300 text-gray-400`}
-      >
-        <AlertTriangle className="w-3.5 h-3.5 text-gray-400" />
-        <span>Empty</span>
-      </div>
-    );
-  }
-  const photo = photoMap.get(slot.imageId);
-  if (!photo) {
-    return (
-      <div
-        key={slot.id ?? `slot-${slotIndex}`}
-        className={`${placeholderClasses} bg-amber-50 border-amber-300 text-amber-600`}
-      >
-        <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
-        <span>Missing</span>
-      </div>
-    );
-  }
-  return (
-    <div key={slot.id ?? `slot-${slotIndex}`} className={`rounded-sm overflow-hidden ${baseClass} ${sizingClass}`}>
-      <img src={photo.url} alt={photo.originalFileName || photo.file?.name || 'Uploaded photo'} className="w-full h-full object-cover" />
-    </div>
-  );
-};
-
-type PagePreviewProps = {
-  page: AlbumPage;
-  photoMap: Map<string, SelectedPhoto>;
-  frontCoverPreview: FrontCoverPreviewContent;
-};
-
-const PagePreview = memo(
-  ({ page, photoMap, frontCoverPreview }: PagePreviewProps) => {
-    const previewImage = frontCoverPreview.coverPhoto || '/placeholder.jpg';
-    const coverTitle = frontCoverPreview.albumTitle || 'Stories For You';
-    const coverSubtitle = frontCoverPreview.albumSubtitle || '2025 Edition';
-    const coverBgColor = frontCoverPreview.coverColor;
-    const coverFont = frontCoverPreview.fontOption?.fontFamily || 'serif';
-    if (page.id === 'front-cover') {
-      return (
-        <div className="w-full h-full flex flex-col rounded-3xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-          <div className="h-[60%] w-full overflow-hidden bg-gray-100">
-            <img src={previewImage} alt="Cover preview" className="w-full h-full object-cover" />
-          </div>
-          <div
-            className="flex-1 px-2 py-1 flex flex-col items-center justify-center text-center"
-            style={{ backgroundColor: coverBgColor, fontFamily: coverFont }}
-          >
-            <p className="text-[10px] font-semibold text-white italic truncate">{coverTitle}</p>
-            <p className="text-[9px] text-white/90 truncate">{coverSubtitle}</p>
-            <p className="text-[7px] text-white/80 tracking-[0.3em] uppercase mt-1">Storiesforyou</p>
-          </div>
-        </div>
-      );
-    }
-    if (page.id === 'back-cover') {
-      return (
-        <div
-          className="w-full h-full rounded-3xl border border-gray-200 shadow-inner flex items-end justify-center text-center px-6 pb-4"
-          style={{ backgroundColor: page.background || '#d5e597' }}
-        >
-          <p
-            className="text-base font-semibold text-[#1f1f1f] tracking-[0.25em]"
-            style={{ fontFamily: 'Sarabun, sans-serif' }}
-          >
-            Storiesforyou
-          </p>
-        </div>
-      );
-    }
-
-    const template = getLayoutTemplate(page.layoutId);
-    return (
-      <div className="w-full h-full flex flex-col" style={{ backgroundColor: page.background }}>
-        <div className={`flex-1 grid items-stretch justify-stretch ${template.previewClass} gap-0 !p-0`}>
-          {page.slots.length > 0
-            ? page.slots.map((slot, index) =>
-                renderSlotPreview(slot, index, template.previewSlotClassNames, photoMap, true)
-              )
-            : Array.from({ length: template.slotCount }).map((_, index) => (
-                <div
-                  key={`${page.id}-fallback-${index}`}
-                  className={`bg-gray-200 rounded-sm ${template.previewSlotClassNames?.[index] ?? ''} w-full h-full`}
-                />
-              ))}
-        </div>
-        {page.text && <div className="text-center text-[6px] px-1 pb-1 truncate">{page.text}</div>}
-      </div>
-    );
-  },
-  (previous, next) =>
-    previous.page === next.page &&
-    previous.photoMap === next.photoMap &&
-    previous.frontCoverPreview === next.frontCoverPreview
-);
 
 export default function OrganizePages({
   pages,
@@ -198,12 +88,20 @@ export default function OrganizePages({
                     onDragStart={() => handleDragStart(index)}
                     onDragOver={(event) => handleDragOver(event, index)}
                     onDragEnd={handleDragEnd}
-                    className={`relative group flex flex-col items-center gap-2 rounded-3xl transition ${index > 1 ? 'cursor-move' : 'cursor-default'} ${
+                    className={`relative group flex flex-col items-center gap-2 rounded-1xl transition ${index > 1 ? 'cursor-move' : 'cursor-default'} ${
                       draggedIndex === index ? 'opacity-50' : ''
                     }`}
                   >
-                    <div className="w-[148px] min-w-[148px] h-[212px] rounded-3xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-lg overflow-hidden">
-                      <PagePreview page={page} photoMap={photoMap} frontCoverPreview={frontCoverPreview} />
+                    <div
+                      className="overflow-hidden transition-shadow hover:shadow-lg"
+                      style={{ width: PAGE_PREVIEW_DIMENSION, height: PAGE_PREVIEW_DIMENSION }}
+                    >
+                      <SharedPagePreview
+                        page={page}
+                        photoMap={photoMap}
+                        frontCoverPreview={frontCoverPreview}
+                        className={page.id === 'front-cover' ? 'organize-front-cover-preview' : undefined}
+                      />
                     </div>
                     <div className="text-center">
                       <p className="text-sm font-semibold text-[#1b2f2b]">{getPageLabel(index)}</p>
@@ -229,7 +127,10 @@ export default function OrganizePages({
                 ))}
 
                 <div className="flex flex-col items-center gap-1">
-                  <div className="w-[148px] min-w-[148px] h-[212px] border-2 border-dashed border-gray-300 rounded-3xl bg-white/70 flex items-center justify-center transition-all hover:border-blue-500 hover:bg-blue-50">
+                  <div
+                    className="border-2 border-dashed border-gray-300 rounded-1xl bg-white/70 flex items-center justify-center transition-all hover:border-blue-500 hover:bg-blue-50"
+                    style={{ width: PAGE_PREVIEW_DIMENSION, height: PAGE_PREVIEW_DIMENSION }}
+                  >
                     <button
                       type="button"
                       onClick={onAddPage}
@@ -239,7 +140,7 @@ export default function OrganizePages({
                       Add 2 Pages for <span className="font-semibold text-gray-700">{formatCurrency(nextPairCost)}</span>
                     </button>
                   </div>
-                  <p className="w-[148px] text-center text-xs text-gray-500">
+                  <p style={{ width: PAGE_PREVIEW_DIMENSION }} className="text-center text-xs text-gray-500">
                     Extra pages sell at {formatCurrency(ALBUM_ADDITIONAL_PAGE_PRICE)} each, added in pairs. You currently have {extraPages} extra page
                     {extraPages === 1 ? '' : 's'} ({formatCurrency(extraCost)} total).
                   </p>
@@ -262,4 +163,3 @@ export default function OrganizePages({
     </div>
   );
 }
-

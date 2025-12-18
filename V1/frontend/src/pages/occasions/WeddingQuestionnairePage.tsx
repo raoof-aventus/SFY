@@ -82,21 +82,38 @@ const WeddingQuestionnairePage = ({ onDesignBook }: WeddingQuestionnairePageProp
     <main className="min-h-screen bg-[#f4efdc] py-10 px-4 sm:px-6">
       <div className="mx-auto max-w-3xl space-y-6">
         <header className="space-y-2 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.4em] text-[#6b7f7a]">
-            Wedding Questionnaire
-          </p>
-          <h1 className="text-3xl font-serif text-[#133a27]">Reflect on the moments that made your union unique.</h1>
-          <p className="text-sm text-[#6b7f7a]">
-            Share a few answers so we can infuse the designer with the love story you created together.
-          </p>
+          <h4 className="text-3xl font-serif text-[#133a27]"style={{ fontWeight: 500,
+  textTransform: "capitalize",
+  fontFamily: "'Playfair Display' serif",
+  fontSize: "34px",
+  color: "#133a27",
+  marginTop: "3px",
+  marginBottom: "0",
+  letterSpacing: "1.5px",}}>
+            Answer a few questions
+          </h4>
+          <h4 className="text-3xl font-serif text-[#133a27]"style={{color: "#133a27",
+    fontSize: "20px",
+    margin: "0px",
+    fontWeight: 600,
+    fontFamily: "'Playfair Display', serif",
+    lineHeight: 1.2,
+    letterSpacing: "1.5px",}}>Tell us few more things about the special person</h4>
+          
         </header>
 
         <div className="rounded-3xl border border-[#d9d9d7] bg-white p-6 shadow-xl shadow-[#133a27]/10">
           <form className="space-y-6" onSubmit={handleQuestionnaireSubmit}>
             <div className="space-y-5">
+               <h4 className="" style={{ fontSize: 18, marginTop: 7,  color: "#133a27",
+                  margin: "0px",
+                  fontWeight: 600,
+                  fontFamily: "'Playfair Display', serif",
+                  lineHeight: 1.2,
+                  letterSpacing: "1.5px", marginBottom:"2%" }}> Ready, Set, Answer!</h4>
               {WEDDING_QUESTION_FIELDS.map(({ id, label, placeholder }) => (
-                <label key={id} className="flex flex-col gap-2 text-sm text-[#133a27]">
-                  <span className="text-base font-semibold text-[#133a27]">{label}</span>
+                <label key={id} className="flex flex-col gap-2 text-sm text-[#133a27]"style={{fontFamily: 'Kanit, sans-serif', fontSize:'16px'}}>
+                  <span className="text-base  text-[#133a27]">{label}</span>
                   <input
                     type="text"
                     value={answers[id]}
@@ -119,15 +136,15 @@ const WeddingQuestionnairePage = ({ onDesignBook }: WeddingQuestionnairePageProp
               <button
                 type="button"
                 onClick={handleBackToOccasion}
-                className="rounded-full border border-[#133a27]/40 px-5 py-3 text-sm font-semibold text-[#133a27] transition hover:border-[#133a27]"
-              >
+                className="rounded-full border border-[#133a27]/40 px-5 py-3 text-sm text-[#133a27] transition hover:border-[#133a27]"
+              style={{fontFamily: 'Kanit, sans-serif', fontSize:'16px'}}>
                 Back to Wedding
               </button>
               <button
                 type="submit"
                 disabled={!canSubmitAnswers || isSubmitting}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#133a27] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#154233] disabled:cursor-not-allowed disabled:bg-[#133a27]/40"
-              >
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#133a27] px-5 py-3 text-sm  text-white transition hover:bg-[#154233] disabled:cursor-not-allowed disabled:bg-[#133a27]/40"
+              style={{fontFamily: 'Kanit, sans-serif', fontSize:'16px'}}>
                 {isSubmitting ? 'Saving...' : 'Proceed'}
                 <Send size={16} />
               </button>
