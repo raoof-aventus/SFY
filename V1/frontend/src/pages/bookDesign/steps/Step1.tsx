@@ -159,7 +159,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
             onChange={(event) => updateOrderData({ ageGroup: Number(event.target.value) })}
             disabled={!orderData.recipientType}
             className="w-full border-2 border-gray-300 rounded-1xl px-0 py-2 akuStep1subTitle focus:border-[#1a4d3f] focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100 rolex"
-           >
+           style={{fontFamily: "'Caveat', cursive", fontSize: "16px" }}>
             <option value="" disabled>
               {orderData.recipientType ? 'Select' : 'Choose recipient type first'}
             </option>
