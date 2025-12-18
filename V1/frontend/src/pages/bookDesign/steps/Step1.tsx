@@ -179,7 +179,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
             value={orderData.recipientName}
             onChange={(event) => updateOrderData({ recipientName: event.target.value })}
             className="w-full border-2 border-gray-300 akuStep1subTitle rounded-1xl px-4 py-2 focus:border-[#1a4d3f] focus:outline-none rolex"
-            />
+            style={{fontFamily: "'Caveat', cursive", fontSize: "16px" }}/>
         </div>
       </div>
 
