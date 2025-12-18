@@ -1,4 +1,4 @@
-import { CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDesignAlbum } from '../../context/DesignAlbumContext';
 import LeftSidebar from './LeftSidebar';
 import MainCanvas from './MainCanvas';
@@ -41,12 +41,6 @@ const BACK_COVER_PAGE_ID = 'back-cover';
 const LOCKED_PAGE_IDS = new Set([FRONT_COVER_PAGE_ID, BACK_COVER_PAGE_ID]);
 const isLockedPage = (pageId: string) => LOCKED_PAGE_IDS.has(pageId);
 const isFrontCover = (pageId: string) => pageId === FRONT_COVER_PAGE_ID;
-
-const LEFT_WIDTH_STORAGE_KEY = 'design-builder:left-width';
-const RIGHT_WIDTH_STORAGE_KEY = 'design-builder:right-width';
-const DEFAULT_LEFT_WIDTH = 288;
-const DEFAULT_RIGHT_WIDTH = 320;
-const clampSidebarWidth = (value: number) => Math.min(420, Math.max(240, Math.round(value)));
 
 const cloneSlot = (slot: AlbumSlot): AlbumSlot => ({
   ...slot,
@@ -165,11 +159,6 @@ export const DesignAlbumStep3 = ({
   const [replacementTargetId, setReplacementTargetId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('large');
   const [isOrganizeOpen, setIsOrganizeOpen] = useState(false);
-  const [leftSidebarWidth, setLeftSidebarWidth] = useState<number>(() => DEFAULT_LEFT_WIDTH);
-  const [rightSidebarWidth, setRightSidebarWidth] = useState<number>(() => DEFAULT_RIGHT_WIDTH);
-  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
-    typeof window === 'undefined' ? true : window.innerWidth >= 1024
-  );
 
   const sidebarImages = useMemo<UploadedImage[]>(
     () =>
@@ -236,19 +225,6 @@ export const DesignAlbumStep3 = ({
 
   const isPageTwoOrGreater = (activePageNumber ?? 0) > 1;
 
-  const rightSidebarStyle = useMemo<CSSProperties | undefined>(() => {
-    const style: CSSProperties = {};
-    if (isDesktop) {
-      style.width = rightSidebarWidth;
-      style.minWidth = rightSidebarWidth;
-      if (isPageTwoOrGreater) {
-        style.borderLeftWidth = 0;
-        style.borderRightWidth = 124;
-      }
-    }
-    return Object.keys(style).length > 0 ? style : undefined;
-  }, [isDesktop, rightSidebarWidth, isPageTwoOrGreater]);
-
   const notifyStateChange = useCallback(
     (state: BuilderState) => {
       onStateChange?.(cloneBuilderState(state));
@@ -278,56 +254,6 @@ export const DesignAlbumStep3 = ({
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [coverInfo.albumSubtitle, coverInfo.albumTitle, coverInfo.coverColor]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') {
-      return;
-    }
-    const storedLeft = window.localStorage.getItem(LEFT_WIDTH_STORAGE_KEY);
-    const storedRight = window.localStorage.getItem(RIGHT_WIDTH_STORAGE_KEY);
-
-    if (storedLeft) {
-      const parsed = Number(storedLeft);
-      if (!Number.isNaN(parsed)) {
-        setLeftSidebarWidth(clampSidebarWidth(parsed));
-      }
-    }
-
-    if (storedRight) {
-      const parsed = Number(storedRight);
-      if (!Number.isNaN(parsed)) {
-        setRightSidebarWidth(clampSidebarWidth(parsed));
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') {
-      return;
-    }
-    const handleResize = () => {
-      setIsDesktop(window.innerWidth >= 1024);
-    };
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => {
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !isDesktop) {
-      return;
-    }
-    window.localStorage.setItem(LEFT_WIDTH_STORAGE_KEY, leftSidebarWidth.toString());
-  }, [leftSidebarWidth, isDesktop]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !isDesktop) {
-      return;
-    }
-    window.localStorage.setItem(RIGHT_WIDTH_STORAGE_KEY, rightSidebarWidth.toString());
-  }, [rightSidebarWidth, isDesktop]);
 
   useEffect(() => {
     const desiredTotal = getTotalPages(coverInfo.selectedPages);
