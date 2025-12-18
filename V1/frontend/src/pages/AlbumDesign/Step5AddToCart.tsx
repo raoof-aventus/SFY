@@ -37,13 +37,13 @@ export default function Step5AddToCart({
   const defaultItem = useMemo<CartItem>(
     () => ({
       id: builderState.activePageId ?? 'album',
-      title: coverInfo.albumTitle || 'Best Dad | Timeless',
-      subtitle: 'Medium Photobook',
+      title: coverInfo.albumTitle || 'Best | Timeless',
+      subtitle: 'Photobook',
       color: coverInfo.coverColor,
       size: coverInfo.selectedPages || '20',
       format: 'Square',
       price: calculateAlbumPrice(builderState.pages.length),
-      compareAtPrice: 1999,
+      //compareAtPrice: 1999,
       quantity: 1,
       image: coverInfo.coverPhoto,
       personalization: coverInfo.specialNotes ? 'Personalised' : 'Custom',
