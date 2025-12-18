@@ -197,6 +197,15 @@ export default function LeftSidebar({
                   >
                     <Trash2 className="w-3.5 h-3.5 text-gray-600" />
                   </button>
+                  {/* Desktop delete button visible on hover */}
+                  <button
+                    onClick={() => onDeleteImage(image.id)}
+                    className="hidden xl:flex absolute top-2 right-2 z-20 p-1.5 bg-white border border-gray-200 rounded-full shadow transition-all duration-200 hover:bg-gray-100 opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto"
+                    title="Delete"
+                    type="button"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-gray-600" />
+                  </button>
                   <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
                   </div>
                   {viewMode === 'list' && <p className="text-xs p-1 truncate">{image.file_name}</p>}
