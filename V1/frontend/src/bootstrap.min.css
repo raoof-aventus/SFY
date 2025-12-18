@@ -643,6 +643,8 @@ footer css
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  font-family: kanit, sans-serif !important;
+  font-size: 16px;
 }
 
 .footer-list li a {
@@ -691,7 +693,8 @@ footer css
        display: flex;
     flex-direction: column;
     gap: 1rem;
-  /* font-family: 'Kanit', sans-serif; */
+   font-family: 'Kanit', sans-serif; 
+   font-size: 16px;
 }
 .footer-newsletter .subscribe-form .form-control {
   border: 2px solid #e8e8e8;
