@@ -1,8 +1,9 @@
-import { memo, useMemo } from 'react';
-import { AlertTriangle, ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-react';
-import { AlbumPage, AlbumSlot, getLayoutTemplate } from './layouts';
+import { useMemo } from 'react';
+import { ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-react';
+import { AlbumPage } from './layouts';
 import { SelectedPhoto } from '../../context/DesignAlbumContext';
 import type { FrontCoverPreviewContent } from './FrontCoverPreview';
+import { PAGE_PREVIEW_DIMENSION, SharedPagePreview } from './PagePreviewTile';
 
 type PageNavigationProps = {
   pages: AlbumPage[];
@@ -18,105 +19,6 @@ const getPageLabel = (index: number) => {
   if (index === 1) return 'Front Cover';
   return `Page ${index - 1}`;
 };
-
-const renderSlotPreview = (
-  slot: AlbumSlot,
-  slotIndex: number,
-  previewSlotClassNames: string[] | undefined,
-  photoMap: Map<string, SelectedPhoto>
-) => {
-  const baseClass = previewSlotClassNames?.[slotIndex] ?? '';
-  const placeholderClasses = `flex flex-col items-center justify-center gap-1 rounded-sm border border-dashed text-[8px] uppercase tracking-wide ${baseClass}`;
-
-  if (!slot.imageId) {
-    return (
-      <div key={slot.id ?? `slot-${slotIndex}`} className={`${placeholderClasses} bg-gray-50 border-gray-300 text-gray-400`}>
-        <AlertTriangle className="w-3 h-3 text-gray-400" />
-        <span>Empty</span>
-      </div>
-    );
-  }
-
-  const photo = photoMap.get(slot.imageId);
-  if (!photo) {
-    return (
-      <div key={slot.id ?? `slot-${slotIndex}`} className={`${placeholderClasses} bg-amber-50 border-amber-300 text-amber-600`}>
-        <AlertTriangle className="w-3 h-3 text-amber-500" />
-        <span>Missing</span>
-      </div>
-    );
-  }
-
-  return (
-    <div key={slot.id ?? `slot-${slotIndex}`} className={`rounded-sm overflow-hidden ${baseClass}`}>
-      <img src={photo.url} alt={photo.originalFileName || photo.file?.name || 'Uploaded photo'} className="w-full h-full object-cover" />
-    </div>
-  );
-};
-
-type PagePreviewProps = {
-  page: AlbumPage;
-  photoMap: Map<string, SelectedPhoto>;
-  frontCoverPreview: FrontCoverPreviewContent;
-};
-
-const PagePreview = memo(
-  ({ page, photoMap, frontCoverPreview }: PagePreviewProps) => {
-    if (page.id === 'front-cover') {
-      const previewImage = frontCoverPreview.coverPhoto || '/placeholder.jpg';
-      return (
-        <div className="w-full h-full rounded-lg overflow-hidden border border-gray-200 bg-white flex flex-col">
-          <div className="h-1/2 w-full overflow-hidden">
-            <img src={previewImage} alt="Front cover preview" className="w-full h-full object-cover" />
-          </div>
-          <div
-            className="flex-1 px-2 py-1 flex flex-col items-center justify-center text-center"
-            style={{
-              backgroundColor: frontCoverPreview.coverColor,
-              fontFamily: frontCoverPreview.fontOption?.fontFamily || 'serif',
-            }}
-          >
-            <p className="text-[10px] font-semibold text-white italic truncate">
-              {frontCoverPreview.albumTitle || 'Stories For You'}
-            </p>
-            <p className="text-[9px] text-white/90 truncate">{frontCoverPreview.albumSubtitle || '2025 Edition'}</p>
-            <p className="text-[7px] text-white/80 tracking-wide uppercase mt-1">Storiesforyou</p>
-          </div>
-        </div>
-      );
-    }
-
-    if (page.id === 'back-cover') {
-      return (
-        <div className="w-full h-full rounded-lg border border-dashed border-gray-300 bg-white flex flex-col items-center justify-center text-center px-2">
-          <p className="text-[10px] font-semibold text-gray-600">Back Cover</p>
-          <p className="text-[8px] text-gray-500">Reserved</p>
-        </div>
-      );
-    }
-
-    const template = getLayoutTemplate(page.layoutId);
-    return (
-      <div className="w-full h-full flex flex-col" style={{ backgroundColor: page.background }}>
-        <div className={`flex-1 grid ${template.previewClass}`}>
-          {page.slots.length > 0
-            ? page.slots.map((slot, index) => renderSlotPreview(slot, index, template.previewSlotClassNames, photoMap))
-            : Array.from({ length: template.slotCount }).map((_, index) => (
-                <div
-                  key={`${page.id}-fallback-${index}`}
-                  className={`bg-gray-200 rounded-sm ${template.previewSlotClassNames?.[index] ?? ''}`}
-                />
-              ))}
-        </div>
-        {page.text && <div className="text-center text-[6px] px-1 pb-1 truncate text-gray-600">{page.text}</div>}
-      </div>
-    );
-  },
-  (previous, next) =>
-    previous.page === next.page &&
-    previous.photoMap === next.photoMap &&
-    previous.frontCoverPreview === next.frontCoverPreview
-);
 
 export default function PageNavigation({
   pages,
@@ -150,13 +52,16 @@ export default function PageNavigation({
           key={page.id}
           type="button"
           onClick={() => onPageChange(index)}
-          className={`flex-shrink-0 rounded-xl border-2 transition-colors bg-white shadow-sm w-28 focus:outline-none ${
+          className={`flex-shrink-0 rounded-2xl border-2 transition-colors bg-white shadow-sm focus:outline-none ${
             isActive ? 'border-blue-500 shadow-md' : 'border-transparent hover:border-gray-300'
           }`}
+          style={{
+            width: `min(${PAGE_PREVIEW_DIMENSION + 12}px, 45vw)`,
+          }}
         >
-          <div className="p-2 flex flex-col items-center gap-2">
-            <div className="w-full h-28 bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
-              <PagePreview page={page} photoMap={photoMap} frontCoverPreview={frontCoverPreview} />
+          <div className="flex flex-col items-center gap-2 px-2 py-2">
+            <div style={{ width: PAGE_PREVIEW_DIMENSION, height: PAGE_PREVIEW_DIMENSION }}>
+              <SharedPagePreview page={page} photoMap={photoMap} frontCoverPreview={frontCoverPreview} />
             </div>
             <p className="text-xs font-medium text-gray-700 text-center">{getPageLabel(index)}</p>
           </div>
@@ -201,7 +106,7 @@ export default function PageNavigation({
 
   return (
     <div className="bg-white border-t border-gray-200 p-3 sm:px-4">
-      <div className="hidden 2xl:flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+      <div className="hidden xl:flex flex-wrap items-center justify-center gap-3 sm:gap-4">
         {/* Previous icon */}
         {renderPrevIcon()}
         <div className="flex items-center gap-2 overflow-x-auto max-w-full sm:max-w-4xl">{renderThumbnails()}</div>
@@ -211,7 +116,7 @@ export default function PageNavigation({
         {/* Organize pages */}
         {renderOrganizePages()}
       </div>
-      <div className="2xl:hidden flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+      <div className="xl:hidden flex flex-wrap items-center justify-center gap-3 sm:gap-4">
         {/* Previous icon */}
         {renderPrevIcon()}
         {/* Next icon */}
@@ -223,4 +128,3 @@ export default function PageNavigation({
     </div>
   );
 }
-

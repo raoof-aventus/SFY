@@ -188,17 +188,16 @@ export default function LeftSidebar({
                     alt={image.file_name}
                     className={`w-full object-cover h-24 xl:${imageHeight}`}
                   />
+                  {/* Always-visible delete button on mobile so it stays accessible during drags */}
+                  <button
+                    onClick={() => onDeleteImage(image.id)}
+                    className="absolute top-2 right-2 z-20 xl:hidden p-1.5 bg-white border border-gray-200 rounded-full shadow transition-colors hover:bg-gray-100"
+                    title="Delete"
+                    type="button"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-gray-600" />
+                  </button>
                   <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
-                    
-                    <button
-                      onClick={() => onDeleteImage(image.id)}
-                      className="p-1.5 bg-white rounded hover:bg-gray-100"
-                      title="Delete"
-                      type="button"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                    
                   </div>
                   {viewMode === 'list' && <p className="text-xs p-1 truncate">{image.file_name}</p>}
                 </div>
