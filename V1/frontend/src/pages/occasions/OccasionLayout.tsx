@@ -353,7 +353,7 @@ export const OccasionLayout = ({ content, onPrimaryCta, onSecondaryCta }: Occasi
               type="button"
               onClick={() => navigate('/contact')}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-black bg-black px-6 py-3 text-sm font-semibold text-white transition hover:bg-black/80 sm:w-auto"
-            >
+            style={{fontFamily: "Kanit, sans-serif", fontSize: "16px"}}>
               Ask Your Question
               <ArrowRight size={18} />
             </button>
