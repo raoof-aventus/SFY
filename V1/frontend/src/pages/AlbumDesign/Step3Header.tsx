@@ -78,11 +78,7 @@ export default function Step3Header({
           </button>
         </div>        
         {/* Save, Preview, Add to Cart, Undo and Zoom */}
-        <div className="flex flex-col flex-wrap items-start justify-start mt-2 gap-4 px-5 py-4 space-y-3">
-          {/* Save */}
-          <button onClick={onSave} className="hover:bg-gray-100 flex items-center gap-2 rounded-lg transition-colors" title="Save" type="button">
-            <Save className="w-5 h-5" /> <span>Save</span>
-          </button>
+        <div className="flex flex-col flex-wrap items-start justify-start mt-2 gap-4 px-5 py-4 space-y-3">        
           {/* Preview */}
           <button onClick={onPreview} className="hover:bg-gray-100 flex items-center gap-2 rounded-lg transition-colors" title="Preview" type="button">
             <Eye className="w-5 h-5" /> <span>Preview</span>
@@ -126,20 +122,11 @@ export default function Step3Header({
             >
               <ZoomIn className="w-5 h-5" />
             </button>
-          </div>
-          {/* Cart */}
-          <button
-            onClick={onAddToCart}
-            className="bg-black text-white px-4 sm:px-6 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2"
-            type="button"
-          >
-            <ShoppingCart className="w-4 h-4" />
-            <span className="text-sm font-semibold">Save / Add to cart</span>
-          </button>
+          </div>          
           {/* EXIT */}
           <button
             onClick={onExit}
-            className="hover:bg-gray-100 flex items-center gap-2 rounded-lg transition-colors lg:hidden"
+            className="hover:bg-gray-100 flex items-center gap-2 rounded-lg transition-colors 2xl:hidden"
             title="Exit"
             type="button"
           >
@@ -149,7 +136,7 @@ export default function Step3Header({
       </aside>
       <header className="bg-white border-b border-gray-200 px-4 sm:px-6 py-3">
         {/* Header above >= 1280px */}
-        <div className="hidden xl:flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="hidden 2xl:flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               {onBack && (
@@ -226,7 +213,7 @@ export default function Step3Header({
           </div>
         </div>
         {/* Header below < 1280px */}
-        <div className='xl:hidden flex flex-col gap-4'>
+        <div className='2xl:hidden flex flex-col gap-4'>
           {/* Project name */}
           <div className="flex items-center justify-between gap-4">
             <input type="text"
@@ -235,8 +222,34 @@ export default function Step3Header({
               placeholder="Project name"
               className="text-lg font-medium truncate bg-transparent border-b border-transparent focus:border-gray-400 focus:outline-none"
             />
-            <Menu onClick={() => setIsOpen(true)}/>
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              <button onClick={onSave} className="sm:block hidden p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Save" type="button">
+                <Save className="w-5 h-5" />
+              </button>
+              <button
+                onClick={onAddToCart}
+                className="sm:flex hidden bg-black text-white px-4 sm:px-6 py-2 rounded-lg hover:bg-gray-800 transition-colors  items-center gap-2"
+                type="button"
+              >
+                <ShoppingCart className="w-4 h-4" />
+                <span className="text-sm font-semibold">Save / Add to cart</span>
+              </button>
+              <Menu onClick={() => setIsOpen(true)}/>
+            </div>          
           </div>
+           <div className="flex flex-wrap items-center justify-end gap-3">
+              <button onClick={onSave} className="sm:hidden flex p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Save" type="button">
+                <Save className="w-5 h-5" />
+              </button>
+              <button
+                onClick={onAddToCart}
+                className="sm:hidden flex bg-black text-white px-4 sm:px-6 py-2 rounded-lg hover:bg-gray-800 transition-colors  items-center gap-2"
+                type="button"
+              >
+                <ShoppingCart className="w-4 h-4" />
+                <span className="text-sm font-semibold">Save / Add to cart</span>
+              </button>
+            </div>
         </div>
       </header>
     </>

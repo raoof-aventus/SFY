@@ -851,7 +851,7 @@ export const DesignAlbumStep3 = ({
             />
           </div>
 
-          <div className="flex flex-1 flex-col min-h-0 px-4 py-4 lg:px-10 lg:py-0">
+          <div className="flex flex-1 flex-col min-h-0 md:px-4 md:py-4 lg:px-10 lg:py-0">
             <div className="flex-1 min-h-0">
               <MainCanvas
                 pages={builderState.pages}
@@ -875,7 +875,7 @@ export const DesignAlbumStep3 = ({
               />
             </div>
 
-            <div className="mt-4">
+            <div className="md:mt-4">
               <PageNavigation
                 pages={builderState.pages}
                 photos={photos}
@@ -887,7 +887,7 @@ export const DesignAlbumStep3 = ({
             </div>
           </div>
 
-          <div className="flex flex-col w-full border-t border-gray-200 lg:border-t-0 lg:border-l lg:w-[24rem]">
+          <div className="flex flex-col w-1 border-t border-gray-200 lg:border-t-0 lg:border-l 2xl:w-[24rem]">
             <RightSidebar
               page={activePage}
               selectedSlotId={selectedSlotId}
