@@ -185,7 +185,7 @@ function MobileActionBar({
   return (
     <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#1b452f] bg-[#0f3725] px-4 py-3 shadow-[0_-6px_18px_rgba(0,0,0,0.15)] md:hidden"style={{fontFamily: '"Kanit", sans-serif',
   fontStyle: 'normal',
-  fontSize: '16px',}}>
+  fontSize: '16px', display:'flex', justifyContent:'center' }}>
       <div className="mx-auto flex max-w-md items-center gap-5">
         <button
           type="button"

@@ -1104,3 +1104,7 @@ font-family: Caveat, cursive;
 
 
   }
+.texttt{
+
+  text-wrap: auto;
+}

@@ -171,7 +171,7 @@ export function Step1({ orderData, updateOrderData, onNext, onBack }: Step1Props
           </select>
         </div>
         <div>
-          <label className="block text-lg mb-1 text-gray-700 akuStep1subTitle" >
+          <label className="block text-lg mb-1 text-gray-700 akuStep1subTitle"style={{fontSize:'22px'}} >
             Recipient Name*
           </label>
           <input
