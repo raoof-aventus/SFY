@@ -170,7 +170,7 @@ html, body {
    RIGHT SIDEBAR MOBILE FIX (existing)
 =============================== */
 
-@media (max-width: 1536px) {
+@media (max-width: 1249.5px) {
   .right-sidebar-wrapper {
     display: none !important;
   }

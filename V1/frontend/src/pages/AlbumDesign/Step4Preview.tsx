@@ -23,7 +23,7 @@ type Step4PreviewProps = {
   onProceedToCart: () => void;
 };
 
-const PREVIEW_FIXED_SIZE = 400;
+const PREVIEW_FIXED_SIZE = 370;
 const clampZoom = (value: number) => Math.min(1, Math.max(0.5, Number(value.toFixed(2))));
 
 const getPageLabel = (index: number) => {

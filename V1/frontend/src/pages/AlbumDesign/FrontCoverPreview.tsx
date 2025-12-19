@@ -45,8 +45,8 @@ const defaultTypography: CoverPreviewTypography = fallbackFont
 const lightColorSet = new Set(lightCoverFontColors.map((color) => color.trim().toLowerCase()));
 const darkColorSet = new Set(darkCoverFontColors.map((color) => color.trim().toLowerCase()));
 
-export const FRONT_COVER_CANVAS_HEIGHT = 400;
-export const FRONT_COVER_CANVAS_WIDTH = 400;
+export const FRONT_COVER_CANVAS_HEIGHT = 370;
+export const FRONT_COVER_CANVAS_WIDTH = 370;
 
 export type FrontCoverPreviewContent = {
   coverPhoto?: string | null;
