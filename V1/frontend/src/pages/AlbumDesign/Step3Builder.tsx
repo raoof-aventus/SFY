@@ -887,7 +887,7 @@ export const DesignAlbumStep3 = ({
             </div>
           </div>
 
-          <div className="flex flex-col w-1 border-t border-gray-200 lg:border-t-0 lg:border-l 2xl:w-[24rem]">
+          <div className="flex flex-col  border-t border-gray-200 lg:border-t-0 lg:border-l lg:w-[24rem]">
             <RightSidebar
               page={activePage}
               selectedSlotId={selectedSlotId}
