@@ -106,7 +106,7 @@ export default function PageNavigation({
 
   return (
     <div className="bg-white border-t border-gray-200 p-3 sm:px-4">
-      <div className="hidden xl:flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+      <div className="hidden 2xl:flex flex-wrap items-center justify-center gap-3 sm:gap-4">
         {/* Previous icon */}
         {renderPrevIcon()}
         <div className="flex items-center gap-2 overflow-x-auto max-w-full sm:max-w-4xl">{renderThumbnails()}</div>
@@ -116,7 +116,7 @@ export default function PageNavigation({
         {/* Organize pages */}
         {renderOrganizePages()}
       </div>
-      <div className="xl:hidden flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+      <div className="2xl:hidden flex flex-wrap items-center justify-center gap-3 sm:gap-4">
         {/* Previous icon */}
         {renderPrevIcon()}
         {/* Next icon */}
