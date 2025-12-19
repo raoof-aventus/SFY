@@ -216,7 +216,8 @@ export default function Dashboard() {
           )}
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
+        <div className="bg-white rounded-lg border border-gray-200 p-6"style={{display:'none'}}
+      >
           <h3 className="text-lg font-semibold text-gray-900 mb-4">
             Traffic Sources (Country / State)
           </h3>
