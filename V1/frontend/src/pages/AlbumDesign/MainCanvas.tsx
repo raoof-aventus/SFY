@@ -69,8 +69,8 @@ const clampSlotZoom = (value: number) => Math.min(2, Math.max(0.5, Number(value.
 const clampCropCoordinate = (value: number) => Math.min(50, Math.max(-50, Number(value.toFixed(2))));
 const clampSlotOffset = (value: number) => Math.min(0.5, Math.max(-0.5, value));
 const PAGE_PREVIEW_SIZE = {
-  width: 370,
-  height: 370,
+  width: 400,
+  height: 400,
 } as const;
 
 
