@@ -835,9 +835,9 @@ export const DesignAlbumStep3 = ({
         canRedo={canRedo}
       />
 
-      <div className="mx-auto w-full max-w-[1600px]">
+      <div className="mx-auto w-full max-w-[1800px]">
   <div className="flex flex-1 flex-col min-h-0 lg:flex-row">
-          <div className="flex flex-col w-full lg:w-[20rem] lg:flex-shrink-0
+          <div className="flex flex-col w-full lg:w-[15%] lg:flex-shrink-0
                     border-b border-gray-200 lg:border-b-0 lg:border-r">
             <LeftSidebar
               images={sidebarImages}
@@ -852,8 +852,9 @@ export const DesignAlbumStep3 = ({
             />
           </div>
 
-           <div className="flex min-w-0 flex-1 flex-col  md:py-4  lg:py-0">
-            <div className="flex-1 min-h-0">
+           <div className="flex min-w-0 flex-col w-full lg:w-[70%]
+                    md:px-4 md:py-4 lg:px-10 lg:py-0">
+      <div className="flex-1 min-h-0">
               <MainCanvas
                 pages={builderState.pages}
                 currentPageIndex={activeIndex}
@@ -888,7 +889,7 @@ export const DesignAlbumStep3 = ({
             </div>
           </div>
 
-          <div className="flex flex-col lg:w-[24rem] lg:flex-shrink-0
+          <div className="flex flex-col lg:w-[15%] lg:flex-shrink-0
                     border-t border-gray-200 lg:border-t-0 lg:border-l">
             <RightSidebar
               page={activePage}
