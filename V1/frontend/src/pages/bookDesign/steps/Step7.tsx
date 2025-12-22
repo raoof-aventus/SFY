@@ -4,7 +4,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '../../../lib/supabase';
 import { resolveApiUrl } from '../../../utils/apiBase';
 import { appendOrderReceipt, type OrderDataReceiptSnapshot } from '../../../utils/orderReceipt';
-import { loadUserSession } from '../../../utils/userSession';
+import { loadUserSession, type StoredUserSession } from '../../../utils/userSession';
+import { userProfileBaseUrl } from '../../dashboardHelpers';
 import { OrderData, PaymentMethod, UpdateOrderDataFn } from '../types';
 import type { OccasionAnswersSnapshot } from '../../../utils/designFlowAnswers';
 import type { RazorpaySuccessResponse } from '../../../types/razorpay';
@@ -144,6 +145,7 @@ export function Step7({
   const [promoMessageTone, setPromoMessageTone] = useState<PromoMessageTone>('info');
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
   const hasInitializedShippingRef = useRef(false);
+  const profilePrefillRef = useRef(false);
   const navigate = useNavigate();
 
   const hasShippingInfo =
@@ -176,6 +178,65 @@ export function Step7({
       updateOrderData({ shippingSameAsBilling: true });
     }
   }, [orderData.shippingSameAsBilling, updateOrderData]);
+
+  useEffect(() => {
+    if (profilePrefillRef.current || !userProfileBaseUrl) {
+      return undefined;
+    }
+    const session = loadUserSession();
+    if (!session?.id) {
+      return undefined;
+    }
+    const controller = new AbortController();
+    const preloadProfile = async () => {
+      try {
+        const userId = Number(session.id);
+        if (Number.isNaN(userId)) {
+          return;
+        }
+        const response = await fetch(`${userProfileBaseUrl}/${userId}`, {
+          headers: { Accept: 'application/json' },
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          return;
+        }
+        const profile = (await response.json()) as StoredUserSession;
+        if (controller.signal.aborted) {
+          return;
+        }
+        const profileName = profile.name?.trim() ?? '';
+        const profileCity = profile.city ?? '';
+        const profilePincode = profile.pincode ?? '';
+        const profileAddress = profile.address ?? '';
+        const profileEmail = profile.email_id ?? '';
+        const profilePhone = profile.mobile_no ?? '';
+        updateOrderData((previous) => ({
+          fullName: profileName || previous.fullName,
+          email: profileEmail || previous.email,
+          phone: profilePhone || previous.phone,
+          city: profileCity || previous.city,
+          pincode: profilePincode || previous.pincode,
+          address: profileAddress || previous.address,
+          shippingFullName: previous.shippingFullName || profileName,
+          shippingPhone: previous.shippingPhone || profilePhone || previous.phone,
+          shippingEmail: previous.shippingEmail || profileEmail || previous.email,
+          shippingCity: previous.shippingCity || profileCity || previous.city,
+          shippingPincode: previous.shippingPincode || profilePincode || previous.pincode,
+          shippingAddress: previous.shippingAddress || profileAddress || previous.address,
+          shippingSameAsBilling: true,
+        }));
+        profilePrefillRef.current = true;
+      } catch (error) {
+        if (controller.signal.aborted) {
+          return;
+        }
+        console.warn('Unable to preload customer profile for storybook checkout', error);
+      }
+    };
+    preloadProfile();
+    return () => controller.abort();
+  }, [updateOrderData, userProfileBaseUrl]);
 
   const selectedPages = orderData.pages ?? 20;
   const subtotalAmount = useMemo(() => calculateBookPrice(selectedPages), [selectedPages]);

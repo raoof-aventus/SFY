@@ -140,12 +140,16 @@ export default function OrganizePages({
                       className="flex h-full w-full flex-col items-center justify-center gap-2 px-2 text-sm font-medium text-gray-500"
                     >
                       <Plus className="w-8 h-8 text-gray-400" />
-                      Add 2 Pages for <span className="font-semibold text-gray-700">{formatCurrency(nextPairCost)}</span>
+                      Add 2 Pages & Images 
                     </button>
                   </div>
                   <p style={{ width: PAGE_PREVIEW_DIMENSION }} className="text-center text-xs text-gray-500">
-                    Extra pages sell at {formatCurrency(ALBUM_ADDITIONAL_PAGE_PRICE)} each, added in pairs. You currently have {extraPages} extra page
-                    {extraPages === 1 ? '' : 's'} ({formatCurrency(extraCost)} total).
+                   Add More Page & Images
+                  </p>
+                  <p className="text-center text-[11px] text-gray-400" style={{ width: PAGE_PREVIEW_DIMENSION }}>
+                    {extraPages > 0
+                      ? `${extraPages} extra page${extraPages > 1 ? 's' : ''}: ${formatCurrency(extraCost)}`
+                      : `Add 2 pages for ${formatCurrency(nextPairCost)}`}
                   </p>
                 </div>
               </div>

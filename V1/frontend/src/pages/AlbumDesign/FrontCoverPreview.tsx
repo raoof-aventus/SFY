@@ -142,7 +142,7 @@ export const FrontCoverPreviewCanvas = ({
           {titleText}
         </p>
         <p
-          className="mt-1"
+          className="mt-2"
           style={{
             fontFamily: typography.family,
             fontSize: typography.subtitle.size,
@@ -152,12 +152,17 @@ export const FrontCoverPreviewCanvas = ({
         >
           {subtitleText}
         </p>
+        
+      </div>
+      <div className="justify-center text-center ">
+
+
         <p
           className="text-lg font-semibold text-white drop-shadow-sm"
           style={{
             fontFamily: 'Sarabun, sans-serif',
             fontSize: '16px',
-            justifyContent: "flex-end",
+            justifyContent: "end",
             color: previewTextColor,
           }}
         >
@@ -336,11 +341,17 @@ export const CropCoverModal = ({
           <div className="flex flex-col gap-4">
             <div className="overflow-hidden rounded-2xl border border-[#e0eadf] bg-[#0d3b2e]/40 p-3">
               <p className="text-xs uppercase tracking-wide text-[#6b7f7a]">Live preview</p>
-              <div className="mt-2 h-40 w-full overflow-hidden rounded-xl bg-[#0d3b2e]">
+               <div
+                className="mt-2 w-full overflow-hidden rounded-xl bg-[#0d3b2e]"
+                style={{
+                  aspectRatio: aspect,
+                }}
+              >
                 <img
                   src={previewUrl || imageSrc}
                   alt="Cropped preview"
                   className="h-full w-full object-cover"
+             
                 />
               </div>
             </div>
@@ -354,7 +365,7 @@ export const CropCoverModal = ({
               onChange={(event) => setZoom(Number(event.target.value))}
               className="h-2 cursor-pointer accent-[#133a27]"
             />
-            <p className="text-xs text-[#6b7f7a]">
+           <p className="text-xs text-[#6b7f7a]">
               Drag or scroll inside the square to pan. Zoom is limited to {minZoom}x - {maxZoom}x.
             </p>
             <div className="flex justify-end gap-3">

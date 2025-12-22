@@ -364,9 +364,7 @@ export default function Step5AddToCart({
               <p className="mt-2 text-sm text-[#4f6b61]">
                 We print on demand which means we don&apos;t carry stock &mdash; less waste and designs that are one of a kind.
               </p>
-              <p className="mt-2 text-sm text-[#4f6b61]">
-                Need extra pages? Each additional page beyond your package is {formatCurrency(ALBUM_ADDITIONAL_PAGE_PRICE)}.
-              </p>
+              
             </div>
 
             <div className="space-y-6">

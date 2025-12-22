@@ -7,9 +7,11 @@ import { CartItem, CheckoutFormData } from './types';
 import type { AppliedCoupon } from './Step5AddToCart';
 import { calculateAlbumPrice } from './pricing';
 import { resolveApiUrl } from '../../utils/apiBase';
-import { loadUserSession } from '../../utils/userSession';
+import { loadUserSession, type StoredUserSession } from '../../utils/userSession';
 import { appendOrderReceipt } from '../../utils/orderReceipt';
 import type { RazorpaySuccessResponse } from '../../types/razorpay';
+import { userProfileBaseUrl } from '../dashboardHelpers';
+
 
 type Step6PaymentGatewayProps = {
   builderState: BuilderState;
@@ -93,6 +95,52 @@ export default function Step6PaymentGateway({
   const [createdOrderNumber, setCreatedOrderNumber] = useState<string | null>(null);
 
   const [discountStatus, setDiscountStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!session?.id || !userProfileBaseUrl) {
+      return undefined;
+    }
+    const controller = new AbortController();
+    const hydrateProfile = async () => {
+      try {
+        const userId = Number(session.id);
+        if (Number.isNaN(userId)) {
+          return;
+        }
+        const response = await fetch(`${userProfileBaseUrl}/${userId}`, {
+          headers: { Accept: 'application/json' },
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          return;
+        }
+        const profile = (await response.json()) as StoredUserSession;
+        if (controller.signal.aborted) {
+          return;
+        }
+        const normalizedName = profile.name?.trim() ?? '';
+        const [firstName, ...restOfName] = normalizedName.split(/\s+/);
+        const lastName = restOfName.join(' ');
+        setForm((previous) => ({
+          ...previous,
+          email: profile.email_id ?? previous.email,
+          firstName: firstName || previous.firstName,
+          lastName: lastName || previous.lastName,
+          address: profile.address ?? previous.address,
+          city: profile.city ?? previous.city,
+          postalCode: profile.pincode ?? previous.postalCode,
+          phone: profile.mobile_no ?? previous.phone,
+        }));
+      } catch (error) {
+        if (controller.signal.aborted) {
+          return;
+        }
+        console.warn('Unable to load saved profile for checkout', error);
+      }
+    };
+    hydrateProfile();
+    return () => controller.abort();
+  }, [session?.id, userProfileBaseUrl]);
 
   const subtotal = useMemo(() => hydratedItems.reduce((sum, item) => sum + item.price * item.quantity, 0), [hydratedItems]);
   const effectiveDiscount = Math.min(Math.max(0, discountValue), subtotal);
@@ -617,15 +665,28 @@ export default function Step6PaymentGateway({
                   required
                 />
               </div>
+              <div className="flex gap-6 w-fit">
+  <label className="inline-flex items-center gap-2 text-sm text-[#133a27]">
+    <input
+      type="checkbox"
+      checked={form.saveForNextTime}
+      onChange={handleFieldChange('saveForNextTime')}
+      className="rounded border-[#d7e3db]"
+    />
+    Save this information for next time.
+  </label>
 
-              <label className="inline-flex items-center gap-2 text-sm text-[#133a27]">
-                <input type="checkbox" checked={form.saveForNextTime} onChange={handleFieldChange('saveForNextTime')} className="rounded border-[#d7e3db]" />
-                Save this information for next time
-              </label>
-              <label className="inline-flex items-center gap-2 text-sm text-[#133a27]">
-                <input type="checkbox" checked={form.textUpdates} onChange={handleFieldChange('textUpdates')} className="rounded border-[#d7e3db]" />
-                Text me with news and offers
-              </label>
+  <label className="inline-flex items-center gap-2 text-sm text-[#133a27]">
+    <input
+      type="checkbox"
+      checked={form.textUpdates}
+      onChange={handleFieldChange('textUpdates')}
+      className="rounded border-[#d7e3db]"
+    />
+    Text me with news and offers
+  </label>
+</div>
+
             </section>
 
             {/* <section className="rounded-3xl border border-[#e0eadf] bg-white p-6 shadow space-y-4">
@@ -664,24 +725,10 @@ export default function Step6PaymentGateway({
 
           <aside className="space-y-4">
             <div className="rounded-3xl border border-[#e0eadf] bg-white p-6 shadow space-y-4">
-              {hydratedItems.map((item) => (
-                <div key={item.id} className="flex items-start gap-4">
-                  <div className="relative">
-                    <img src={item.image || coverInfo.coverPhoto} alt={item.title} className="h-20 w-20 rounded-2xl border border-[#e0eadf] object-cover" />
-                    <span className="absolute -top-2 -right-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#133a27] text-xs font-semibold text-white">
-                      {item.quantity}
-                    </span>
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-semibold text-[#133a27]">{item.title}</p>
-                    <p className="text-xs text-[#6b7f7a]">{item.subtitle}</p>
-                    <p className="mt-1 text-xs text-[#6b7f7a]">
-                      Color: {item.color} | Size: {item.size}
-                    </p>
-                  </div>
-                  <div className="text-sm font-semibold text-[#133a27]">{formatCurrency(item.price * item.quantity)}</div>
-                </div>
-              ))}
+           
+                
+                
+              
 
               <div className="rounded-2xl border border-dashed border-[#d7e3db] bg-[#f8f5ed] p-3 space-y-2">
                 <label className="text-xs font-semibold uppercase text-[#6b7f7a]">Discount code or gift card</label>
