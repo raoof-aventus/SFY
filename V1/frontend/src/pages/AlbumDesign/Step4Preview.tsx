@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Image as ImageIcon, LayoutGrid, ShoppingCart
 import { BuilderState, AlbumPage, AlbumSlot, getLayoutTemplate } from './layouts';
 import { useDesignAlbum } from '../../context/DesignAlbumContext';
 import { calculateAlbumPrice } from './pricing';
-import { FrontCoverPreviewCanvas } from './FrontCoverPreview';
+import { BackCoverPreviewCanvas, FrontCoverPreviewCanvas } from './FrontCoverPreview';
 import type { FrontCoverPreviewContent } from './FrontCoverPreview';
 import './Step4Preview.css';
 
@@ -67,11 +67,12 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
       const slotsForPreview: (AlbumSlot | null)[] =
         page.slots.length > 0 ? page.slots : Array.from({ length: template.slotCount }, () => null);
       const isFrontCover = page.id === 'front-cover';
+      const isBackCover = page.id === 'back-cover';
       const previewWidth = PREVIEW_FIXED_SIZE;
       const previewHeight = PREVIEW_FIXED_SIZE;
       const previewContainerClasses = [
         'relative rounded-2xl flex items-center justify-center',
-        isFrontCover ? 'bg-transparent p-0' : 'border border-[#d7e3db] bg-white p-1',
+        isFrontCover || isBackCover ? 'bg-transparent p-0' : 'border border-[#d7e3db] bg-white p-1',
       ]
         .filter(Boolean)
         .join(' ');
@@ -105,6 +106,13 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
                   height={PREVIEW_FIXED_SIZE}
                   className="step4-preview__cover-canvas"
                 />
+              ) : isBackCover ? (
+                <BackCoverPreviewCanvas
+                  backgroundColor={page.background}
+                  width={PREVIEW_FIXED_SIZE}
+                  height={PREVIEW_FIXED_SIZE}
+                  className="step4-preview__cover-canvas"
+                />
               ) : (
                 <div className={`grid h-full w-full ${template.canvasClass}`} style={{ backgroundColor: page.background || '#ffffff' }}>
                   {slotsForPreview.map((slot, slotIndex) => {
@@ -124,7 +132,7 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
                   })}
                 </div>
               )}
-              {!isFrontCover && <div className="pointer-events-none absolute inset-1 rounded-2xl border border-black/5" />}
+              {!isFrontCover && !isBackCover && <div className="pointer-events-none absolute inset-1 rounded-2xl border border-black/5" />}
             </div>
           </div>
           {page.text && <p className="text-xs text-center text-[#133a27] line-clamp-2">{page.text}</p>}

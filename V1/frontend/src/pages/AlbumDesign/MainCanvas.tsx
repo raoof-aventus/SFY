@@ -21,7 +21,7 @@ import { AlbumPage, AlbumSlot, getLayoutTemplate } from './layouts';
 import { SelectedPhoto } from '../../context/DesignAlbumContext';
 import { getDisplaySpreadIndices } from './spreadUtils';
 // import { SQUARE_IMAGE_SIZE } from './imageUtils';
-import { FrontCoverPreviewCanvas, FRONT_COVER_CANVAS_WIDTH } from './FrontCoverPreview';
+import { BackCoverPreviewCanvas, FrontCoverPreviewCanvas, FRONT_COVER_CANVAS_WIDTH } from './FrontCoverPreview';
 import type { FrontCoverPreviewContent } from './FrontCoverPreview';
 
 type MainCanvasProps = {
@@ -450,21 +450,11 @@ export default function MainCanvas({
 
   const renderLockedBackCover = (backgroundColor: string) => (
     <div className="flex flex-col items-center" style={{ width: PAGE_PREVIEW_SIZE.width }}>
-      <div
-        className="w-full h-full rounded-1xl border border-white/40 shadow-inner flex flex-col items-center justify-end  px-6 preview-canvas"
-        style={{ width: PAGE_PREVIEW_SIZE.width, height: PAGE_PREVIEW_SIZE.height, backgroundColor}}
-      >
-        <p className="text-lg font-semibold mb-4"
-  style={{
-    fontFamily: "Sarabun, sans-serif",
-    fontSize: "16px",
-    color: "rgba(4, 4, 4, 1)",
-  }}
->
-  Storiesforyou
-</p>
-        
-      </div>
+      <BackCoverPreviewCanvas
+        backgroundColor={backgroundColor}
+        width={PAGE_PREVIEW_SIZE.width}
+        height={PAGE_PREVIEW_SIZE.height}
+      />
       <p className="mt-3 text-sm font-medium text-gray-600">Back Cover (locked)</p>
       <p className="mt-1 text-xs text-gray-500 max-w-sm text-center">Interior spreads stay fully editable for your story.</p>
     </div>

@@ -182,6 +182,44 @@ export const FrontCoverPreviewCanvas = ({
   );
 };
 
+export type BackCoverPreviewCanvasProps = {
+  backgroundColor?: string | null;
+  width?: number;
+  height?: number;
+  brandLabel?: string;
+  className?: string;
+  textColor?: string;
+};
+
+export const BackCoverPreviewCanvas = ({
+  backgroundColor,
+  width = FRONT_COVER_CANVAS_WIDTH,
+  height = FRONT_COVER_CANVAS_HEIGHT,
+  brandLabel = 'Storiesforyou',
+  className = '',
+  textColor,
+}: BackCoverPreviewCanvasProps) => {
+  const resolvedTextColor = textColor ?? getCoverPreviewTextColor(backgroundColor);
+
+  return (
+    <div
+      className={`w-full h-full rounded-1xl border border-white/40 shadow-inner flex flex-col items-center justify-end px-6 preview-canvas ${className}`}
+      style={{ width, height, backgroundColor: backgroundColor || '#ffffff' }}
+    >
+      <p
+        className="text-lg font-semibold mb-4"
+        style={{
+          fontFamily: 'Sarabun, sans-serif',
+          fontSize: '16px',
+          color: resolvedTextColor,
+        }}
+      >
+        {brandLabel}
+      </p>
+    </div>
+  );
+};
+
 const createImage = (url: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
