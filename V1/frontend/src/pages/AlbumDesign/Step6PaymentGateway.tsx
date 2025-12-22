@@ -4,6 +4,7 @@ import { ArrowLeft, Lock } from 'lucide-react';
 import { BuilderState } from './layouts';
 import { serializeSelectedPhotos, useDesignAlbum } from '../../context/DesignAlbumContext';
 import { CartItem, CheckoutFormData } from './types';
+import type { AppliedCoupon } from './Step5AddToCart';
 import { calculateAlbumPrice } from './pricing';
 import { resolveApiUrl } from '../../utils/apiBase';
 import { loadUserSession } from '../../utils/userSession';
@@ -14,6 +15,7 @@ type Step6PaymentGatewayProps = {
   builderState: BuilderState;
   cartItems: CartItem[];
   discountValue?: number;
+  appliedCoupon?: AppliedCoupon | null;
   onBackToCart: () => void;
   onPlaceOrder: (form: CheckoutFormData) => void;
   logActivity?: (action: string, metadata?: Record<string, unknown>) => void;
@@ -32,6 +34,7 @@ export default function Step6PaymentGateway({
   builderState,
   cartItems,
   discountValue = 0,
+  appliedCoupon,
   onBackToCart,
   onPlaceOrder,
   logActivity,
@@ -151,6 +154,9 @@ export default function Step6PaymentGateway({
         },
         discountApplied: discountValue,
         total,
+        appliedCoupon: appliedCoupon
+          ? { id: appliedCoupon.id, code: appliedCoupon.code }
+          : null,
       };
       const itemsPayload = hydratedItems.map((item) => ({
         product_id: item.id ?? null,
@@ -195,6 +201,8 @@ export default function Step6PaymentGateway({
           shippingAddress,
           discountValue,
           snapshot,
+          couponCode: appliedCoupon?.code ?? null,
+          couponId: appliedCoupon?.id ?? null,
         },
         metadata: {
           orderType: 'album',
@@ -205,6 +213,9 @@ export default function Step6PaymentGateway({
             coverColor: coverInfo.coverColor,
             selectedPages: coverInfo.selectedPages,
           },
+          coupon: appliedCoupon
+            ? { couponId: appliedCoupon.id, code: appliedCoupon.code }
+            : undefined,
         },
       };
 

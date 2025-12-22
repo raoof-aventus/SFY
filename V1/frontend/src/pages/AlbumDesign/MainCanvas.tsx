@@ -492,6 +492,8 @@ export default function MainCanvas({
     const template = getLayoutTemplate(page.layoutId);
     const captionText = page.text?.trim() ?? '';
     const hasCaption = captionText.length > 0;
+    const captionPosition = page.captionPosition ?? 'bottom';
+    const isCaptionTop = captionPosition === 'top';
     const captionSizeClass = hasCaption ? getCaptionSizeClass(captionText) : '';
     const pageStyle: CSSProperties = {
       width: PAGE_PREVIEW_SIZE.width,
@@ -503,8 +505,13 @@ export default function MainCanvas({
       <div className="flex flex-col items-center" style={{ width: PAGE_PREVIEW_SIZE.width }}>
         <div className="shadow-1xl rounded-1xl p-4 sm:p-5 relative border border-white/40 overflow-hidden" style={pageStyle}>
           <div className={`flex h-full flex-col ${hasCaption ? 'gap-3' : ''}`}>
+            {isCaptionTop && hasCaption && (
+              <p className={`shrink-0 text-center font-medium text-gray-700 break-words px-2 ${captionSizeClass}`}>
+                {captionText}
+              </p>
+            )}
             <div className={`grid flex-1 min-h-0 ${template.canvasClass}`}>{page.slots.map((slot, slotIndex) => renderSlot(page, slot, slotIndex))}</div>
-            {hasCaption && (
+            {!isCaptionTop && hasCaption && (
               <p className={`shrink-0 text-center font-medium text-gray-700 break-words px-2 ${captionSizeClass}`}>
                 {captionText}
               </p>

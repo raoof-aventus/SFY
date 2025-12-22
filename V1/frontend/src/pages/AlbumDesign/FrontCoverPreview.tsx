@@ -1,3 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
+import Cropper, { Area } from 'react-easy-crop';
+
 import { FontOption, darkCoverFontColors, defaultCover, fontOptions, lightCoverFontColors } from './constants';
 
 export type CoverPreviewTypography = {
@@ -167,6 +170,213 @@ export const FrontCoverPreviewCanvas = ({
           {badgeLabel}
         </div>
       )}
+    </div>
+  );
+};
+
+const createImage = (url: string) =>
+  new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.addEventListener('load', () => resolve(image));
+    image.addEventListener('error', (error) => reject(error));
+    image.setAttribute('crossOrigin', 'anonymous');
+    image.src = url;
+  });
+
+const getCroppedImg = async (imageSrc: string, pixelCrop: Area): Promise<Blob> => {
+  const image = await createImage(imageSrc);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(pixelCrop.width);
+  canvas.height = Math.round(pixelCrop.height);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Unable to get canvas context');
+  }
+  ctx.drawImage(
+    image,
+    pixelCrop.x,
+    pixelCrop.y,
+    pixelCrop.width,
+    pixelCrop.height,
+    0,
+    0,
+    pixelCrop.width,
+    pixelCrop.height
+  );
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          reject(new Error('Canvas is empty'));
+          return;
+        }
+        resolve(blob);
+      },
+      'image/jpeg',
+      0.9
+    );
+  });
+};
+
+export type CropCoverModalProps = {
+  imageSrc: string;
+  onApply: (croppedBlob: Blob) => void;
+  onCancel: () => void;
+  aspect?: number;
+  minZoom?: number;
+  maxZoom?: number;
+};
+
+export const CropCoverModal = ({
+  imageSrc,
+  onApply,
+  onCancel,
+  aspect = 1,
+  minZoom = 1,
+  maxZoom = 3,
+}: CropCoverModalProps) => {
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(minZoom);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const previewUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    setCrop({ x: 0, y: 0 });
+    setZoom(minZoom);
+    setCroppedAreaPixels(null);
+    setPreviewUrl(null);
+  }, [imageSrc, minZoom]);
+
+  useEffect(() => {
+    let active = true;
+    if (!croppedAreaPixels) {
+      return () => {
+        active = false;
+      };
+    }
+
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+      setPreviewUrl(null);
+    }
+
+    getCroppedImg(imageSrc, croppedAreaPixels)
+      .then((blob) => {
+        if (!active) {
+          return;
+        }
+        if (previewUrlRef.current) {
+          URL.revokeObjectURL(previewUrlRef.current);
+        }
+        const url = URL.createObjectURL(blob);
+        previewUrlRef.current = url;
+        setPreviewUrl(url);
+      })
+      .catch(() => {
+        /* ignore preview errors */
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [croppedAreaPixels, imageSrc]);
+
+  useEffect(
+    () => () => {
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
+    },
+    []
+  );
+
+  const handleApply = async () => {
+    if (!croppedAreaPixels) {
+      return;
+    }
+    try {
+      const croppedBlob = await getCroppedImg(imageSrc, croppedAreaPixels);
+      onApply(croppedBlob);
+    } catch (error) {
+      console.error('Failed to crop image', error);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 py-6">
+      <div className="w-full max-w-4xl rounded-3xl bg-white p-6 shadow-2xl">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-semibold text-[#133a27]">Crop cover photo</h2>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="text-sm font-semibold text-[#133a27] transition hover:text-[#0b2a1e]"
+          >
+            Cancel
+          </button>
+        </div>
+        <div className="grid gap-6 md:grid-cols-[1fr,200px]">
+          <div className="relative h-72 overflow-hidden rounded-2xl bg-[#0d3b2e]">
+            <Cropper
+              image={imageSrc}
+              crop={crop}
+              zoom={zoom}
+              aspect={aspect}
+              minZoom={minZoom}
+              maxZoom={maxZoom}
+              onCropChange={setCrop}
+              onCropComplete={(_, areaPixels) => setCroppedAreaPixels(areaPixels)}
+              onZoomChange={setZoom}
+              showGrid={false}
+            />
+          </div>
+          <div className="flex flex-col gap-4">
+            <div className="overflow-hidden rounded-2xl border border-[#e0eadf] bg-[#0d3b2e]/40 p-3">
+              <p className="text-xs uppercase tracking-wide text-[#6b7f7a]">Live preview</p>
+              <div className="mt-2 h-40 w-full overflow-hidden rounded-xl bg-[#0d3b2e]">
+                <img
+                  src={previewUrl || imageSrc}
+                  alt="Cropped preview"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </div>
+            <label className="text-sm font-semibold text-[#133a27]">Zoom</label>
+            <input
+              type="range"
+              min={minZoom}
+              max={maxZoom}
+              step={0.01}
+              value={zoom}
+              onChange={(event) => setZoom(Number(event.target.value))}
+              className="h-2 cursor-pointer accent-[#133a27]"
+            />
+            <p className="text-xs text-[#6b7f7a]">
+              Drag or scroll inside the square to pan. Zoom is limited to {minZoom}x - {maxZoom}x.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={onCancel}
+                className="inline-flex items-center justify-center rounded-full border border-[#133a27] px-4 py-2 text-sm font-semibold text-[#133a27] transition hover:bg-[#133a27]/10"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleApply}
+                disabled={!croppedAreaPixels}
+                className="inline-flex items-center justify-center rounded-full bg-[#133a27] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-[#133a27]/30 transition hover:bg-[#0b2a1e] disabled:cursor-not-allowed disabled:bg-[#133a27]/60 disabled:shadow-none"
+              >
+                Apply
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

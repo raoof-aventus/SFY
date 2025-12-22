@@ -6,7 +6,7 @@ import { DesignAlbumStep1 } from './Step1Design';
 import { projectDraftsBaseUrl } from '../dashboardHelpers';
 import DesignAlbumStep3 from './Step3Builder';
 import Step4Preview from './Step4Preview';
-import Step5AddToCart from './Step5AddToCart';
+import Step5AddToCart, { type AppliedCoupon } from './Step5AddToCart';
 import Step6PaymentGateway from './Step6PaymentGateway';
 import { CartItem, CheckoutFormData } from './types';
 import { useProjectDraftPersist, DraftRecord } from '../../hooks/useProjectDraftPersist';
@@ -30,6 +30,7 @@ type AlbumDraftPayload = {
   resumePageId?: string | null;
   cartSnapshot?: CartItem[] | null;
   cartDiscount?: number;
+  cartCoupon?: AppliedCoupon | null;
 };
 
 type DraftBootstrap = {
@@ -85,6 +86,7 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
   const [resumePageId, setResumePageId] = useState<string | null>(null);
   const [cartSnapshot, setCartSnapshot] = useState<CartItem[] | null>(null);
   const [cartDiscount, setCartDiscount] = useState(0);
+  const [cartCoupon, setCartCoupon] = useState<AppliedCoupon | null>(null);
   const [draftBootstrap, setDraftBootstrap] = useState<DraftBootstrap | null>(null);
   const [isLoadingDraft, setLoadingDraft] = useState(false);
   const [draftError, setDraftError] = useState<string | null>(null);
@@ -195,6 +197,7 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
     setResumePageId(null);
     setCartSnapshot(null);
     setCartDiscount(0);
+    setCartCoupon(null);
     setDraftBootstrap(null);
     setDraftError(null);
   }, [goToStep, registerDraft]);
@@ -241,6 +244,7 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
         setResumePageId(payload?.resumePageId ?? null);
         setCartSnapshot(payload?.cartSnapshot ?? null);
         setCartDiscount(payload?.cartDiscount ?? 0);
+        setCartCoupon(payload?.cartCoupon ?? null);
       })
       .catch((error) => {
         if (error instanceof DOMException && error.name === 'AbortError') {
@@ -294,9 +298,10 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
   }, [builderSnapshot, goToStep, logAlbumActivity]);
 
   const handleCartProceedToCheckout = useCallback(
-    (cart: CartItem[], discount: number) => {
+    (cart: CartItem[], discount: number, appliedCoupon: AppliedCoupon | null) => {
       setCartSnapshot(cart);
       setCartDiscount(discount);
+      setCartCoupon(appliedCoupon);
       goToStep(6, 'checkout_started', { cartSize: cart.length, discount });
       logAlbumActivity('checkout_started', { cartSize: cart.length, discount });
     },
@@ -392,6 +397,7 @@ const DesignAlbumPage = ({ onNavigateHome, onChromeVisibilityChange }: DesignAlb
         builderState={builderSnapshot}
         cartItems={cartSnapshot ?? []}
         discountValue={cartDiscount}
+        appliedCoupon={cartCoupon}
         onBackToCart={handleBackToCart}
         onPlaceOrder={handleCheckoutComplete}
         logActivity={logAlbumActivity}
@@ -456,6 +462,7 @@ type AlbumAutosaveBridgeProps = {
   resumePageId: string | null;
   cartSnapshot: CartItem[] | null;
   cartDiscount: number;
+  cartCoupon: AppliedCoupon | null;
   persistDraft: ReturnType<typeof useProjectDraftPersist>['persistDraft'];
   autosaveEnabled: boolean;
 };
@@ -466,6 +473,7 @@ const AlbumAutosaveBridge = ({
   resumePageId,
   cartSnapshot,
   cartDiscount,
+  cartCoupon,
   persistDraft,
   autosaveEnabled,
 }: AlbumAutosaveBridgeProps) => {
@@ -485,6 +493,7 @@ const AlbumAutosaveBridge = ({
       resumePageId,
       cartSnapshot,
       cartDiscount,
+      cartCoupon,
     };
     const serialized = JSON.stringify(payload);
     if (serialized === lastPayloadRef.current) {
@@ -508,7 +517,7 @@ const AlbumAutosaveBridge = ({
       }
     }, 1200);
     return () => window.clearTimeout(timer);
-  }, [autosaveEnabled, builderSnapshot, cartDiscount, cartSnapshot, coverInfo, persistDraft, photos, resumePageId, step]);
+  }, [autosaveEnabled, builderSnapshot, cartCoupon, cartDiscount, cartSnapshot, coverInfo, persistDraft, photos, resumePageId, step]);
 
   return null;
 };

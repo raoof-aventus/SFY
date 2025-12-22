@@ -12,6 +12,7 @@ import {
   AlbumPage,
   AlbumSlot,
   BuilderState,
+  CaptionPosition,
   LayoutTemplateId,
   createInitialBuilderState,
   getLayoutTemplate,
@@ -101,6 +102,7 @@ const applySingleLayout = (page: AlbumPage): AlbumPage => ({
   ...page,
   layoutId: SINGLE_LAYOUT_ID,
   text: singleTemplate.slotCount === 1 ? 'Add a caption...' : page.text,
+  captionPosition: page.captionPosition ?? 'bottom',
   slots: Array.from({ length: singleTemplate.slotCount }, (_, index) => ({
     id: `${page.id}-slot-${index + 1}`,
     imageId: null,
@@ -118,6 +120,7 @@ const createBlankPage = (pageNumber: number): AlbumPage => {
     layoutId: SINGLE_LAYOUT_ID,
     background: '#ffffff',
     text: '',
+    captionPosition: 'bottom',
     slots: [],
   };
   return applySingleLayout(basePage);
@@ -483,6 +486,16 @@ export const DesignAlbumStep3 = ({
         return;
       }
       page.text = trimmed;
+    });
+  };
+
+  const handleCaptionPositionChange = (position: CaptionPosition) => {
+    commit((draft) => {
+      const page = draft.pages.find((candidate) => candidate.id === draft.activePageId);
+      if (!page || isLockedPage(page.id)) {
+        return;
+      }
+      page.captionPosition = position;
     });
   };
 
@@ -895,6 +908,7 @@ export const DesignAlbumStep3 = ({
               onTextChange={handleTextChange}
               onLayoutChange={handleLayoutChange}
               onBackgroundChange={handleBackgroundChange}
+              onCaptionPositionChange={handleCaptionPositionChange}
               className="h-full w-full"
               isLocked={isActivePageLocked}
               lockedCopy={lockedSidebarCopy}

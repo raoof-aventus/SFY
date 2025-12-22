@@ -8,7 +8,7 @@ import { loadUserSession } from '../../../utils/userSession';
 import { OrderData, PaymentMethod, UpdateOrderDataFn } from '../types';
 import type { OccasionAnswersSnapshot } from '../../../utils/designFlowAnswers';
 import type { RazorpaySuccessResponse } from '../../../types/razorpay';
-import { getCoupons } from '../../../api/marketing';
+import { validateCoupon } from '../../../api/marketing';
 import { serializeAsset } from '../../../types/media';
 
 type Step7Props = {
@@ -139,7 +139,7 @@ export function Step7({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [promoCode, setPromoCode] = useState('');
-  const [appliedPromo, setAppliedPromo] = useState<{ code: string; savings: number } | null>(null);
+  const [appliedPromo, setAppliedPromo] = useState<{ id: number | string; code: string; savings: number } | null>(null);
   const [promoMessage, setPromoMessage] = useState<string | null>(null);
   const [promoMessageTone, setPromoMessageTone] = useState<PromoMessageTone>('info');
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
@@ -197,18 +197,18 @@ export function Step7({
       return;
     }
 
+    const session = loadUserSession();
+    if (!session?.id) {
+      setAppliedPromo(null);
+      setPromoMessage('Log in to apply promo codes.');
+      setPromoMessageTone('error');
+      logActivity?.('promo_failed', { reason: 'missing_session', code: normalized });
+      return;
+    }
+
     setIsApplyingPromo(true);
     try {
-      const coupons = await getCoupons({ code: normalized, status: 'active' });
-      if (!coupons.length) {
-      setAppliedPromo(null);
-      setPromoMessage(`Promo code not valid. Use ${FIRST_ORDER_PROMO_CODE} for 10% off your first order.`);
-        setPromoMessageTone('error');
-        logActivity?.('promo_failed', { reason: 'invalid_code', code: normalized });
-        return;
-      }
-
-      const coupon = coupons[0];
+      const coupon = await validateCoupon({ code: normalized, userId: Number(session.id) });
       const rawSavings =
         coupon.discount_type === 'percentage'
           ? Math.round(subtotalAmount * (coupon.discount_value / 100))
@@ -222,15 +222,34 @@ export function Step7({
         return;
       }
 
-      setAppliedPromo({ code: coupon.code, savings });
+      setAppliedPromo({ id: coupon.id, code: coupon.code, savings });
       setPromoMessage(`Promo applied! You save ${formatCurrency(savings)} on this order.`);
       setPromoMessageTone('success');
       logActivity?.('promo_applied', { code: coupon.code, savings });
     } catch (error) {
       setAppliedPromo(null);
-      setPromoMessage('Unable to verify promo code right now. Please try again.');
-      setPromoMessageTone('error');
-      logActivity?.('promo_failed', { reason: 'coupon_service_error', code: normalized, error: String(error) });
+      const errorMessage = error instanceof Error ? error.message : '';
+      const normalizedMessage = errorMessage.toLowerCase();
+      if (normalizedMessage.includes('already used')) {
+        setPromoMessage('Promo code already used for your account.');
+        setPromoMessageTone('error');
+        logActivity?.('promo_failed', { reason: 'already_used', code: normalized });
+      } else if (
+        normalizedMessage.includes('not valid') ||
+        normalizedMessage.includes('not found') ||
+        normalizedMessage.includes('not active') ||
+        normalizedMessage.includes('expired') ||
+        normalizedMessage.includes('usage limit') ||
+        normalizedMessage.includes('not valid yet')
+      ) {
+        setPromoMessage(`Promo code not valid. Use ${FIRST_ORDER_PROMO_CODE} for 10% off your first order.`);
+        setPromoMessageTone('error');
+        logActivity?.('promo_failed', { reason: 'invalid_code', code: normalized });
+      } else {
+        setPromoMessage('Unable to verify promo code right now. Please try again.');
+        setPromoMessageTone('error');
+        logActivity?.('promo_failed', { reason: 'coupon_service_error', code: normalized, error: errorMessage });
+      }
     } finally {
       setIsApplyingPromo(false);
     }
@@ -260,6 +279,7 @@ export function Step7({
       const discountValue = appliedPromo?.savings ?? 0;
       const snapshot = metadata.snapshot;
       const questionnairePayload = metadata.questionnaireAnswers ?? questionnaireAnswers?.answers ?? null;
+      const couponMetadata = appliedPromo ? { couponId: appliedPromo.id, code: appliedPromo.code } : null;
 
       const payload = {
         userId: Number(session.id),
@@ -298,10 +318,13 @@ export function Step7({
         notes: {
           questionnaireAnswers: questionnairePayload,
           customerName: metadata.customerName,
+          couponCode: couponMetadata?.code ?? null,
+          couponId: couponMetadata?.couponId ?? null,
         },
         metadata: {
           snapshot,
           questionnaireAnswers: questionnairePayload,
+          coupon: couponMetadata ?? undefined,
         },
       };
 
@@ -769,7 +792,7 @@ export function Step7({
                   </p>
                   <div className="flex flex-col sm:flex-row gap-4">
                     {[
-                      { value: 'COD' as const, label: 'Cash on Delivery (COD)' },
+                     // { value: 'COD' as const, label: 'Cash on Delivery (COD)' },
                       { value: 'ONLINE' as const, label: 'Online Payment' },
                     ].map(({ value, label }) => (
                       <label
@@ -902,9 +925,7 @@ export function Step7({
                   <p className=''style={{fontFamily: "Kanit, sans-serif", fontSize:"16px",  textTransform: 'capitalize'  }}>
                     Payable today: <span className="font-semibold" style={{ fontFamily: "Kanit, sans-serif", fontSize:"16px",  textTransform: 'capitalize' }}>{formatCurrency(payableAmount)}</span>
                   </p>
-                  <p className="text-xs text-[#416b5f]"style={{fontFamily: "Kanit, sans-serif", fontSize:"16px",  textTransform: 'capitalize' }}>
-                    Need more pages? Each additional page is {formatCurrency(ADDITIONAL_PAGE_PRICE)} beyond your selected package.
-                  </p>
+                  
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                     <input
                       type="text"
@@ -937,9 +958,7 @@ export function Step7({
                       {promoMessage}
                     </p>
                   )}
-                <p className="text-xs text-[#416b5f]"style={{fontFamily: "Kanit, sans-serif", fontSize:"16px",  textTransform: 'capitalize'}}>
-                    Upload between {imageRequirement.min} and {imageRequirement.max} images.
-                  </p>
+                
                 </div>
 
                 {orderData.paymentMethod === 'ONLINE' && (

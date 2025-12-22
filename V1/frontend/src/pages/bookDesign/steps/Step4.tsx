@@ -72,19 +72,19 @@ export function Step4({ orderData, updateOrderData, onNext, onBack }: Step4Props
               updateOrderData({ storyDescription: value });
             }
           }}
-          className="w-full border-2 border-gray-300 rounded-2xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none min-h-32" style={{fontFamily: "'Caveat', cursive", fontSize: "16px"}}
+          className="w-full border-2 border-gray-300 rounded-2xl px-4 py-3 focus:border-[#1a4d3f] focus:outline-none min-h-32" style={{fontFamily: "'Caveat', cursive", fontSize: "24px", textTransform: "capitalize" }}
           placeholder="Tell us about your story..."
           minLength={MIN_DESCRIPTION}
           maxLength={MAX_DESCRIPTION}
           required
         />
-        <p className="text-sm text-black-600 mt-1" style={{fontFamily: 'caveat, cursive', fontWeight: '700'}}>
+        <p className="text-sm text-black-600 mt-1" style={{fontFamily: 'caveat, cursive', fontWeight: '700', }}>
         
         </p>
         <p
           className={`text-sm mt-1 ${
             !isDescriptionAtLeastMin ? 'text-red-600' : 'text-gray-600'
-          }`}style={{fontFamily: "'Caveat', cursive", fontSize: "16px"}}
+          }`}style={{fontFamily: "'Caveat', cursive", fontSize: "16px", }}
         >
           Minimum {MIN_DESCRIPTION} characters required
         </p>

@@ -1,3 +1,5 @@
+const fs = require("fs");
+const path = require("path");
 const PDFDocument = require("pdfkit");
 
 const SELLER_DETAILS = {
@@ -5,7 +7,7 @@ const SELLER_DETAILS = {
   addressLines:
     process.env.INVOICE_SELLER_ADDRESS?.split(/\r?\n/)
       .map((line) => line.trim())
-      .filter(Boolean) || ["Stories For You", "8-1-293/E/10, Old Mumbai Hwy, Senore Colony, Al-Hamra Colony, KLM Villa, Shaikpet, Hyderabad, Telangana 500096"],
+      .filter(Boolean) || ["Stories For You", "2nd floor, Aparna astute, Jubileehills road no: 79 , Hyderabad - 500033"],
   email: process.env.INVOICE_SELLER_EMAIL || "info@storiesforu.com",
   phone: process.env.INVOICE_SELLER_PHONE || "+91 7842817788",
   platformTagline: process.env.INVOICE_PLATFORM_TAGLINE || "Powered by Stories For You",
@@ -15,6 +17,7 @@ const DEFAULT_TAX_RATE = Number.isFinite(Number(process.env.INVOICE_DEFAULT_TAX_
   ? Number(process.env.INVOICE_DEFAULT_TAX_RATE)
   : 18;
 const DEFAULT_TIMEZONE = process.env.DEFAULT_TIMEZONE || "Asia/Kolkata";
+const LOGO_PATH = path.join(__dirname, "..", "logo.png");
 
 const OFFSET_PATTERN = /^([+-])(\d{2}):?(\d{2})$/;
 
@@ -355,6 +358,13 @@ const formatDisplayDate = (value, timezone = DEFAULT_TIMEZONE) => {
 function renderInvoicePdf(invoice) {
   const doc = new PDFDocument({ size: "A4", margin: 48 });
 
+  if (fs.existsSync(LOGO_PATH)) {
+    const logoWidth = 90;
+    const logoX = doc.page.width - doc.page.margins.right - logoWidth;
+    const logoY = doc.page.margins.top;
+    doc.image(LOGO_PATH, logoX, logoY, { width: logoWidth });
+  }
+
   doc.fontSize(20).fillColor("#1a1b1f").text("Invoice");
   doc.fontSize(10).fillColor("#5f6f65").text(invoice.platformTagline || SELLER_DETAILS.platformTagline);
   doc.moveDown(0.8);
@@ -401,17 +411,15 @@ function renderInvoicePdf(invoice) {
   const columnPositions = {
     item: 50,
     qty: 280,
-    rate: 330,
-    gst: 400,
-    total: 470,
+    rate: 360,
+    total: 460,
   };
 
   doc.rect(columnPositions.item, tableTop, 500 - (columnPositions.item - 50), 24).fill("#133a27");
   doc.fillColor("#fff").fontSize(10);
   doc.text("Item", columnPositions.item + 8, tableTop + 8);
   doc.text("Qty", columnPositions.qty + 8, tableTop + 8);
-  doc.text("Rate (Incl GST)", columnPositions.rate + 8, tableTop + 8);
-  doc.text("GST", columnPositions.gst + 8, tableTop + 8);
+  doc.text("Rate ", columnPositions.rate + 8, tableTop + 8);
   doc.text("Total", columnPositions.total + 8, tableTop + 8);
 
   doc.fontSize(10).fillColor("#1a1b1f");
@@ -424,7 +432,6 @@ function renderInvoicePdf(invoice) {
     doc.text(item.name, columnPositions.item + 8, currentY + 6, { width: 220 });
     doc.text(String(item.quantity), columnPositions.qty + 8, currentY + 6);
     doc.text(formatCurrency(item.rate, invoice.currency), columnPositions.rate + 8, currentY + 6);
-    doc.text(`${formatCurrency(item.taxAmount, invoice.currency)} (${item.taxRate}%)`, columnPositions.gst + 8, currentY + 6);
     doc.text(formatCurrency(item.total, invoice.currency), columnPositions.total + 8, currentY + 6);
     currentY += rowHeight;
   });
@@ -432,8 +439,7 @@ function renderInvoicePdf(invoice) {
   const totalsTop = currentY + 16;
   doc.fontSize(10).fillColor("#1a1b1f");
   doc.text(`Subtotal: ${formatCurrency(invoice.totals.subTotal, invoice.currency)}`, columnPositions.total - 120, totalsTop);
-  doc.text(`GST: ${formatCurrency(invoice.totals.taxTotal, invoice.currency)}`, columnPositions.total - 120, totalsTop + 14);
-  doc.text(`Discount: ${formatCurrency(invoice.totals.discount, invoice.currency)}`, columnPositions.total - 120, totalsTop + 28);
+  doc.text(`Discount: ${formatCurrency(invoice.totals.discount, invoice.currency)}`, columnPositions.total - 120, totalsTop + 14);
   doc.fontSize(12).fillColor("#133a27");
   doc.text(`Payable Amount: ${formatCurrency(invoice.totals.payableAmount, invoice.currency)}`, columnPositions.total - 120, totalsTop + 46);
 

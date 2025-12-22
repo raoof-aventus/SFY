@@ -10,6 +10,11 @@ export type CouponRecord = {
   valid_to?: string | null;
 };
 
+export type CouponValidationResponse = CouponRecord & {
+  valid_from?: string | null;
+  usage_count?: number;
+};
+
 type CouponFilters = {
   code?: string;
   status?: string;
@@ -31,4 +36,34 @@ export async function getCoupons(filters?: CouponFilters): Promise<CouponRecord[
   }
 
   return (await response.json()) as CouponRecord[];
+}
+
+type ValidateCouponPayload = {
+  code: string;
+  userId: number | string;
+};
+
+export async function validateCoupon(payload: ValidateCouponPayload): Promise<CouponValidationResponse> {
+  const url = resolveApiUrl('/api/marketing/coupons/validate');
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    const errorBody = await response.text();
+    let message = errorBody || 'Failed to validate coupon';
+    try {
+      const parsed = JSON.parse(errorBody);
+      if (parsed?.message) {
+        message = parsed.message;
+      }
+    } catch {
+      /* ignore parse errors */
+    }
+    throw new Error(message);
+  }
+
+  return (await response.json()) as CouponValidationResponse;
 }

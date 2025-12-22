@@ -32,7 +32,34 @@ async function ensureMarketingTables() {
       status ENUM('active','expired','scheduled') NOT NULL DEFAULT 'active',
       valid_from DATE NULL,
       valid_to DATE NULL,
+      usage_limit INT UNSIGNED NULL DEFAULT NULL,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  try {
+    await pool.query(`
+      ALTER TABLE coupons
+      ADD COLUMN IF NOT EXISTS usage_limit INT UNSIGNED NULL DEFAULT NULL
+    `);
+  } catch (error) {
+    if (error && error.code !== "ER_DUP_FIELDNAME") {
+      console.error("Failed to add usage_limit column to coupons table", error);
+      throw error;
+    }
+  }
+
+  await ensureTable(`
+    CREATE TABLE IF NOT EXISTS coupon_redemptions (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      coupon_id BIGINT UNSIGNED NOT NULL,
+      user_id BIGINT UNSIGNED NOT NULL,
+      order_id BIGINT UNSIGNED NULL,
+      used_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE KEY uniq_coupon_user (coupon_id, user_id),
+      INDEX idx_coupon_redemptions_coupon (coupon_id),
+      INDEX idx_coupon_redemptions_user (user_id),
+      CONSTRAINT coupon_redemptions_coupon_fk FOREIGN KEY (coupon_id) REFERENCES coupons(id) ON DELETE CASCADE
     )
   `);
 }
@@ -179,17 +206,116 @@ router.get(
       const conditions = [];
       const params = [];
       if (req.query.code) {
-        conditions.push("UPPER(code) = ?");
+        conditions.push("UPPER(c.code) = ?");
         params.push(String(req.query.code).toUpperCase());
       }
       if (req.query.status) {
-        conditions.push("status = ?");
+        conditions.push("c.status = ?");
         params.push(req.query.status);
       }
 
       const whereClause = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
-      const [rows] = await pool.query(`SELECT * FROM coupons ${whereClause} ORDER BY created_at DESC LIMIT 200`, params);
+      const [rows] = await pool.query(
+        `
+        SELECT
+          c.id,
+          c.code,
+          c.description,
+          c.discount_type,
+          c.discount_value,
+          c.status,
+          c.valid_from,
+          c.valid_to,
+          c.usage_limit,
+          c.created_at,
+          COUNT(r.id) AS usage_count
+        FROM coupons c
+        LEFT JOIN coupon_redemptions r ON r.coupon_id = c.id
+        ${whereClause}
+        GROUP BY
+          c.id,
+          c.code,
+          c.description,
+          c.discount_type,
+          c.discount_value,
+          c.status,
+          c.valid_from,
+          c.valid_to,
+          c.usage_limit,
+          c.created_at
+        ORDER BY c.created_at DESC
+        LIMIT 200
+        `,
+        params
+      );
       res.json(rows);
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+router.post(
+  "/coupons/validate",
+  [body("code").trim().notEmpty(), body("userId").isInt({ min: 1 })],
+  validateRequest,
+  async (req, res, next) => {
+    try {
+      const code = String(req.body.code).trim().toUpperCase();
+      const userId = Number(req.body.userId);
+      const [[coupon]] = await pool.query(
+        `
+        SELECT id, code, description, discount_type, discount_value, status, valid_from, valid_to, usage_limit
+        FROM coupons
+        WHERE UPPER(code) = ?
+        LIMIT 1
+        `,
+        [code]
+      );
+      if (!coupon) {
+        return res.status(404).json({ message: "Coupon not found" });
+      }
+      if (coupon.status !== "active") {
+        return res.status(400).json({ message: "Coupon is not active" });
+      }
+
+      const today = new Date();
+      const normalizedToday = new Date(today.toISOString().split("T")[0]);
+      if (coupon.valid_from) {
+        const validFrom = new Date(coupon.valid_from);
+        if (validFrom > normalizedToday) {
+          return res.status(400).json({ message: "Coupon is not valid yet" });
+        }
+      }
+
+      if (coupon.valid_to) {
+        const validTo = new Date(coupon.valid_to);
+        if (validTo < normalizedToday) {
+          return res.status(400).json({ message: "Coupon has expired" });
+        }
+      }
+
+      const [[usageResult]] = await pool.query(
+        "SELECT COUNT(*) as count FROM coupon_redemptions WHERE coupon_id = ?",
+        [coupon.id]
+      );
+      const usageCount = Number(usageResult?.count ?? 0);
+      if (coupon.usage_limit && usageCount >= coupon.usage_limit) {
+        return res.status(400).json({ message: "Coupon usage limit reached" });
+      }
+
+      const [existingRows] = await pool.query(
+        "SELECT 1 FROM coupon_redemptions WHERE coupon_id = ? AND user_id = ? LIMIT 1",
+        [coupon.id, userId]
+      );
+      if (existingRows.length) {
+        return res.status(409).json({ message: "Coupon already used for this account" });
+      }
+
+      res.json({
+        ...coupon,
+        usage_count: usageCount,
+      });
     } catch (error) {
       next(error);
     }
@@ -202,13 +328,22 @@ router.post(
   validateRequest,
   async (req, res, next) => {
     try {
-      const { code, description = null, discount_type = "amount", discount_value, status = "active", valid_from, valid_to } = req.body;
+      const {
+        code,
+        description = null,
+        discount_type = "amount",
+        discount_value,
+        status = "active",
+        valid_from,
+        valid_to,
+        usage_limit = null,
+      } = req.body;
       const [result] = await pool.query(
         `
-        INSERT INTO coupons (code, description, discount_type, discount_value, status, valid_from, valid_to)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO coupons (code, description, discount_type, discount_value, status, valid_from, valid_to, usage_limit)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         `,
-        [code, description, discount_type, discount_value, status, valid_from || null, valid_to || null]
+        [code, description, discount_type, discount_value, status, valid_from || null, valid_to || null, usage_limit || null]
       );
       const [[coupon]] = await pool.query("SELECT * FROM coupons WHERE id = ?", [result.insertId]);
       res.status(201).json(coupon);

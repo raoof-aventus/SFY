@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { OrderData, UpdateOrderDataFn } from '../types';
 
 type Step2Props = {
@@ -8,6 +9,12 @@ type Step2Props = {
 };
 
 export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props) {
+  useEffect(() => {
+    if (!orderData.bookSize) {
+      updateOrderData({ bookSize: '8x8' });
+    }
+  }, [orderData.bookSize, updateOrderData]);
+
   const canProceed = Boolean(orderData.bookSize) && typeof orderData.pages === 'number';
 
   return (
@@ -32,9 +39,8 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
   }}
 >
           {[
-            { size: '8x8' as const, label: '(8*8 Inches)', heightClass: 'h-20', },
-            // { size: '10x10' as const, label: '(10*10 Inches)', heightClass: 'h-24', },
-          ].map(({ size, label, heightClass }) => (
+            { size: '8x8' as const, label: '8*8', heightClass: 'h-20', },
+          ].map(({ size, label, }) => (
             <button
               key={size}
               type="button"
@@ -43,7 +49,7 @@ export function Step2({ orderData, updateOrderData, onNext, onBack }: Step2Props
                 orderData.bookSize === size ? 'border-[#1a4d3f] bg-[#1a4d3f]/5' : 'border-gray-300 hover:border-gray-400'
               }`}style={{maxWidth:'150px'}}
             >
-                <div className={`w-full ${heightClass} bg-[#ecebd5] rounded-lg mb-3`} />
+                
                 <p className="text-center font-bold" style={{ fontFamily: "'Caveat', cursive ",color: "#000" }}>
                   {label}
                 </p>

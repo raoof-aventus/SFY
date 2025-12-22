@@ -632,6 +632,13 @@ router.post(
       } = req.body;
       const snapshot = metadata?.snapshot ?? null;
       const existingNotes = typeof notes === "string" ? parseMaybeJson(notes) || {} : notes || {};
+      const couponMeta = metadata?.coupon ?? null;
+      const couponCodeFromNotes =
+        (existingNotes && typeof existingNotes === "object" ? existingNotes.coupon?.code ?? existingNotes.couponCode : null) ?? null;
+      const couponIdFromNotes =
+        (existingNotes && typeof existingNotes === "object" ? existingNotes.coupon?.id ?? existingNotes.couponId : null) ?? null;
+      const couponCodeCandidate = couponMeta?.code ?? couponCodeFromNotes ?? null;
+      const couponIdCandidate = couponMeta?.id ?? couponIdFromNotes ?? null;
       const normalizedItemsJson =
         typeof itemsJson === "string"
           ? itemsJson
@@ -665,6 +672,12 @@ router.post(
         snapshot,
         metadata,
       };
+      if (couponCodeCandidate) {
+        notesPayload.couponCode = couponCodeCandidate;
+      }
+      if (couponIdCandidate) {
+        notesPayload.couponId = couponIdCandidate;
+      }
 
       const normalizedNotes = JSON.stringify(notesPayload);
 
@@ -719,6 +732,35 @@ router.post(
             `,
             [createdOrderId]
           );
+
+          if (couponIdCandidate || couponCodeCandidate) {
+            let couponLookup = null;
+            if (couponIdCandidate) {
+              const [couponRows] = await connection.query(
+                "SELECT id FROM coupons WHERE id = ? LIMIT 1",
+                [couponIdCandidate]
+              );
+              couponLookup = couponRows[0];
+            } else if (couponCodeCandidate) {
+              const [couponRows] = await connection.query(
+                "SELECT id FROM coupons WHERE UPPER(code) = ? LIMIT 1",
+                [String(couponCodeCandidate).toUpperCase()]
+              );
+              couponLookup = couponRows[0];
+            }
+            if (couponLookup) {
+              await connection.query(
+                `
+                INSERT INTO coupon_redemptions (coupon_id, user_id, order_id)
+                VALUES (?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                  order_id = VALUES(order_id),
+                  used_at = CURRENT_TIMESTAMP
+                `,
+                [couponLookup.id, userId, createdOrderId]
+              );
+            }
+          }
 
           return createdOrderId;
         });

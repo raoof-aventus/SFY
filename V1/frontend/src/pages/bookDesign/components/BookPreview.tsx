@@ -244,7 +244,7 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
               <img
                 src={previewImage}
                 alt={`${recipientLabel} ${imageStyleLabel} preview`}
-                className="h-[116%] w-full object-cover"
+                className="h-[160%] w-full object-cover"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-[11px] text-white/80">
@@ -301,12 +301,14 @@ export function BookPreview({ orderData, currentStep, onUpdateTextPosition }: Bo
                 </p>
               </>
             )}
+            {currentStep >= 2 && currentStep <= 5 && (
             <p
               className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs opacity-90"
               style={{ fontFamily: 'Sarabun, sans-serif', fontSize: '14px', color: previewTextColor }}
             >
               Storiesforyou
             </p>
+            )}
             {allowTextDrag && (
               <div className="absolute inset-x-6 top-2 text-[10px] uppercase tracking-[0.25em] text-white/80 pointer-events-none">
               

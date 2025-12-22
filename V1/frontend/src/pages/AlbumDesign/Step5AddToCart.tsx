@@ -1,11 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type SVGProps } from 'react';
 import { ArrowLeft, BadgePercent, Edit3, Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react';
 import { BuilderState } from './layouts';
 import { useDesignAlbum } from '../../context/DesignAlbumContext';
 import { CartItem } from './types';
 import { ALBUM_ADDITIONAL_PAGE_PRICE, calculateAlbumPrice } from './pricing';
-import type { FrontCoverPreviewContent } from './FrontCoverPreview';
-import { getCoupons } from '../../api/marketing';
+import { getCoverPreviewTextColor, type FrontCoverPreviewContent } from './FrontCoverPreview';
+import { validateCoupon } from '../../api/marketing';
+import { loadUserSession } from '../../utils/userSession';
+
+export type AppliedCoupon = {
+  id: number | string;
+  code: string;
+};
 
 type Step5AddToCartProps = {
   builderState: BuilderState;
@@ -13,14 +19,150 @@ type Step5AddToCartProps = {
   initialDiscount?: number;
   onBackToPreview: () => void;
   onEditDesign: () => void;
-  onProceedToCheckout: (cart: CartItem[], discount: number) => void;
+  onProceedToCheckout: (cart: CartItem[], discount: number, appliedCoupon: AppliedCoupon | null) => void;
   logActivity?: (action: string, metadata?: Record<string, unknown>) => void;
 };
+
+type PaymentIcon = (props: SVGProps<SVGSVGElement>) => JSX.Element;
 
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
 
-const paymentBadges = ['AMEX', 'Discover', 'Maestro', 'RuPay', 'VISA'];
+const paymentLogos: { name: string; Icon: PaymentIcon }[] = [
+  {
+    name: 'AMEX',
+    Icon: (props) => (
+      <svg
+        viewBox="0 0 72 40"
+        role="presentation"
+        aria-hidden="true"
+        focusable="false"
+        {...props}
+      >
+        <rect width="72" height="40" rx="10" fill="#0f4ba4" />
+        <text
+          x="36"
+          y="24"
+          textAnchor="middle"
+          dominantBaseline="middle"
+          fill="#ffffff"
+          fontSize="16"
+          fontWeight="700"
+          fontFamily="Inter, system-ui, sans-serif"
+        >
+          AMEX
+        </text>
+      </svg>
+    ),
+  },
+  {
+    name: 'Discover',
+    Icon: (props) => (
+      <svg
+        viewBox="0 0 80 40"
+        role="presentation"
+        aria-hidden="true"
+        focusable="false"
+        {...props}
+      >
+        <rect width="80" height="40" rx="10" fill="#fdf1e6" />
+        <circle cx="32" cy="20" r="12" fill="#f15a24" />
+        <circle cx="42" cy="20" r="12" fill="#fbb13c" opacity="0.9" />
+        <text
+          x="51"
+          y="22"
+          fill="#f15a24"
+          fontSize="12"
+          fontWeight="600"
+          fontFamily="Inter, system-ui, sans-serif"
+          letterSpacing="0.05em"
+        >
+          Discover
+        </text>
+      </svg>
+    ),
+  },
+  {
+    name: 'Maestro',
+    Icon: (props) => (
+      <svg
+        viewBox="0 0 80 40"
+        role="presentation"
+        aria-hidden="true"
+        focusable="false"
+        {...props}
+      >
+        <rect width="80" height="40" rx="10" fill="#f7f7f5" />
+        <circle cx="34" cy="20" r="12" fill="#e31b23" />
+        <circle cx="46" cy="20" r="12" fill="#003087" />
+        <path d="M37 20c2 0 4 0 6 0" stroke="#ffffff" strokeWidth="1.5" />
+        <text
+          x="58"
+          y="24"
+          fill="#1e1e1e"
+          fontSize="12"
+          fontWeight="600"
+          fontFamily="Inter, system-ui, sans-serif"
+        >
+          Maestro
+        </text>
+      </svg>
+    ),
+  },
+  {
+    name: 'RuPay',
+    Icon: (props) => (
+      <svg
+        viewBox="0 0 80 40"
+        role="presentation"
+        aria-hidden="true"
+        focusable="false"
+        {...props}
+      >
+        <rect width="80" height="40" rx="10" fill="#112550" />
+        <rect x="10" y="10" width="26" height="20" rx="6" fill="#f5bf3f" />
+        <path d="M18 14h10v12h-6l-4 6" stroke="#112550" strokeWidth="2" fill="none" />
+        <text
+          x="46"
+          y="23"
+          fill="#fff"
+          fontSize="12"
+          fontWeight="700"
+          fontFamily="Inter, system-ui, sans-serif"
+        >
+          RuPay
+        </text>
+      </svg>
+    ),
+  },
+  
+  {
+    name: 'VISA',
+    Icon: (props) => (
+      <svg
+        viewBox="0 0 72 40"
+        role="presentation"
+        aria-hidden="true"
+        focusable="false"
+        {...props}
+      >
+        <rect width="72" height="40" rx="10" fill="#1a1f71" />
+        <text
+          x="36"
+          y="24"
+          textAnchor="middle"
+          dominantBaseline="middle"
+          fill="#f8b21c"
+          fontSize="16"
+          fontWeight="700"
+          fontFamily="Inter, system-ui, sans-serif"
+        >
+          VISA
+        </text>
+      </svg>
+    ),
+  },
+];
 const FIRST_ORDER_PROMO_CODE = 'FIRSTUSER10';
 
 export default function Step5AddToCart({
@@ -37,13 +179,13 @@ export default function Step5AddToCart({
   const defaultItem = useMemo<CartItem>(
     () => ({
       id: builderState.activePageId ?? 'album',
-      title: coverInfo.albumTitle || 'Best Dad | Timeless',
-      subtitle: 'Medium Photobook',
+      title: coverInfo.albumTitle || 'Best | Timeless',
+      subtitle: 'Photobook',
       color: coverInfo.coverColor,
       size: coverInfo.selectedPages || '20',
       format: 'Square',
       price: calculateAlbumPrice(builderState.pages.length),
-      compareAtPrice: 1999,
+      
       quantity: 1,
       image: coverInfo.coverPhoto,
       personalization: coverInfo.specialNotes ? 'Personalised' : 'Custom',
@@ -70,11 +212,6 @@ export default function Step5AddToCart({
     [coverInfo.albumTitle, coverInfo.albumSubtitle, coverInfo.coverColor, coverInfo.coverPhoto, coverInfo.selectedFont]
   );
   const previewImage = frontCoverPreview.coverPhoto || '/placeholder.jpg';
-  const previewTextColorClass = useMemo(() => {
-    const normalized = (frontCoverPreview.coverColor || '').trim().toLowerCase();
-    return normalized === '#ffffff' ? 'text-[#1a1a1a]' : 'text-white';
-  }, [frontCoverPreview.coverColor]);
-
   const [cartItems, setCartItems] = useState<CartItem[]>(
     () => (initialCart?.length ? initialCart.map((item) => ({ ...item })) : [defaultItem])
   );
@@ -83,6 +220,7 @@ export default function Step5AddToCart({
   const [discountMessage, setDiscountMessage] = useState<string | null>(null);
   const [discountValue, setDiscountValue] = useState(initialDiscount ?? 0);
   const [isApplyingDiscount, setIsApplyingDiscount] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
 
   useEffect(() => {
     if (initialCart?.length) {
@@ -128,20 +266,22 @@ export default function Step5AddToCart({
       logActivity?.('discount_failed', { reason: 'empty_code' });
       setDiscountMessage(`Enter promo code ${FIRST_ORDER_PROMO_CODE} to unlock 10% off your first album order.`);
       setDiscountValue(0);
+      setAppliedCoupon(null);
+      return;
+    }
+
+    const session = loadUserSession();
+    if (!session?.id) {
+      logActivity?.('discount_failed', { reason: 'missing_session', code });
+      setDiscountMessage('Log in to apply promo codes.');
+      setDiscountValue(0);
+      setAppliedCoupon(null);
       return;
     }
 
     setIsApplyingDiscount(true);
     try {
-      const coupons = await getCoupons({ code, status: 'active' });
-      if (!coupons.length) {
-        logActivity?.('discount_failed', { reason: 'invalid_code', code });
-        setDiscountMessage(`Promo not valid. Use ${FIRST_ORDER_PROMO_CODE} for 10% off your first order.`);
-        setDiscountValue(0);
-        return;
-      }
-
-      const coupon = coupons[0];
+      const coupon = await validateCoupon({ code, userId: Number(session.id) });
       const rawValue =
         coupon.discount_type === 'percentage'
           ? Math.round(subtotal * (coupon.discount_value / 100))
@@ -150,17 +290,26 @@ export default function Step5AddToCart({
         logActivity?.('discount_failed', { reason: 'invalid_discount_value', code });
         setDiscountMessage('This promo cannot be applied to your current cart.');
         setDiscountValue(0);
+        setAppliedCoupon(null);
         return;
       }
 
       const savings = Math.min(rawValue, subtotal);
       setDiscountValue(savings);
+      setAppliedCoupon({ id: coupon.id, code: coupon.code });
       setDiscountMessage(`Promo code "${coupon.code}" applied: ${formatCurrency(savings)} savings on this order.`);
       logActivity?.('discount_applied', { code: coupon.code, savings });
     } catch (error) {
-      logActivity?.('discount_failed', { reason: 'coupon_service_error', code, error: String(error) });
-      setDiscountMessage('Unable to verify promo code right now. Please try again.');
+      setAppliedCoupon(null);
       setDiscountValue(0);
+      const errorMessage = error instanceof Error ? error.message : '';
+      if (errorMessage.toLowerCase().includes('already used')) {
+        setDiscountMessage('Promo code already used for your account.');
+        logActivity?.('discount_failed', { reason: 'already_used', code });
+      } else {
+        logActivity?.('discount_failed', { reason: 'coupon_service_error', code, error: errorMessage });
+        setDiscountMessage(`Promo not valid. Use ${FIRST_ORDER_PROMO_CODE} for 10% off your first order.`);
+      }
     } finally {
       setIsApplyingDiscount(false);
     }
@@ -174,7 +323,8 @@ export default function Step5AddToCart({
     });
     onProceedToCheckout(
       cartItems.map((item) => ({ ...item })),
-      discountValue
+      discountValue,
+      appliedCoupon
     );
   };
 
@@ -222,28 +372,32 @@ export default function Step5AddToCart({
             <div className="space-y-6">
               {cartItems.map((item) => (
                 <article key={item.id} className="rounded-3xl border border-[#e0eadf] bg-white p-4 sm:p-6 shadow-sm">
-                  <div className="flex flex-col gap-4 sm:flex-row">
-                    <div className="flex-shrink-0 w-full sm:w-36">
-                      <div className="overflow-hidden rounded-2xl border border-[#e0eadf] bg-white shadow-sm">
-                        <div className="h-[10rem] w-full overflow-hidden bg-[#f4f0e7]">
-                          <img
-                            src={previewImage}
-                            alt="Front cover preview"
-                            className="h-full w-full object-cover"
-                          />
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                    <div className="flex-shrink-0">
+                      <div className="step5-cover-thumbnail overflow-hidden rounded-1xl border border-[#e0eadf] bg-white shadow-sm">
+                        <div
+                          className="step5-cover-image-shell"
+                          style={{ backgroundColor: frontCoverPreview.coverColor || '#0d3b2e' }}
+                        >
+                          <img src={previewImage} alt="Front cover preview" className="step5-cover-image" />
                         </div>
                         <div
-                          className={`flex flex-col gap-1 px-3 py-2 text-[11px] ${previewTextColorClass}`}
+                          className="step5-cover-text flex flex-col items-center justify-center px-2 text-center"
                           style={{
-                            backgroundColor: frontCoverPreview.coverColor,
+                            backgroundColor: frontCoverPreview.coverColor || '#0d3b2e',
                             fontFamily: frontCoverPreview.fontOption?.fontFamily || 'serif',
+                            color: getCoverPreviewTextColor(frontCoverPreview.coverColor),
                           }}
                         >
-                          <p className="truncate text-[16px] font-semibold leading-tight text-center">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.1em]">
                             {frontCoverPreview.albumTitle}
                           </p>
-                          <p className="truncate text-[14px] opacity-90 text-center">{frontCoverPreview.albumSubtitle}</p>
-                          <p className="text-[8px] uppercase tracking-[0.2em] opacity-80 text-center">Storiesforyou</p>
+                          <p className="text-[9px] font-semibold uppercase tracking-[0.1em] opacity-90">
+                            {frontCoverPreview.albumSubtitle || 'Storiesforyou'}
+                          </p>
+                          <p className="text-[7px] font-semibold uppercase tracking-[0.1em]" style={{ fontFamily: 'Sarabun, sans-serif', fontSize:'7px' }}>
+                            Storiesforyou
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -336,6 +490,7 @@ export default function Step5AddToCart({
                       setDiscountCode(event.target.value);
                       setDiscountValue(0);
                       setDiscountMessage(null);
+                      setAppliedCoupon(null);
                     }}
                     className="flex-1 rounded-full border border-[#d7e3db] px-4 py-2 text-sm outline-none focus:border-[#133a27]"
                     placeholder="FIRSTUSER10"
@@ -386,21 +541,47 @@ export default function Step5AddToCart({
                 <ShoppingCart className="w-4 h-4" />
                 Proceed to checkout
               </button>
-            </div>
-
-            <div className="rounded-3xl border border-[#e0eadf] bg-white p-6 text-center shadow space-y-3">
-              <p className="text-xs uppercase tracking-[0.3em] text-[#6b7f7a]">We accept</p>
-              <div className="flex flex-wrap justify-center gap-2">
-                {paymentBadges.map((badge) => (
-                  <span key={badge} className="rounded-xl border border-[#d7e3db] bg-[#f8f5ed] px-3 py-1 text-xs font-semibold text-[#133a27]">
-                    {badge}
+              <div className="rounded-3xl border border-[#e0eadf] bg-white p-6 text-center shadow space-y-3">
+               <p className="text-xs uppercase tracking-[0.3em] text-[#6b7f7a]">We accept</p>
+              <div className="flex flex-wrap justify-center gap-3">
+                {paymentLogos.map(({ name, Icon }) => (
+                  <span
+                    key={name}
+                    className="flex items-center gap-1 rounded-2xl border border-[#d7e3db] bg-[#f8f5ed] px-3 py-2"
+                  >
+                    <Icon className="h-7 w-auto" />
+                    <span className="sr-only">{name}</span>
                   </span>
                 ))}
               </div>
             </div>
+
+            
+             
+            </div>
           </aside>
         </section>
       </div>
+      <style>{`
+        .step5-cover-thumbnail {
+          width: 250px;
+          height: 250px;
+        }
+        .step5-cover-image-shell {
+          position: relative;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          padding: 10px;
+          width: 100%;
+        }
+        .step5-cover-image {
+          width: 100%;
+          height: auto;
+          max-width: 80%;
+          object-fit: cover;
+        }
+      `}</style>
     </main>
   );
 }

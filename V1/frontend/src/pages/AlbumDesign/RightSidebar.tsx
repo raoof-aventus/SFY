@@ -11,7 +11,7 @@ import {
   Settings,
   type LucideIcon,
 } from 'lucide-react';
-import { AlbumPage, LayoutTemplateId, layoutTemplates } from './layouts';
+import { AlbumPage, CaptionPosition, LayoutTemplateId, layoutTemplates } from './layouts';
 import { coverColors } from './constants';
 
 /* -------------------------
@@ -22,6 +22,7 @@ type RightSidebarProps = {
   selectedSlotId: string | null;
   onSlotZoomChange: (slotId: string, zoom: number) => void;
   onTextChange: (value: string) => void;
+  onCaptionPositionChange: (position: CaptionPosition) => void;
   onLayoutChange: (layoutId: LayoutTemplateId) => void;
   onBackgroundChange: (color: string) => void;
   className?: string;
@@ -49,6 +50,11 @@ const DEFAULT_MOBILE_NAV_ITEMS: MobileNavItem[] = [
 
 const EMOJI_PALETTE = ['😊', '❤️', '🎉', '✨', '📷', '🌟', '🥳', '💖', '😍', '🤍'];
 
+const CAPTION_POSITION_OPTIONS: { value: CaptionPosition; label: string }[] = [
+  { value: 'top', label: 'Top' },
+  { value: 'bottom', label: 'Bottom' },
+];
+
 const MOBILE_SECTION_ORDER = ['rs-caption', 'rs-caption-emoji', 'rs-layout', 'rs-zoom', 'rs-bg'] as const;
 type MobileSectionId = (typeof MOBILE_SECTION_ORDER)[number];
 const MOBILE_SECTION_IDS = MOBILE_SECTION_ORDER as readonly string[];
@@ -61,6 +67,7 @@ export default function RightSidebar({
   selectedSlotId,
   onSlotZoomChange,
   onTextChange,
+  onCaptionPositionChange,
   onLayoutChange,
   onBackgroundChange,
   className,
@@ -121,44 +128,70 @@ export default function RightSidebar({
   const selectedSlot = page.slots.find((slot) => slot.id === selectedSlotId) ?? null;
   const slotZoom = selectedSlot?.zoom ?? 1;
 
-  const renderCaptionSection = (includeId = false, showQuickEmoji = true) => (
-    <div id={includeId ? 'rs-caption' : undefined} className="p-1 space-y-3 ">
-      <div className="flex items-center gap-2 ">
-        <h3 className="text-sm font-semibold flex items-center gap-1">
-          <Type className="w-4 h-4" />
-          Caption
-        </h3>
-      </div>
-      <textarea
-        value={page.text}
-        onChange={(event) => onTextChange(event.target.value)}
-        placeholder="Add caption text..."
-        rows={3}
-        className="w-full px-2 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-      />
-      {showQuickEmoji && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide flex items-center gap-1">
-            <Smile className="w-3 h-3" />
-            Quick emoji
-          </span>
-          <div className="flex flex-wrap gap-1">
-            {EMOJI_PALETTE.map((emoji) => (
-              <button
-                key={emoji}
-                type="button"
-                onClick={() => onTextChange(`${page.text}${emoji}`)}
-                className="px-2 py-1 rounded-full border border-gray-200 text-sm hover:border-blue-400 hover:text-blue-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
-                title={`Insert ${emoji}`}
-              >
-                {emoji}
-              </button>
-            ))}
+  const renderCaptionSection = (includeId = false, showQuickEmoji = true) => {
+    const captionPosition = page.captionPosition ?? 'bottom';
+    return (
+      <div id={includeId ? 'rs-caption' : undefined} className="p-1 space-y-3 ">
+        <div className="flex items-center gap-2 ">
+          <h3 className="text-sm font-semibold flex items-center gap-1">
+            <Type className="w-4 h-4" />
+            Caption
+          </h3>
+        </div>
+        <textarea
+          value={page.text}
+          onChange={(event) => onTextChange(event.target.value)}
+          placeholder="Add caption text..."
+          rows={3}
+          className="w-full px-2 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+        />
+        <div className="space-y-1">
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">Position</p>
+          <div className="flex gap-2">
+            {CAPTION_POSITION_OPTIONS.map((option) => {
+              const isActive = captionPosition === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => onCaptionPositionChange(option.value)}
+                  className={`flex-1 rounded-2xl border px-3 py-2 text-[11px] font-semibold uppercase tracking-wide transition ${
+                    isActive
+                      ? 'border-blue-500 bg-blue-50 text-blue-700'
+                      : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                  }`}
+                  aria-pressed={isActive}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
           </div>
         </div>
-      )}
-    </div>
-  );
+        {showQuickEmoji && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide flex items-center gap-1">
+              <Smile className="w-3 h-3" />
+              Quick emoji
+            </span>
+            <div className="flex flex-wrap gap-1">
+              {EMOJI_PALETTE.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  onClick={() => onTextChange(`${page.text}${emoji}`)}
+                  className="px-2 py-1 rounded-full border border-gray-200 text-sm hover:border-blue-400 hover:text-blue-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                  title={`Insert ${emoji}`}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const renderEmojiOnlySection = () => (
     <div id="rs-caption-emoji" className="p-1 space-y-3">

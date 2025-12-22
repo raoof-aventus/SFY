@@ -7,6 +7,8 @@ export type AlbumSlot = {
   offsetY: number;
 };
 
+export type CaptionPosition = 'top' | 'bottom';
+
 export type LayoutTemplateId = 'single' | 'double' | 'triple' | 'quad';
 
 type LayoutTemplate = {
@@ -26,6 +28,7 @@ export type AlbumPage = {
   layoutId: LayoutTemplateId;
   background: string;
   text: string;
+  captionPosition: CaptionPosition;
   slots: AlbumSlot[];
 };
 
@@ -104,6 +107,7 @@ export const createInitialBuilderState = (
       layoutId: 'single',
       background: coverColor,
       text: '',
+      captionPosition: 'bottom',
       slots: [{ id: 'back-cover-slot-1', imageId: null, zoom: 1, rotation: 0, offsetX: 0, offsetY: 0 }],
     },
     {
@@ -112,6 +116,7 @@ export const createInitialBuilderState = (
       layoutId: defaultLayout,
       background: coverColor,
       text: `${albumTitle} | ${albumSubtitle}`,
+      captionPosition: 'bottom',
       slots: [{ id: 'front-cover-slot-1', imageId: null, zoom: 1, rotation: 0, offsetX: 0, offsetY: 0 }],
     },
   ];
@@ -126,6 +131,7 @@ export const createInitialBuilderState = (
       layoutId,
       background: '#ffffff',
       text: template.slotCount === 1 ? 'Add a caption...' : '',
+      captionPosition: 'bottom',
       slots: Array.from({ length: template.slotCount }, (_, slotIndex) => ({
         id: `page-${index}-slot-${slotIndex + 1}`,
         imageId: null,

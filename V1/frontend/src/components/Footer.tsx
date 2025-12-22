@@ -20,10 +20,25 @@ const Footer = () => {
                             </p>
                             
                               <ul className="footer-social justify-content-start">
-                            <li><a href="#"><i className="fab fa-facebook-f"></i></a></li>
-                            <li><a href="#"><i className="fab fa-instagram"></i></a></li>
-                            
-                        </ul>
+                                       <li>
+                                           <a
+                                               href="https://www.facebook.com/profile.php?id=61584811326659"
+                                               target="_blank"
+                                               rel="noreferrer noopener"
+                                           >
+                                               <i className="fab fa-facebook-f"></i>
+                                           </a>
+                                       </li>
+                                       <li>
+                                           <a
+                                               href="https://www.instagram.com/storiesforyou.in/"
+                                               target="_blank"
+                                               rel="noreferrer noopener"
+                                           >
+                                               <i className="fab fa-instagram"></i>
+                                           </a>
+                                       </li>
+                                   </ul>
                            
                         </div>
                     </div>

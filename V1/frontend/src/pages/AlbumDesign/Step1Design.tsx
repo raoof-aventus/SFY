@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, UploadCloud } from 'lucide-react';
 import { useDesignAlbum } from '../../context/DesignAlbumContext';
 import { coverColors, defaultCover, fontOptions, getTotalPages, pageOptions } from './constants';
-import { FrontCoverPreviewCanvas } from './FrontCoverPreview';
+import { CropCoverModal, FrontCoverPreviewCanvas } from './FrontCoverPreview';
 import './Step1Design.css';
 
 const TITLE_CHAR_LIMIT = 30;
@@ -25,7 +25,11 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
   const [isConfirmed, setIsConfirmed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isCropModalOpen, setIsCropModalOpen] = useState(false);
+  const [croppingImageSrc, setCroppingImageSrc] = useState<string | null>(null);
+  const [pendingCoverFile, setPendingCoverFile] = useState<File | null>(null);
   const previousBlobUrlRef = useRef<string | null>(null);
+  const croppingSrcRef = useRef<string | null>(null);
   const totalPages = getTotalPages(coverInfo.selectedPages);
   const limitedAlbumTitle = clampTextLength(coverInfo.albumTitle, TITLE_CHAR_LIMIT);
   const limitedAlbumSubtitle = clampTextLength(coverInfo.albumSubtitle, SUBTITLE_CHAR_LIMIT);
@@ -58,13 +62,25 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
     fileInputRef.current?.click();
   };
 
-  const handleCoverPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) {
+  const closeCropModal = () => {
+    if (croppingSrcRef.current) {
+      URL.revokeObjectURL(croppingSrcRef.current);
+      croppingSrcRef.current = null;
+    }
+    setCroppingImageSrc(null);
+    setPendingCoverFile(null);
+    setIsCropModalOpen(false);
+  };
+
+  const handleCropApply = async (croppedBlob: Blob) => {
+    if (!pendingCoverFile) {
       return;
     }
+    const fileName = pendingCoverFile.name || 'cover-photo.jpg';
+    const fileType = croppedBlob.type || pendingCoverFile.type || 'image/jpeg';
+    const croppedFile = new File([croppedBlob], fileName, { type: fileType });
+    const blobUrl = URL.createObjectURL(croppedFile);
 
-    const blobUrl = URL.createObjectURL(file);
     if (previousBlobUrlRef.current) {
       URL.revokeObjectURL(previousBlobUrlRef.current);
     }
@@ -72,9 +88,27 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
 
     updateCoverInfo({
       coverPhoto: blobUrl,
-      coverPhotoName: file.name,
+      coverPhotoName: fileName,
     });
-    uploadCoverPhoto(file);
+    uploadCoverPhoto(croppedFile);
+    closeCropModal();
+  };
+
+  const handleCoverPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) {
+      return;
+    }
+
+    const croppingUrl = URL.createObjectURL(file);
+    if (croppingSrcRef.current) {
+      URL.revokeObjectURL(croppingSrcRef.current);
+    }
+    croppingSrcRef.current = croppingUrl;
+    setCroppingImageSrc(croppingUrl);
+    setPendingCoverFile(file);
+    setIsCropModalOpen(true);
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -287,28 +321,14 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
 
     <textarea
       rows={6}
-      minLength={500}
       maxLength={5000}
       value={specialNotes}
       onChange={(event) => setSpecialNotes(event.target.value)}
-      placeholder="Add your special moments (minimum 500 characters)..."
-      className={`rounded-lg border px-4 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:outline-none focus:ring-2 ${
-        specialNotes.length < 500
-          ? "border-red-400 focus:ring-red-300"
-          : "border-[#d7e3db] focus:border-[#133a27] focus:ring-[#133a27]/40"
-      }`}
-      style={{ fontSize: "24px", fontFamily: "'Caveat', cursive" }}
+      placeholder="Add your special moments..."
+      className="rounded-lg border border-[#d7e3db] px-4 py-3 text-sm text-[#133a27] placeholder:text-[#9ab0a8] focus:border-[#133a27] focus:outline-none focus:ring-2 focus:ring-[#133a27]/40"
+      style={{ fontSize: "24px", fontFamily: "'Caveat', cursive", textTransform: "capitalize" }}
     />
   </label>
-
-  {/* Character counter + hint */}
-  <p
-    className={`mt-1 text-xs ${
-      specialNotes.length < 500 ? "text-red-500" : "text-[#6b7f7a]"
-    }`}
-  >
-    (Minimum 500 characters required)
-  </p>
 </section>
 
             <section className='mobile-margin-10'>
@@ -382,6 +402,13 @@ export const DesignAlbumStep1 = ({ onNavigateNext }: Step1Props) => {
               fontOption={selectedFont}
             />
           </div>
+          {isCropModalOpen && croppingImageSrc && (
+            <CropCoverModal
+              imageSrc={croppingImageSrc}
+              onApply={handleCropApply}
+              onCancel={closeCropModal}
+            />
+          )}
           <div className="mt-4 text-center px-2">
             <p
               className="desclaimertext"

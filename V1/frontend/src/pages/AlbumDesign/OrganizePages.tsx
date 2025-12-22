@@ -81,50 +81,53 @@ export default function OrganizePages({
           <div className="p-4 sm:p-6 md:p-8">
             <div className="overflow-x-auto pb-4">
               <div className="flex gap-4 items-stretch min-w-max">
-                {pages.map((page, index) => (
-                  <div
-                    key={page.id}
-                    draggable={index > 1}
-                    onDragStart={() => handleDragStart(index)}
-                    onDragOver={(event) => handleDragOver(event, index)}
-                    onDragEnd={handleDragEnd}
-                    className={`relative group flex flex-col items-center gap-2 rounded-1xl transition ${index > 1 ? 'cursor-move' : 'cursor-default'} ${
-                      draggedIndex === index ? 'opacity-50' : ''
-                    }`}
-                  >
+                {pages.map((page, index) => {
+                  const isExtraPage = index >= packagePages;
+                  return (
                     <div
-                      className="overflow-hidden transition-shadow hover:shadow-lg"
-                      style={{ width: PAGE_PREVIEW_DIMENSION, height: PAGE_PREVIEW_DIMENSION }}
+                      key={page.id}
+                      draggable={index > 1}
+                      onDragStart={() => handleDragStart(index)}
+                      onDragOver={(event) => handleDragOver(event, index)}
+                      onDragEnd={handleDragEnd}
+                      className={`relative group flex flex-col items-center gap-2 rounded-1xl transition ${index > 1 ? 'cursor-move' : 'cursor-default'} ${
+                        draggedIndex === index ? 'opacity-50' : ''
+                      }`}
                     >
-                      <SharedPagePreview
-                        page={page}
-                        photoMap={photoMap}
-                        frontCoverPreview={frontCoverPreview}
-                        className={page.id === 'front-cover' ? 'organize-front-cover-preview' : undefined}
-                      />
-                    </div>
-                    <div className="text-center">
-                      <p className="text-sm font-semibold text-[#1b2f2b]">{getPageLabel(index)}</p>
-                    </div>
-                    {index > 1 && (
-                      <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <div className="rounded-full bg-white p-1 shadow">
-                          <GripVertical className="w-4 h-4 text-gray-600" />
-                        </div>
-                      </div>
-                    )}
-                    {index > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => onDeletePage(page.id)}
-                        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-red-500 text-white p-1.5 rounded-full hover:bg-red-600"
-                        title="Delete Page"
+                      <div
+                        className="overflow-hidden transition-shadow hover:shadow-lg"
+                        style={{ width: PAGE_PREVIEW_DIMENSION, height: PAGE_PREVIEW_DIMENSION }}
                       >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                ))}
+                        <SharedPagePreview
+                          page={page}
+                          photoMap={photoMap}
+                          frontCoverPreview={frontCoverPreview}
+                          className={page.id === 'front-cover' ? 'organize-front-cover-preview' : undefined}
+                        />
+                      </div>
+                      <div className="text-center">
+                        <p className="text-sm font-semibold text-[#1b2f2b]">{getPageLabel(index)}</p>
+                      </div>
+                      {index > 1 && (
+                        <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="rounded-full bg-white p-1 shadow">
+                            <GripVertical className="w-4 h-4 text-gray-600" />
+                          </div>
+                        </div>
+                      )}
+                      {index > 1 && isExtraPage && (
+                        <button
+                          type="button"
+                          onClick={() => onDeletePage(page.id)}
+                          className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-red-500 text-white p-1.5 rounded-full hover:bg-red-600"
+                          title="Delete Page"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
 
                 <div className="flex flex-col items-center gap-1">
                   <div
