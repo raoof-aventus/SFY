@@ -5,7 +5,7 @@ import Table, { TableColumn } from '../components/Table';
 import Badge from '../components/Badge';
 import type { BadgeVariant } from '../components/Badge';
 import Modal from '../components/Modal';
-import { dataApi, orderApi } from '../../lib/api';
+import { dataApi, orderApi, scopeHeaders } from '../../lib/api';
 import type {
   OrderAddress,
   OrderDetails,
@@ -14,6 +14,8 @@ import type {
   OrderStatusHistoryEntry,
   OrderSummary,
 } from '../../types/admin';
+
+import { getApiBaseUrl, getAuthHeaders } from '../../lib/apiClient';
 
 const STATUS_VARIANTS: Partial<Record<OrderStatus, BadgeVariant>> = {
   pending: 'warning',
@@ -116,6 +118,8 @@ export default function OrderManagement() {
   const [trackingId, setTrackingId] = useState('');
   const [trackingUrl, setTrackingUrl] = useState('');
   const [estimatedDelivery, setEstimatedDelivery] = useState('');
+  const [layoutLoading, setLayoutLoading] = useState(false);
+  const [layoutError, setLayoutError] = useState<string | null>(null);
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
@@ -182,6 +186,51 @@ export default function OrderManagement() {
     setShowOrderModal(true);
   };
 
+  const handleOpenLayoutPreview = useCallback(async () => {
+    if (!selectedOrder) {
+      return;
+    }
+    setLayoutError(null);
+    setLayoutLoading(true);
+    try {
+      const response = await fetch(
+        `${getApiBaseUrl()}/admin/orders/${selectedOrder.id}/layout`,
+        {
+          method: 'GET',
+          headers: {
+            ...getAuthHeaders(),
+            ...scopeHeaders(['orders:read']),
+          },
+        }
+      );
+      if (!response.ok) {
+        const raw = await response.text();
+        let message = raw;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.message === 'string') {
+            message = parsed.message;
+          }
+        } catch {
+          if (!message) {
+            message = response.statusText;
+          }
+        }
+        throw new Error(message || 'Unable to load layout preview.');
+      }
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      if (typeof window !== 'undefined' && blobUrl) {
+        window.open(blobUrl, '_blank', 'noopener,noreferrer');
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+      }
+    } catch (error) {
+      setLayoutError(error instanceof Error ? error.message : 'Unable to open layout preview.');
+    } finally {
+      setLayoutLoading(false);
+    }
+  }, [selectedOrder]);
+
   useEffect(() => {
     if (!showOrderModal || !selectedOrder) {
       return;
@@ -229,6 +278,10 @@ export default function OrderManagement() {
       isActive = false;
     };
   }, [showOrderModal, selectedOrder?.id]);
+
+  useEffect(() => {
+    setLayoutError(null);
+  }, [selectedOrder?.id, showOrderModal]);
 
   const handleUpdateStatus = async (newStatus: OrderStatus, payload?: Record<string, unknown>) => {
     if (selectedOrder) {
@@ -373,6 +426,9 @@ export default function OrderManagement() {
   const canMarkAsShipped = readyForActions && !isFinalStatus && hasSuccessfulPayment;
   const showStartProcessingButton = normalizedStatus === 'CONFIRMED';
   const showConfirmButton = normalizedStatus === 'PENDING';
+  const layoutSnapshot =
+    parseNotesValue(orderDetails?.notes)?.snapshot || orderDetails?.itemsJson;
+  const layoutAvailable = Boolean(layoutSnapshot);
 
   return (
     <div className="space-y-6">
@@ -634,6 +690,22 @@ export default function OrderManagement() {
                   {isCancelling ? 'Cancelling...' : 'Cancel Order'}
                 </button>
               )}
+            </div>
+            <div className="pt-3 border-t">
+              <button
+                type="button"
+                onClick={handleOpenLayoutPreview}
+                disabled={!layoutAvailable || layoutLoading}
+                className="w-full px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {layoutLoading ? 'Loading layout…' : 'View layout PDF'}
+              </button>
+              {!layoutAvailable && (
+                <p className="text-xs text-gray-500 mt-1">
+                  Layout preview becomes available once the customer completes their album.
+                </p>
+              )}
+              {layoutError && <p className="text-xs text-red-600 mt-1">{layoutError}</p>}
             </div>
           </div>
         )}

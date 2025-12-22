@@ -117,7 +117,7 @@ const defaultAdminScopes =
     .map((scope: string) => scope.trim())
     .filter(Boolean);
 
-const scopeHeaders = (scopes: string[]) => {
+export const scopeHeaders = (scopes: string[]) => {
   const merged = [...defaultAdminScopes, ...scopes];
   const unique = Array.from(new Set(merged));
   return {

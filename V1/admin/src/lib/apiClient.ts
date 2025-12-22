@@ -70,6 +70,10 @@ export const setAuthToken = (token: string | null) => {
   authToken = token;
 };
 
+export const getApiBaseUrl = () => apiBaseUrl;
+
+export const getAuthHeaders = () => (authToken ? { Authorization: `Bearer ${authToken}` } : {});
+
 export async function request<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', params, body, headers, signal } = options;
   const url = buildUrl(path, params);

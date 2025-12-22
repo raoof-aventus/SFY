@@ -33,6 +33,7 @@ const {
 } = require("../services/adminAccess");
 const { parseMaybeJson, buildInvoiceDetails } = require("../utils/orderInvoice");
 const { sendOrderCancelledEmail } = require("../utils/orderNotifications");
+const { generateBookLayoutPdf } = require("../utils/bookLayoutPdf");
 const ordersRoutes = require("./orders.routes");
 const { loadOrderWithRelations, sanitizeOrder } = ordersRoutes.__internals;
 
@@ -550,6 +551,47 @@ router.post(
         refundExpected: sanitized.refundExpected || "3-7 working days",
       });
       res.json({ success: true, order: sanitized });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+router.get(
+  "/orders/:orderId/layout",
+  requireAdminScope("orders:read"),
+  [param("orderId").isInt({ min: 1 })],
+  validateRequest,
+  async (req, res, next) => {
+    try {
+      const orderId = Number(req.params.orderId);
+      const details = await loadOrderWithRelations(orderId);
+      if (!details) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+
+      const storedNotes = parseMaybeJson(details.order.notes) || {};
+      const snapshot =
+        storedNotes.snapshot ||
+        parseMaybeJson(details.order.items_json) ||
+        null;
+      if (!snapshot) {
+        return res.status(404).json({ message: "Layout preview is not available" });
+      }
+
+      let pdfBuffer;
+      try {
+        pdfBuffer = await generateBookLayoutPdf(snapshot);
+      } catch (generationError) {
+        console.error("Failed to generate layout PDF", generationError);
+        return res.status(500).json({ message: "Unable to render layout preview" });
+      }
+
+      const resolvedOrderNumber = details.order.order_number || String(details.order.id);
+      const safeFileName = `StorybookLayout-${String(resolvedOrderNumber).replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`;
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `inline; filename="${safeFileName}"`);
+      res.send(pdfBuffer);
     } catch (error) {
       next(error);
     }
