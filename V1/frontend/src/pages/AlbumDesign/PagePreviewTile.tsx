@@ -161,6 +161,8 @@ export const SharedPagePreview = memo(
             style={{
               fontFamily: 'Sarabun, sans-serif',
               letterSpacing: '0.01em',
+              color: '#000',
+            fontSize: '16px',
             }}
           >
             Storiesforyou
