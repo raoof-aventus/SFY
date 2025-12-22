@@ -112,7 +112,7 @@ export const FrontCoverPreviewCanvas = ({
   const previewTextColor = getCoverPreviewTextColor(coverColor);
   const previewImage = coverPhoto || defaultCover;
   const titleText = albumTitle?.trim() || 'Stories For You';
-  const subtitleText = albumSubtitle?.trim() || '2025';
+  const subtitleText = albumSubtitle?.trim() || '';
 
   return (
     <div
@@ -156,7 +156,7 @@ export const FrontCoverPreviewCanvas = ({
           className="text-lg font-semibold text-white drop-shadow-sm"
           style={{
             fontFamily: 'Sarabun, sans-serif',
-            fontSize: '14px',
+            fontSize: '16px',
             justifyContent: "flex-end",
             color: previewTextColor,
           }}
