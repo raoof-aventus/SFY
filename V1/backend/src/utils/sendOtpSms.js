@@ -4,7 +4,7 @@ const SMS_MODE = (process.env.BULKSMS_MODE || "template").toLowerCase();
 const DEBUG_OTP = process.env.EXPOSE_DEBUG_OTP === "true";
 
 const DEFAULT_TEMPLATE_URL =
-  "http://sms.bulkssms.com/submitsms.jsp?user=storiesfu&key=0fab0ffa6cXX&mobile=XXXXXXXX&message=Dear Customer, Your OTP is XXXXXX for Stories For You. Please do not share this OTP. Regards&senderid=OTPSSS&accusage=1";
+  "http://sms.bulkssms.com/submitsms.jsp?user=storiesfu&key=0fab0ffa6cXX&mobile=XXXXXXXX&message=Dear Customer, Your OTP is XXXXXX for Stories For You. Please do not share this OTP. Regards&senderid=OTPSSS&accusage=1&entityid=1201159543060917386&tempid=1207161729866691748";
 
 const buildTemplateUrl = (mobile, otp) => {
   const template = process.env.BULKSMS_SUBMIT_URL_TEMPLATE || DEFAULT_TEMPLATE_URL;
@@ -23,6 +23,8 @@ const hasJsonCredentials = (credentials = {}) => {
   return !placeholderKeys.includes(username) && !placeholderKeys.includes(password);
 };
 
+const DEFAULT_JSON_BASE_URL = "http://sms.bulkssms.com/REST/sendsms/";
+
 async function sendViaJson(
   mobile,
   otp,
@@ -35,22 +37,53 @@ async function sendViaJson(
     template = process.env.BULKSMS_JSON_TEMPLATE,
   } = {}
 ) {
-  const resolvedBaseUrl = ((baseUrl || "https://api.bulksms.com/v1") + "").replace(/\/+$/, "");
+  const resolvedBaseUrl = ((baseUrl || DEFAULT_JSON_BASE_URL) + "").replace(/\/+$/, "");
   const resolvedSender = sender || "StoriesForYou";
-  const resolvedCountryPrefix = countryPrefix || "+91";
   const resolvedTemplate =
     template || "Dear Customer, Your OTP is {otp} for Stories For You. Please do not share this OTP. Regards";
+  const resolvedCountryPrefix = countryPrefix || "+91";
   if (!username || !password || !hasJsonCredentials({ username, password })) {
     throw new Error("Valid BulkSMS JSON credentials are required");
   }
-  const body = resolvedTemplate.replace(/\{otp\}/gi, otp);
+  const resolvedMessage = resolvedTemplate.replace(/\{otp\}/gi, otp);
+  const isLegacyApi = resolvedBaseUrl.toLowerCase().includes("/rest/sendsms");
+  const postUrl = isLegacyApi ? `${resolvedBaseUrl}/` : `${resolvedBaseUrl}/messages`;
+  if (isLegacyApi) {
+    const payload = {
+      user: username,
+      password,
+      listsms: [
+        {
+          sms: resolvedMessage,
+          mobiles: mobile,
+          senderid: resolvedSender,
+          clientsmsid: `${Date.now()}-${mobile}`,
+          accountusagetypeid: 1,
+        },
+      ],
+    };
+    try {
+      await axios.post(postUrl, payload, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+    } catch (error) {
+      if (error.response && error.response.status === 401) {
+        throw new Error("BulkSMS JSON authentication failed. Verify username/password or API key.");
+      }
+      throw error;
+    }
+    return;
+  }
+  const body = resolvedMessage;
   const payload = {
     to: [`${resolvedCountryPrefix}${mobile}`],
     from: resolvedSender,
     body,
   };
   try {
-    await axios.post(`${resolvedBaseUrl}/messages`, payload, {
+    await axios.post(postUrl, payload, {
       auth: {
         username,
         password,
