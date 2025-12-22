@@ -445,38 +445,57 @@ router.post(
           [orderId]
         );
         const paymentRow = paymentRows[0];
+        const buildRefundReference = (candidate) => {
+          if (candidate) {
+            return candidate;
+          }
+          if (paymentRow?.transaction_id) {
+            return `manual-${paymentRow.transaction_id}-${Date.now()}`;
+          }
+          return `manual-${Date.now()}`;
+        };
         const prefersRefund = paymentRow && paymentRow.method && paymentRow.method.toUpperCase() !== "COD";
         if (prefersRefund && orderRow.total_amount && paymentRow && paymentRow.transaction_id) {
           const keyId = process.env.RAZORPAY_KEY_ID;
           const keySecret = process.env.RAZORPAY_KEY_SECRET;
           if (!keyId || !keySecret) {
-            const error = new Error("Refund provider not configured");
-            error.status = 500;
-            throw error;
-          }
-          const refundPayload = {
-            amount: Math.max(1, Math.round(amountToRefund * 100)),
-          };
-          const refundResponse = await axios.post(
-            `https://api.razorpay.com/v1/payments/${paymentRow.transaction_id}/refund`,
-            refundPayload,
-            {
-              auth: { username: keyId, password: keySecret },
-              headers: { "Content-Type": "application/json" },
+            console.warn("Refund provider not configured; flagging refund for manual processing.");
+            refundStatus = "REFUND_PENDING";
+            refundMethod = refundMethod || paymentRow.method || "ONLINE";
+            refundMetadata.expected = `Manual refund required (${refundExpected})`;
+            refundMetadata.reason = "Refund credentials missing";
+          } else {
+            const refundPayload = {
+              amount: Math.max(1, Math.round(amountToRefund * 100)),
+            };
+            try {
+              const refundResponse = await axios.post(
+                `https://api.razorpay.com/v1/payments/${paymentRow.transaction_id}/refund`,
+                refundPayload,
+                {
+                  auth: { username: keyId, password: keySecret },
+                  headers: { "Content-Type": "application/json" },
+                }
+              );
+              const refundData = refundResponse.data || {};
+              refundReference = refundData.id || refundReference;
+              refundAmount = Number(refundData.amount ?? refundPayload.amount) / 100;
+              refundStatus = "INITIATED";
+              refundMethod = refundMethod || paymentRow.method || "ONLINE";
+              refundMetadata.currency = refundData.currency || orderRow.currency;
+            } catch (refundError) {
+              console.error("Automatic refund failed", refundError);
+              refundStatus = "REFUND_FAILED";
+              refundMethod = refundMethod || paymentRow.method || "ONLINE";
+              refundMetadata.reason = refundError instanceof Error ? refundError.message : "Refund request failed";
             }
-          );
-          const refundData = refundResponse.data || {};
-          refundReference = refundData.id || refundReference;
-          refundAmount = Number(refundData.amount ?? refundPayload.amount) / 100;
-          refundStatus = "INITIATED";
-          refundMethod = refundMethod || paymentRow.method || "ONLINE";
+          }
+          refundReference = buildRefundReference(refundReference);
+          refundMetadata.reference = refundReference;
           refundMetadata.amount = refundAmount;
           refundMetadata.status = refundStatus;
-          refundMetadata.reference = refundReference;
           refundMetadata.method = refundMethod;
-          refundMetadata.expected = refundExpected;
-          refundMetadata.currency = refundData.currency || orderRow.currency;
-
+          refundMetadata.expected = refundStatus === "INITIATED" ? refundExpected : "Manual review required";
           await connection.query(
             `
             INSERT INTO refunds (payment_id, refund_reference, amount, status, processed_by)
@@ -485,6 +504,7 @@ router.post(
             [paymentRow.id, refundReference, refundAmount, req.adminSession.admin.email || adminName]
           );
           await connection.query("UPDATE payments SET status = 'refunded' WHERE id = ?", [paymentRow.id]);
+        } else if (!prefersRefund) {
         } else if (!prefersRefund) {
           refundAmount = 0;
           refundStatus = "NOT_APPLICABLE";

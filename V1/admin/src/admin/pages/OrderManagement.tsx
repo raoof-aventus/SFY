@@ -113,6 +113,7 @@ export default function OrderManagement() {
   const [cancelCustomReason, setCancelCustomReason] = useState('');
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const [reasonTouched, setReasonTouched] = useState(false);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [courierName, setCourierName] = useState('');
   const [trackingId, setTrackingId] = useState('');
@@ -291,30 +292,49 @@ export default function OrderManagement() {
     }
   };
 
-  const handleOpenCancelModal = () => {
+  const resetCancelForm = () => {
     setCancelReasonOption('');
     setCancelCustomReason('');
+    setReasonTouched(false);
     setCancelError(null);
+  };
+
+  const handleOpenCancelModal = () => {
+    resetCancelForm();
     setShowCancelModal(true);
   };
+
+  const handleCancelModalClose = () => {
+    if (isCancelling) {
+      return;
+    }
+    setShowCancelModal(false);
+    resetCancelForm();
+  };
+
+  const isOtherReasonSelected = cancelReasonOption === 'other';
+  const hasCustomReason = cancelCustomReason.trim().length > 0;
+  const isReasonValid = Boolean(cancelReasonOption && (!isOtherReasonSelected || hasCustomReason));
+  const showReasonError = reasonTouched && !isReasonValid;
+  const reasonErrorMessage = isOtherReasonSelected
+    ? 'Please describe the cancellation reason.'
+    : 'Please select a cancellation reason.';
 
   const handleCancelConfirm = async () => {
     if (!selectedOrder) {
       return;
     }
-    const resolvedReason =
-      cancelReasonOption === 'other' ? cancelCustomReason.trim() : cancelReasonOption;
-    if (!resolvedReason) {
-      setCancelError('Please select or enter a cancellation reason.');
+    setReasonTouched(true);
+    if (!isReasonValid) {
       return;
     }
+    const resolvedReason = isOtherReasonSelected ? cancelCustomReason.trim() : cancelReasonOption;
     setIsCancelling(true);
     setCancelError(null);
     try {
       const response = await orderApi.cancelOrder(String(selectedOrder.id), resolvedReason);
       setShowCancelModal(false);
-      setCancelReasonOption('');
-      setCancelCustomReason('');
+      resetCancelForm();
       await loadOrders();
       if (response.order) {
         handleViewOrder(response.order);
@@ -326,6 +346,9 @@ export default function OrderManagement() {
       setIsCancelling(false);
     }
   };
+
+  const isConfirmDisabled = isCancelling || !isReasonValid;
+  const isCloseDisabled = isCancelling;
 
   const getStatusBadge = (status: string) => {
     const variant = STATUS_VARIANTS[status as OrderStatus] || 'default';
@@ -712,56 +735,71 @@ export default function OrderManagement() {
       </Modal>
       <Modal
         isOpen={showCancelModal}
-        onClose={() => setShowCancelModal(false)}
+        onClose={handleCancelModalClose}
         title={`Cancel Order - ${selectedOrder?.order_number ?? ''}`}
       >
         <div className="space-y-4 text-sm text-[#1a1b1f]">
           <p>Please select or enter a cancellation reason. This is required to proceed.</p>
           <div>
             <label className="text-xs font-semibold uppercase text-[#6a6f89]">Reason</label>
-            <select
-              value={cancelReasonOption}
-              onChange={(event) => setCancelReasonOption(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-            >
-              <option value="">Select reason</option>
-              {CANCELLATION_REASONS.map((entry) => (
-                <option key={entry.value} value={entry.value}>
-                  {entry.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          {cancelReasonOption === 'other' && (
-            <div>
-              <label className="text-xs font-semibold uppercase text-[#6a6f89]">Custom reason</label>
-              <textarea
-                value={cancelCustomReason}
-                onChange={(event) => setCancelCustomReason(event.target.value)}
+              <select
+                value={cancelReasonOption}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setCancelReasonOption(value);
+                  if (value !== 'other') {
+                    setCancelCustomReason('');
+                  }
+                }}
                 className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                rows={3}
-                placeholder="Describe reason for cancellation..."
-              />
+              >
+                <option value="">Select reason</option>
+                {CANCELLATION_REASONS.map((entry) => (
+                  <option key={entry.value} value={entry.value}>
+                    {entry.label}
+                  </option>
+                ))}
+              </select>
+              {showReasonError && (
+                <p className="text-xs text-red-600 mt-1" role="alert">
+                  {reasonErrorMessage}
+                </p>
+              )}
             </div>
+            {cancelReasonOption === 'other' && (
+              <div>
+                <label className="text-xs font-semibold uppercase text-[#6a6f89]">Custom reason</label>
+                <textarea
+                  value={cancelCustomReason}
+                  onChange={(event) => {
+                    setCancelCustomReason(event.target.value);
+                  }}
+                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  rows={3}
+                  placeholder="Describe reason for cancellation..."
+                  required
+                  />
+                </div>
           )}
           {cancelError && <p className="text-xs text-red-600">{cancelError}</p>}
-          <div className="flex flex-wrap gap-2 justify-end">
-            <button
-              type="button"
-              onClick={() => setShowCancelModal(false)}
-              className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-[#1a1b1f] hover:bg-gray-50"
-            >
-              Close
-            </button>
-            <button
-              type="button"
-              onClick={handleCancelConfirm}
-              disabled={isCancelling}
-              className="px-4 py-2 rounded-lg bg-red-600 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {isCancelling ? 'Processing...' : 'Confirm Cancellation'}
-            </button>
-          </div>
+            <div className="flex flex-wrap gap-2 justify-end">
+              <button
+                type="button"
+                onClick={handleCancelModalClose}
+                disabled={isCloseDisabled}
+                className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-[#1a1b1f] hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={handleCancelConfirm}
+                disabled={isConfirmDisabled}
+                className="px-4 py-2 rounded-lg bg-red-600 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {isCancelling ? 'Processing...' : 'Confirm Cancellation'}
+              </button>
+            </div>
         </div>
       </Modal>
     </div>
