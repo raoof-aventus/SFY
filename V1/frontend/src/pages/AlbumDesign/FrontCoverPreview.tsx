@@ -50,6 +50,9 @@ const darkColorSet = new Set(darkCoverFontColors.map((color) => color.trim().toL
 
 export const FRONT_COVER_CANVAS_HEIGHT = 400;
 export const FRONT_COVER_CANVAS_WIDTH = 400;
+export const COVER_IMAGE_WIDTH = 350.22;
+export const COVER_IMAGE_HEIGHT = 240;
+export const COVER_IMAGE_ASPECT_RATIO = COVER_IMAGE_WIDTH / COVER_IMAGE_HEIGHT;
 
 export type FrontCoverPreviewContent = {
   coverPhoto?: string | null;
@@ -237,7 +240,7 @@ export const CropCoverModal = ({
   imageSrc,
   onApply,
   onCancel,
-  aspect = 1,
+  aspect = COVER_IMAGE_ASPECT_RATIO,
   minZoom = 1,
   maxZoom = 3,
 }: CropCoverModalProps) => {
@@ -340,8 +343,10 @@ export const CropCoverModal = ({
           </div>
           <div className="flex flex-col gap-4">
             <div className="overflow-hidden rounded-2xl border border-[#e0eadf] bg-[#0d3b2e]/40 p-3">
-              <p className="text-xs uppercase tracking-wide text-[#6b7f7a]">Live preview</p>
-               <div
+              <p className="text-xs uppercase tracking-wide text-[#6b7f7a]">
+                Live preview (matches the {COVER_IMAGE_WIDTH} x {COVER_IMAGE_HEIGHT} cover area)
+              </p>
+              <div
                 className="mt-2 w-full overflow-hidden rounded-xl bg-[#0d3b2e]"
                 style={{
                   aspectRatio: aspect,
@@ -365,8 +370,8 @@ export const CropCoverModal = ({
               onChange={(event) => setZoom(Number(event.target.value))}
               className="h-2 cursor-pointer accent-[#133a27]"
             />
-           <p className="text-xs text-[#6b7f7a]">
-              Drag or scroll inside the square to pan. Zoom is limited to {minZoom}x - {maxZoom}x.
+            <p className="text-xs text-[#6b7f7a]">
+              Drag or scroll inside the rectangular crop area to pan. Zoom is limited to {minZoom}x - {maxZoom}x.
             </p>
             <div className="flex justify-end gap-3">
               <button
