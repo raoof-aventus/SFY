@@ -21,6 +21,7 @@ import OrdersPage from "./pages/Orders";
 import SavedProjectPage from "./pages/SavedProject";
 import UserDashboardPage from "./pages/UserDashboard";
 import UserProfilePage from "./pages/UserProfile";
+import RequireAuth from "./components/RequireAuth";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Autoplay } from "swiper/modules";
 
@@ -78,6 +79,7 @@ type StaticAppPage =
   | "returns";
 
 type AppPage = StaticAppPage | "occasion";
+type DesignDestination = "design" | "design-book";
 
 type MobileActionBarProps = {
   onDesignBook: () => void;
@@ -216,7 +218,7 @@ function AppContent() {
   );
   const [isChromeVisible, setChromeVisible] = useState(true);
   const [postLoginDestination, setPostLoginDestination] = useState<
-    "design-book" | null
+    DesignDestination | null
   >(null);
   const [session, setSession] = useState<StoredUserSession | null>(() =>
     loadUserSession()
@@ -277,6 +279,18 @@ function AppContent() {
       handleNavigate("login");
     },
     [handleNavigate, session, setPostLoginDestination]
+  );
+
+  const handleRequireLogin = useCallback(
+    (destination: DesignDestination) => {
+      const message =
+        destination === "design"
+          ? "Log in to access the album designer."
+          : "Log in to access the book designer.";
+      setPostLoginDestination(destination);
+      setInlineNotice(message);
+    },
+    [setInlineNotice, setPostLoginDestination]
   );
 
   useEffect(() => {
@@ -937,16 +951,26 @@ function AppContent() {
         <Route
           path="/design"
           element={
-            <DesignAlbumPage
-              onNavigateHome={() => handleNavigate("home")}
-              onChromeVisibilityChange={setChromeVisible}
-            />
+            <RequireAuth
+              session={session}
+              onRequireLogin={() => handleRequireLogin("design")}
+            >
+              <DesignAlbumPage
+                onNavigateHome={() => handleNavigate("home")}
+                onChromeVisibilityChange={setChromeVisible}
+              />
+            </RequireAuth>
           }
         />
         <Route
           path="/design/book"
           element={
-            <DesignBookPage onNavigateHome={() => handleNavigate("home")} />
+            <RequireAuth
+              session={session}
+              onRequireLogin={() => handleRequireLogin("design-book")}
+            >
+              <DesignBookPage onNavigateHome={() => handleNavigate("home")} />
+            </RequireAuth>
           }
         />
         <Route path="/occasions/:slug" element={<DynamicOccasionPage />} />
