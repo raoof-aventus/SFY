@@ -154,13 +154,14 @@ const toTimezoneIsoString = (value, timeZone = DEFAULT_TIMEZONE) => {
   }
 };
 
-const formatCurrency = (value, currency = "INR") => {
+const formatCurrency = (value, currency = " ") => {
   const numberValue = Number(value || 0);
-  return new Intl.NumberFormat("en-IN", {
+  const formatted = new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency,
-    currencyDisplay: "narrowSymbol",
+    currencyDisplay: "code",
   }).format(numberValue);
+  return formatted.replace(/\u00A0/g, " "); // normalize non-breaking spaces for PDF rendering
 };
 
 const roundMoney = (value) => Math.round(Number(value || 0) * 100) / 100;
@@ -175,13 +176,13 @@ const parseMaybeJson = (value) => {
   }
 };
 
-// const resolveAwbNumber = (orderRow, metadata) =>
-//   orderRow?.awb_number ||
-//   metadata?.awbNumber ||
-//   metadata?.awb ||
-//   metadata?.trackingNumber ||
-//   metadata?.tracking ||
-//   null;
+ const resolveAwbNumber = (orderRow, metadata) =>
+   orderRow?.awb_number ||
+   metadata?.awbNumber ||
+   metadata?.awb ||
+   metadata?.trackingNumber ||
+   metadata?.tracking ||
+   null;
 
 function normalizeAddress(addressValue, userFallback = {}) {
   const parsed = parseMaybeJson(addressValue);
@@ -341,7 +342,7 @@ function buildInvoiceDetails({ order, items, payments }) {
       discount,
       payableAmount,
     },
-    currency: order.currency || "INR",
+    currency: order.currency || "",
   };
 }
 
@@ -351,14 +352,9 @@ const formatDisplayDate = (value, timezone = DEFAULT_TIMEZONE) => {
   if (!date) return String(value);
   return date.toLocaleString("en-IN", {
     timeZone: timezone,
-    hour12: false,
     year: "numeric",
     month: "short",
     day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    timeZoneName: "short",
   });
 };
 
@@ -371,7 +367,7 @@ function renderInvoicePdf(invoice) {
     doc.image(LOGO_PATH, logoX, doc.page.margins.top, { width: logoWidth });
   }
 
-  const currency = invoice.currency || "INR";
+  const currency = invoice.currency || "";
   const normalizedOrderId = invoice.orderNumber || invoice.orderId || "N/A";
   const pageWidth = doc.page.width - doc.page.margins.left - doc.page.margins.right;
 
@@ -436,9 +432,9 @@ function renderInvoicePdf(invoice) {
   const metadataStartY = doc.y;
   // const awbValue = invoice.awbNumber || "AWB will be updated after dispatch";
   const metadataColumns = [
-   // { label: "Order ID", value: normalizedOrderId },
+   { label: "Order ID", value: normalizedOrderId },
    // { label: "AWB Number", value: awbValue },
-   // { label: "Order Date", value: formatDisplayDate(invoice.orderDate) },
+   { label: "Order Date", value: formatDisplayDate(invoice.orderDate) },
   ];
   const metadataColumnWidth = pageWidth / metadataColumns.length;
   metadataColumns.forEach((column, index) => {
@@ -461,14 +457,14 @@ function renderInvoicePdf(invoice) {
   const tableLeft = doc.page.margins.left;
   const tableWidth = pageWidth;
   const tableTop = doc.y;
-  const columnSpecs = [
-  { title: "Item Description", ratio: 0.34, align: "left" },
-  { title: "Qty", ratio: 0.07, align: "center" },
-  { title: "Rate", ratio: 0.16, align: "right" },
-  { title: "Discount", ratio: 0.13, align: "right" },
-  { title: "Product", ratio: 0.13, align: "right" },
-  { title: "GST", ratio: 0.08, align: "right" },
-  { title: "Total", ratio: 0.15, align: "right" },
+const columnSpecs = [
+  { title: "Item Description", ratio: 0.32, align: "left" },
+  { title: "Qty",              ratio: 0.06, align: "center" },
+  { title: "Rate",             ratio: 0.14, align: "right" },
+  { title: "Discount",         ratio: 0.10, align: "right" },
+  { title: "Product",          ratio: 0.12, align: "right" },
+  { title: "GST",              ratio: 0.12, align: "right" },
+  { title: "Total",            ratio: 0.14, align: "right" },
 ];
 
   const positionedColumns = [];
@@ -612,5 +608,5 @@ module.exports = {
   buildInvoiceDetails,
   renderInvoicePdf,
   formatDisplayDate,
- // resolveAwbNumber,
+ resolveAwbNumber,
 };
