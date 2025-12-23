@@ -125,6 +125,7 @@ export interface OrderDetails {
     email?: string | null;
   } | null;
   notes?: string | null;
+  itemsJson?: string | null;
   order_number?: string;
   status?: OrderStatus;
   orderStatus?: string;

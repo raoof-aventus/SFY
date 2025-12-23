@@ -721,7 +721,7 @@ export default function OrderManagement() {
                 disabled={!layoutAvailable || layoutLoading}
                 className="w-full px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {layoutLoading ? 'Loading layout…' : 'View layout PDF'}
+                {layoutLoading ? 'Loading layout preview...' : 'View layout PDF'}
               </button>
               {!layoutAvailable && (
                 <p className="text-xs text-gray-500 mt-1">

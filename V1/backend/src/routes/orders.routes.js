@@ -152,7 +152,7 @@ async function loadOrderWithRelations(orderId) {
     return null;
   }
 
-  const [items] = await pool.query(
+  const [itemRows] = await pool.query(
     `
     SELECT id, product_id, product_name, quantity, price, metadata
     FROM order_items
@@ -161,6 +161,21 @@ async function loadOrderWithRelations(orderId) {
     `,
     [orderId]
   );
+
+  const items = itemRows.map((item) => {
+    const priceValue = Number(item.price ?? 0);
+    const quantityValue = Number(item.quantity ?? 0);
+    const unitPrice = Number.isFinite(priceValue) ? priceValue : 0;
+    const quantity = Number.isFinite(quantityValue) ? quantityValue : 0;
+    const totalValue = unitPrice * quantity;
+    const totalPrice = Number.isFinite(totalValue) ? Number(totalValue.toFixed(2)) : 0;
+
+    return {
+      ...item,
+      unit_price: unitPrice,
+      total_price: totalPrice,
+    };
+  });
 
   const [payments] = await pool.query(
     `

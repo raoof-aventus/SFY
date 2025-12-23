@@ -72,7 +72,8 @@ export const setAuthToken = (token: string | null) => {
 
 export const getApiBaseUrl = () => apiBaseUrl;
 
-export const getAuthHeaders = () => (authToken ? { Authorization: `Bearer ${authToken}` } : {});
+export const getAuthHeaders = (): Record<string, string> =>
+  authToken ? { Authorization: `Bearer ${authToken}` } : {};
 
 export async function request<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', params, body, headers, signal } = options;
