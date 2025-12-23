@@ -562,8 +562,8 @@ export default function Step5AddToCart({
       </div>
       <style>{`
         .step5-cover-thumbnail {
-          width: 254px;
-          height: 194px;
+          width: 250px;
+          height: 250px;
         }
         .step5-cover-image-shell {
           position: relative;
@@ -572,11 +572,12 @@ export default function Step5AddToCart({
           align-items: center;
           padding: 10px;
           width: 100%;
+          Height: 82%;
         }
         .step5-cover-image {
           width: 100%;
           height: auto;
-          max-width: 80%;
+          max-width: 95%;
           object-fit: cover;
         }
       `}</style>
