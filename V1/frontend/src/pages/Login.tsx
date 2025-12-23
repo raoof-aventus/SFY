@@ -256,11 +256,22 @@ const LoginPage = ({ onNavigateHome, onLoginSuccess }: LoginPageProps) => {
       } else {
         setUserData((previous) => normalizeUserRecord(previous, normalizedPhone));
         setIsExistingUser(false);
+        /*
+          Email verification is temporarily skipped so first-time users can proceed immediately.
+          Uncomment the block below to re-enable the verification flow in the future.
+        */
+        setStage('profile');
+        setEmailOtpStage('idle');
+        setEmailOtpCode('');
+        setStatusMessage('OTP verified. Please confirm your details to continue.');
+        setErrorMessage(null);
+        /*
         setStage('email');
         setEmailOtpStage('idle');
         setEmailOtpCode('');
         setStatusMessage('OTP verified. Please confirm your email before continuing.');
         setErrorMessage(null);
+        */
       }
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Verification failed.');
