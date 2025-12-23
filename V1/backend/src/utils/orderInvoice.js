@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const PDFDocument = require("pdfkit");
 
+
 const SELLER_DETAILS = {
   name: process.env.INVOICE_SELLER_NAME || "Stories For You",
   addressLines:
@@ -153,8 +154,14 @@ const toTimezoneIsoString = (value, timeZone = DEFAULT_TIMEZONE) => {
   }
 };
 
-const formatCurrency = (value, currency = "INR") =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency }).format(Number(value || 0));
+const formatCurrency = (value, currency = "INR") => {
+  const numberValue = Number(value || 0);
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency,
+    currencyDisplay: "narrowSymbol",
+  }).format(numberValue);
+};
 
 const roundMoney = (value) => Math.round(Number(value || 0) * 100) / 100;
 
@@ -168,13 +175,13 @@ const parseMaybeJson = (value) => {
   }
 };
 
-const resolveAwbNumber = (orderRow, metadata) =>
-  orderRow?.awb_number ||
-  metadata?.awbNumber ||
-  metadata?.awb ||
-  metadata?.trackingNumber ||
-  metadata?.tracking ||
-  null;
+// const resolveAwbNumber = (orderRow, metadata) =>
+//   orderRow?.awb_number ||
+//   metadata?.awbNumber ||
+//   metadata?.awb ||
+//   metadata?.trackingNumber ||
+//   metadata?.tracking ||
+//   null;
 
 function normalizeAddress(addressValue, userFallback = {}) {
   const parsed = parseMaybeJson(addressValue);
@@ -295,7 +302,7 @@ function buildInvoiceDetails({ order, items, payments }) {
   const invoiceNumber = metadata.invoiceNumber || order.invoice_number || `INV-${order.order_number || order.id}`;
   const invoiceDate = toTimezoneIsoString(order.updated_at || new Date());
   const orderDate = order.created_at ? toTimezoneIsoString(order.created_at) : invoiceDate;
-  const awbNumber = resolveAwbNumber(order, metadata);
+ // const awbNumber = resolveAwbNumber(order, metadata);
   const completedPayment = (payments || []).find((entry) => entry.status === "completed");
   const paymentType =
     metadata.paymentType ||
@@ -321,7 +328,7 @@ function buildInvoiceDetails({ order, items, payments }) {
     orderId: order.id,
     orderNumber: order.order_number,
     orderDate,
-    awbNumber,
+    // awbNumber,
     paymentType,
     platformTagline: SELLER_DETAILS.platformTagline,
     seller: SELLER_DETAILS,
@@ -356,95 +363,240 @@ const formatDisplayDate = (value, timezone = DEFAULT_TIMEZONE) => {
 };
 
 function renderInvoicePdf(invoice) {
-  const doc = new PDFDocument({ size: "A4", margin: 48 });
+  const doc = new PDFDocument({ size: "A4", margin: 40 });
 
   if (fs.existsSync(LOGO_PATH)) {
     const logoWidth = 90;
     const logoX = doc.page.width - doc.page.margins.right - logoWidth;
-    const logoY = doc.page.margins.top;
-    doc.image(LOGO_PATH, logoX, logoY, { width: logoWidth });
+    doc.image(LOGO_PATH, logoX, doc.page.margins.top, { width: logoWidth });
   }
 
-  doc.fontSize(20).fillColor("#1a1b1f").text("Invoice");
-  doc.fontSize(10).fillColor("#5f6f65").text(invoice.platformTagline || SELLER_DETAILS.platformTagline);
-  doc.moveDown(0.8);
+  const currency = invoice.currency || "INR";
+  const normalizedOrderId = invoice.orderNumber || invoice.orderId || "N/A";
+  const pageWidth = doc.page.width - doc.page.margins.left - doc.page.margins.right;
 
-  doc.fontSize(10).fillColor("#1a1b1f");
-  doc.text(`Invoice No: ${invoice.invoiceNumber}`);
-  doc.text(`Invoice Date: ${formatDisplayDate(invoice.invoiceDate)}`);
-  doc.text(`Order ID: ${invoice.orderNumber}`);
-  doc.text(`Order Date: ${formatDisplayDate(invoice.orderDate)}`);
-  if (invoice.awbNumber) doc.text(`AWB Number: ${invoice.awbNumber}`);
-  doc.text(`Payment Type: ${invoice.paymentType}`);
+  doc.font("Helvetica").fillColor("#1a1b1f");
+  doc.fontSize(18).text("Invoice", doc.page.margins.left, doc.page.margins.top);
+  doc.moveDown(0.2);
+  doc.fontSize(10).text(`Invoice No: ${invoice.invoiceNumber || normalizedOrderId}`);
+  doc.text(`Generated: ${formatDisplayDate(invoice.invoiceDate)}`);
   doc.moveDown(0.5);
-  doc.text(`Platform: ${invoice.platformTagline}`);
 
-  doc.moveDown(1);
-  doc.fontSize(12).fillColor("#133a27").text("Bill From");
-  doc.fontSize(10).fillColor("#1a1b1f").text(invoice.seller.name);
+  doc.font("Helvetica-Bold").fontSize(12).text("Bill From");
+  doc.font("Helvetica").fontSize(10).text(invoice.seller.name);
   invoice.seller.addressLines.forEach((line) => doc.text(line));
   if (invoice.seller.email) doc.text(`Email: ${invoice.seller.email}`);
   if (invoice.seller.phone) doc.text(`Phone: ${invoice.seller.phone}`);
 
-  const addressesTop = doc.y + 12;
-  const columnWidth = 240;
-  doc.moveDown(1.2);
+  doc.moveDown(0.5);
 
-  const renderAddressBlock = (title, address, x) => {
-    doc.fontSize(12).fillColor("#133a27").text(title, x, addressesTop);
-    doc.fontSize(10).fillColor("#1a1b1f").text(address.name || "-", x, doc.y + 4, {
-      width: columnWidth,
+  const addressGap = 16;
+  const addressColumnWidth = (pageWidth - addressGap) / 2;
+  const addressesTop = doc.y;
+  const shippingX = doc.page.margins.left;
+  const billingX = doc.page.margins.left + addressColumnWidth + addressGap;
+
+  const safeAddress = (addressInput) => {
+    const address = addressInput || {};
+    const lines =
+      Array.isArray(address.lines) && address.lines.length
+        ? address.lines
+        : ["-"];
+    return {
+      name: address.name || "-",
+      lines,
+      phone: address.phone,
+      email: address.email,
+    };
+  };
+
+  const shippingAddress = safeAddress(invoice.shippingAddress);
+  const billingAddress = safeAddress(invoice.billingAddress || invoice.shippingAddress);
+
+  const renderAddressBlock = (title, address, x, y) => {
+    doc.font("Helvetica-Bold").fontSize(11).text(title, x, y, { width: addressColumnWidth });
+    let cursorY = doc.y;
+    doc.font("Helvetica").fontSize(10);
+    const drawLine = (value) => {
+      doc.text(value, x, cursorY + 2, { width: addressColumnWidth });
+      cursorY = doc.y;
+    };
+    drawLine(address.name);
+    address.lines.forEach((line) => drawLine(line));
+    if (address.phone) drawLine(`Phone: ${address.phone}`);
+    if (address.email) drawLine(`Email: ${address.email}`);
+    return cursorY;
+  };
+
+  const shippingBottom = renderAddressBlock("Shipping Address", shippingAddress, shippingX, addressesTop);
+  const billingBottom = renderAddressBlock("Billing Address", billingAddress, billingX, addressesTop);
+  doc.y = Math.max(shippingBottom, billingBottom) + 16;
+  doc.x = doc.page.margins.left;
+
+  const metadataStartY = doc.y;
+  // const awbValue = invoice.awbNumber || "AWB will be updated after dispatch";
+  const metadataColumns = [
+   // { label: "Order ID", value: normalizedOrderId },
+   // { label: "AWB Number", value: awbValue },
+   // { label: "Order Date", value: formatDisplayDate(invoice.orderDate) },
+  ];
+  const metadataColumnWidth = pageWidth / metadataColumns.length;
+  metadataColumns.forEach((column, index) => {
+    const columnX = doc.page.margins.left + index * metadataColumnWidth;
+    doc.font("Helvetica-Bold").fontSize(10).text(column.label, columnX, metadataStartY, {
+      width: metadataColumnWidth,
+      lineBreak: false,
     });
-    address.lines.forEach((line) =>
-      doc.text(line, x, doc.y, {
-        width: columnWidth,
-      })
-    );
-    if (address.phone) doc.text(`Phone: ${address.phone}`, x, doc.y, { width: columnWidth });
-    if (address.email) doc.text(`Email: ${address.email}`, x, doc.y, { width: columnWidth });
-  };
+    doc.font("Helvetica").fontSize(10).text(column.value, columnX, metadataStartY + 12, {
+      width: metadataColumnWidth,
+      lineBreak: false,
+    });
+  });
+  doc.y = metadataStartY + 32;
 
-  renderAddressBlock("Shipping Address", invoice.shippingAddress, 50);
-  renderAddressBlock("Billing Address", invoice.billingAddress, 320);
+  doc.moveDown(0.2);
+  doc.font("Helvetica-Bold").fontSize(12).text("Items");
+  doc.moveDown(0.2);
 
-  const tableTop = Math.max(doc.y + 20, addressesTop + 110);
-  const columnPositions = {
-    item: 50,
-    qty: 280,
-    rate: 360,
-    total: 460,
-  };
+  const tableLeft = doc.page.margins.left;
+  const tableWidth = pageWidth;
+  const tableTop = doc.y;
+  const columnSpecs = [
+  { title: "Item Description", ratio: 0.34, align: "left" },
+  { title: "Qty", ratio: 0.07, align: "center" },
+  { title: "Rate", ratio: 0.16, align: "right" },
+  { title: "Discount", ratio: 0.13, align: "right" },
+  { title: "Product", ratio: 0.13, align: "right" },
+  { title: "GST", ratio: 0.08, align: "right" },
+  { title: "Total", ratio: 0.15, align: "right" },
+];
 
-  doc.rect(columnPositions.item, tableTop, 500 - (columnPositions.item - 50), 24).fill("#133a27");
-  doc.fillColor("#fff").fontSize(10);
-  doc.text("Item", columnPositions.item + 8, tableTop + 8);
-  doc.text("Qty", columnPositions.qty + 8, tableTop + 8);
-  doc.text("Rate ", columnPositions.rate + 8, tableTop + 8);
-  doc.text("Total", columnPositions.total + 8, tableTop + 8);
-
-  doc.fontSize(10).fillColor("#1a1b1f");
-  let currentY = tableTop + 24;
-  invoice.items.forEach((item, index) => {
-    const rowHeight = 22;
-    const background = index % 2 === 0 ? "#f7f3eb" : "#ffffff";
-    doc.rect(columnPositions.item, currentY, 500 - (columnPositions.item - 50), rowHeight).fill(background);
-    doc.fillColor("#1a1b1f");
-    doc.text(item.name, columnPositions.item + 8, currentY + 6, { width: 220 });
-    doc.text(String(item.quantity), columnPositions.qty + 8, currentY + 6);
-    doc.text(formatCurrency(item.rate, invoice.currency), columnPositions.rate + 8, currentY + 6);
-    doc.text(formatCurrency(item.total, invoice.currency), columnPositions.total + 8, currentY + 6);
-    currentY += rowHeight;
+  const positionedColumns = [];
+  let columnCursor = tableLeft;
+  columnSpecs.forEach((spec, index) => {
+    const availableWidth =
+      index === columnSpecs.length - 1
+        ? tableLeft + tableWidth - columnCursor
+        : Math.round(spec.ratio * tableWidth);
+    positionedColumns.push({
+      ...spec,
+      x: columnCursor,
+      width: availableWidth,
+    });
+    columnCursor += availableWidth;
   });
 
-  const totalsTop = currentY + 16;
-  doc.fontSize(10).fillColor("#1a1b1f");
-  doc.text(`Subtotal: ${formatCurrency(invoice.totals.subTotal, invoice.currency)}`, columnPositions.total - 120, totalsTop);
-  doc.text(`Discount: ${formatCurrency(invoice.totals.discount, invoice.currency)}`, columnPositions.total - 120, totalsTop + 14);
-  doc.fontSize(12).fillColor("#133a27");
-  doc.text(`Payable Amount: ${formatCurrency(invoice.totals.payableAmount, invoice.currency)}`, columnPositions.total - 120, totalsTop + 46);
+  const headerHeight = 22;
+  doc.rect(tableLeft, tableTop, tableWidth, headerHeight).fill("#f2f2f2");
+  doc.fillColor("#1a1b1f").font("Helvetica-Bold").fontSize(9.5);
+  const headerOptions = (column) => ({
+    width: column.width - 8,
+    align: column.align,
+    lineBreak: false,
+  });
+  positionedColumns.forEach((column) => {
+    doc.text(column.title, column.x + 4, tableTop + 6, headerOptions(column));
+  });
 
-  doc.moveDown(2);
-  doc.fontSize(9).fillColor("#5f6f65").text("Thank you for trusting Stories For You with your cherished memories.");
+  let bodyY = tableTop + headerHeight;
+  doc.fillColor("#1a1b1f").font("Helvetica").fontSize(9);
+  if (!invoice.items.length) {
+    const emptyHeight = 22;
+    doc.rect(tableLeft, bodyY, tableWidth, emptyHeight).fill("#ffffff");
+    doc.fillColor("#6b6b6b");
+    doc.text("No items available for this order.", tableLeft + 4, bodyY + 6, {
+      width: tableWidth - 8,
+      align: "left",
+    });
+    bodyY += emptyHeight;
+  } else {
+    invoice.items.forEach((item, index) => {
+      const rowHeight = 22;
+      const background = index % 2 === 0 ? "#ffffff" : "#f8f8f8";
+      doc.rect(tableLeft, bodyY, tableWidth, rowHeight).fill(background);
+      doc.fillColor("#1a1b1f").font("Helvetica").fontSize(9);
+      const taxableAmount = roundMoney((item.total || 0) - (item.taxAmount || 0));
+      const gstAmount = roundMoney(item.taxAmount || 0);
+      const discountAmount = roundMoney(item.discount || 0);
+      const rowValues = [
+        item.name,
+        `${item.quantity ?? 0}`,
+        formatCurrency(item.rate, currency),
+        formatCurrency(discountAmount, currency),
+        formatCurrency(taxableAmount, currency),
+        formatCurrency(gstAmount, currency),
+        formatCurrency(item.total, currency),
+      ];
+
+      positionedColumns.forEach((column, columnIndex) => {
+        doc.text(rowValues[columnIndex], column.x + 4, bodyY + 6, {
+          width: column.width - 8,
+          align: column.align,
+        });
+      });
+      bodyY += rowHeight;
+    });
+  }
+
+  doc.y = bodyY + 12;
+  doc.x = doc.page.margins.left;
+
+  const totals = invoice.totals || {};
+  const totalDiscount = roundMoney(totals.discount);
+  const taxableTotal = roundMoney(totals.subTotal);
+  const gstTotal = roundMoney(totals.taxTotal);
+  const grandTotal = roundMoney(
+    invoice.items.reduce((sum, next) => sum + (Number(next.total) || 0), 0)
+  );
+  const payableAmount = roundMoney(totals.payableAmount);
+
+  doc.font("Helvetica-Bold").fontSize(10).text("Taxable Total", tableLeft, doc.y, {
+    width: 150,
+  });
+  doc.font("Helvetica").text(formatCurrency(taxableTotal, currency), tableLeft + 150, doc.y, {
+    width: tableWidth - 150,
+    align: "right",
+  });
+  doc.moveDown(0.3);
+  doc.font("Helvetica-Bold").text("GST Total", tableLeft, doc.y, {
+    width: 150,
+  });
+  doc.font("Helvetica").text(formatCurrency(gstTotal, currency), tableLeft + 150, doc.y, {
+    width: tableWidth - 150,
+    align: "right",
+  });
+  doc.moveDown(0.6);
+
+  const summaryRows = [
+    { label: "Total Amount", value: grandTotal },
+    { label: "Discount", value: totalDiscount },
+    { label: "Final Payable Amount", value: payableAmount },
+  ];
+
+  const summaryValueWidth = 140;
+  let summaryY = doc.y;
+  summaryRows.forEach((row) => {
+    doc.font("Helvetica").fontSize(10).text(row.label, tableLeft, summaryY, {
+      width: tableWidth - summaryValueWidth,
+    });
+    doc.font("Helvetica-Bold").text(formatCurrency(row.value, currency), tableLeft + tableWidth - summaryValueWidth, summaryY, {
+      width: summaryValueWidth - 4,
+      align: "right",
+    });
+    summaryY += 16;
+  });
+  doc.y = summaryY;
+  doc.moveDown(0.5);
+
+  doc.font("Helvetica-Bold").fontSize(10).text(
+    `Payment Type: ${(invoice.paymentType || "UNPAID").toUpperCase()}`
+  );
+
+  doc.moveDown(1);
+  doc.font("Helvetica").fontSize(9).fillColor("#5f6f65").text(
+    invoice.platformTagline || SELLER_DETAILS.platformTagline,
+    { align: "center" }
+  );
 
   return doc;
 }
@@ -460,5 +612,5 @@ module.exports = {
   buildInvoiceDetails,
   renderInvoicePdf,
   formatDisplayDate,
-  resolveAwbNumber,
+ // resolveAwbNumber,
 };
