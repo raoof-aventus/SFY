@@ -702,7 +702,7 @@ router.post(
           const [result] = await connection.query(
             `
             INSERT INTO orders (user_id, order_number, status, total_amount, currency, items_json, shipping_address, notes)
-            VALUES (?, ?, 'confirmed', ?, ?, ?, ?, ?)
+            VALUES (?, ?, 'pending', ?, ?, ?, ?, ?)
             `,
             [userId, orderNumber, amount, currency, normalizedItemsJson, shippingAddress, normalizedNotes]
           );
@@ -742,8 +742,8 @@ router.post(
 
           await connection.query(
             `
-            INSERT INTO order_status_history (order_id, status, notes, changed_by)
-            VALUES (?, 'confirmed', 'Payment received', NULL)
+          INSERT INTO order_status_history (order_id, status, notes, changed_by)
+          VALUES (?, 'pending', 'Payment received; awaiting admin approval', NULL)
             `,
             [createdOrderId]
           );
