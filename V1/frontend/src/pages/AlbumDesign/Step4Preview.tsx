@@ -116,7 +116,8 @@ export default function Step4Preview({ builderState, onBackToBuilder, onEditPage
               ) : (
                 <div className={`grid h-full w-full ${template.canvasClass}`} style={{ backgroundColor: page.background || '#ffffff' }}>
                   {slotsForPreview.map((slot, slotIndex) => {
-                    const photoUrl = slot?.imageId ? photoLookup.get(slot.imageId) : undefined;
+                    const photoUrl =
+                      slot?.croppedImage?.url ?? (slot?.imageId ? photoLookup.get(slot.imageId) : undefined);
                     return (
                       <div
                         key={slot?.id ?? `${page.id}-thumb-${slotIndex}`}

@@ -21,6 +21,15 @@ const renderSlotPreview = (
   const placeholderClasses =
     'flex h-full w-full flex-col items-center justify-center gap-1 rounded-sm border border-dashed bg-gray-50 border-gray-300 text-[10px] uppercase tracking-wide text-gray-400';
 
+  const croppedUrl = slot.croppedImage?.url;
+  if (croppedUrl) {
+    return (
+      <div className="h-full w-full overflow-hidden rounded-sm">
+        <img src={croppedUrl} alt="Cropped photo" className="h-full w-full object-cover" />
+      </div>
+    );
+  }
+
   if (!slot.imageId) {
     return (
       <div className={placeholderClasses}>
@@ -162,7 +171,8 @@ export const SharedPagePreview = memo(
               fontFamily: 'Sarabun, sans-serif',
               letterSpacing: '0.01em',
               color: '#000',
-            fontSize: '16px',
+              justifyContent: 'end',
+              fontSize: '12px',
             }}
           >
             Storiesforyou

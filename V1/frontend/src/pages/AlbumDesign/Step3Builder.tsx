@@ -13,6 +13,7 @@ import {
   AlbumSlot,
   BuilderState,
   CaptionPosition,
+  LayoutCropResult,
   LayoutTemplateId,
   createInitialBuilderState,
   getLayoutTemplate,
@@ -47,6 +48,7 @@ const cloneSlot = (slot: AlbumSlot): AlbumSlot => ({
   ...slot,
   offsetX: slot.offsetX ?? 0,
   offsetY: slot.offsetY ?? 0,
+  croppedImage: slot.croppedImage ? { ...slot.croppedImage } : slot.croppedImage,
 });
 
 const resetSlotTransforms = (slot: AlbumSlot) => {
@@ -379,6 +381,7 @@ export const DesignAlbumStep3 = ({
         }
         slot.imageId = imageId;
         resetSlotTransforms(slot);
+        slot.croppedImage = undefined;
       });
       setSelectedSlotId(slotId);
     },
@@ -401,6 +404,7 @@ export const DesignAlbumStep3 = ({
         }
         slot.imageId = null;
         resetSlotTransforms(slot);
+        slot.croppedImage = undefined;
       });
     },
     [commit]
@@ -432,33 +436,36 @@ export const DesignAlbumStep3 = ({
         return;
       }
       const template = getLayoutTemplate(layoutId);
-      const existing = [...page.slots];
-      page.layoutId = layoutId;
-      page.slots = Array.from({ length: template.slotCount }, (_, index) => {
-        const previous = existing[index];
-        if (previous) {
+        const existing = [...page.slots];
+        page.layoutId = layoutId;
+        page.slots = Array.from({ length: template.slotCount }, (_, index) => {
+          const previous = existing[index];
+          if (previous) {
+            return {
+              ...previous,
+              rotation: previous.rotation ?? 0,
+              offsetX: previous.offsetX ?? 0,
+              offsetY: previous.offsetY ?? 0,
+              croppedImage: previous.croppedImage ? { ...previous.croppedImage } : previous.croppedImage,
+            };
+          }
           return {
-            ...previous,
-            rotation: previous.rotation ?? 0,
-            offsetX: previous.offsetX ?? 0,
-            offsetY: previous.offsetY ?? 0,
+            id: `${page.id}-slot-${index + 1}`,
+            imageId: null,
+            zoom: 1,
+            rotation: 0,
+            offsetX: 0,
+            offsetY: 0,
+            croppedImage: undefined,
           };
-        }
-        return {
-          id: `${page.id}-slot-${index + 1}`,
-          imageId: null,
-          zoom: 1,
-          rotation: 0,
-          offsetX: 0,
-          offsetY: 0,
-        };
-      });
-      if (template.slotCount < existing.length) {
-        existing.slice(template.slotCount).forEach((slot) => {
-          slot.imageId = null;
-          resetSlotTransforms(slot);
         });
-      }
+        if (template.slotCount < existing.length) {
+          existing.slice(template.slotCount).forEach((slot) => {
+            slot.imageId = null;
+            resetSlotTransforms(slot);
+            slot.croppedImage = undefined;
+          });
+        }
       if (template.slotCount === 1 && !page.text) {
         page.text = 'Add a caption...';
       }
@@ -467,6 +474,25 @@ export const DesignAlbumStep3 = ({
       }
     });
   };
+
+  const handleApplyLayoutCrop = useCallback(
+    (payload: LayoutCropResult) => {
+      commit((draft) => {
+        const page = draft.pages.find((candidate) => candidate.id === draft.activePageId);
+        if (!page || isLockedPage(page.id)) {
+          return;
+        }
+        payload.slotCrops.forEach((slotCrop) => {
+          const slot = page.slots.find((candidate) => candidate.id === slotCrop.slotId);
+          if (!slot) {
+            return;
+          }
+          slot.croppedImage = slotCrop.data;
+        });
+      });
+    },
+    [commit]
+  );
 
   const handleBackgroundChange = (color: string) => {
     commit((draft) => {
@@ -513,38 +539,6 @@ export const DesignAlbumStep3 = ({
       slot.zoom = clamped;
     });
   };
-
-  const handleSlotCropChange = useCallback(
-    (
-      pageId: string,
-      slotId: string,
-      updates: { offsetX?: number; offsetY?: number; zoom?: number }
-    ) => {
-      if (isLockedPage(pageId)) {
-        return;
-      }
-      commit((draft) => {
-        const page = draft.pages.find((candidate) => candidate.id === pageId);
-        if (!page) {
-          return;
-        }
-        const slot = page.slots.find((candidate) => candidate.id === slotId);
-        if (!slot || !slot.imageId) {
-          return;
-        }
-        if (typeof updates.offsetX === 'number') {
-          slot.offsetX = Math.max(-0.5, Math.min(0.5, updates.offsetX));
-        }
-        if (typeof updates.offsetY === 'number') {
-          slot.offsetY = Math.max(-0.5, Math.min(0.5, updates.offsetY));
-        }
-        if (typeof updates.zoom === 'number') {
-          slot.zoom = Math.min(2, Math.max(0.5, updates.zoom));
-        }
-      });
-    },
-    [commit]
-  );
 
   const handleRotateSlot = useCallback(
     (pageId: string, slotId: string, delta: number) => {
@@ -593,18 +587,22 @@ export const DesignAlbumStep3 = ({
           imageId: sourceSlot.imageId,
           zoom: sourceSlot.zoom,
           rotation: sourceSlot.rotation ?? 0,
+          croppedImage: sourceSlot.croppedImage ? { ...sourceSlot.croppedImage } : sourceSlot.croppedImage,
         };
         const targetData = {
           imageId: targetSlot.imageId,
           zoom: targetSlot.zoom,
           rotation: targetSlot.rotation ?? 0,
+          croppedImage: targetSlot.croppedImage ? { ...targetSlot.croppedImage } : targetSlot.croppedImage,
         };
         sourceSlot.imageId = targetData.imageId;
         sourceSlot.zoom = targetData.zoom;
         sourceSlot.rotation = targetData.rotation ?? 0;
+        sourceSlot.croppedImage = targetData.croppedImage;
         targetSlot.imageId = sourceData.imageId;
         targetSlot.zoom = sourceData.zoom;
         targetSlot.rotation = sourceData.rotation ?? 0;
+        targetSlot.croppedImage = sourceData.croppedImage;
       });
       setSelectedSlotId(target.slotId);
     },
@@ -679,6 +677,7 @@ export const DesignAlbumStep3 = ({
           if (slot.imageId === photoId) {
             slot.imageId = null;
             resetSlotTransforms(slot);
+            slot.croppedImage = undefined;
           }
         });
       });
@@ -881,11 +880,11 @@ export const DesignAlbumStep3 = ({
                 onClearSlot={handleClearSlot}
                 onDropImage={handleDropImage}
                 onSetActivePage={handleSetActivePageId}
-                onRotateSlot={handleRotateSlot}
-                onSwapSlots={handleSwapSlots}
-                onCropSlot={handleSlotCropChange}
-                frontCoverPreview={frontCoverPreview}
-              />
+              onRotateSlot={handleRotateSlot}
+              onSwapSlots={handleSwapSlots}
+              onApplyLayoutCrop={handleApplyLayoutCrop}
+              frontCoverPreview={frontCoverPreview}
+            />
             </div>
 
             <div className="md:mt-4">

@@ -47,6 +47,7 @@ export default function PageNavigation({
   const renderThumbnails = () =>
     pages.map((page, index) => {
       const isActive = index === currentIndex;
+      const isTripleLayout = page.layoutId === 'triple';
       return (
         <button
           key={page.id}
@@ -60,7 +61,10 @@ export default function PageNavigation({
           }}
         >
           <div className="flex flex-col items-center gap-2 px-2 py-2">
-            <div style={{ width: PAGE_PREVIEW_DIMENSION, height: PAGE_PREVIEW_DIMENSION }}>
+            <div
+              className={isTripleLayout ? 'organize-triple-preview' : undefined}
+              style={{ width: PAGE_PREVIEW_DIMENSION, height: PAGE_PREVIEW_DIMENSION }}
+            >
               <SharedPagePreview page={page} photoMap={photoMap} frontCoverPreview={frontCoverPreview} />
             </div>
             <p className="text-xs font-medium text-gray-700 text-center">{getPageLabel(index)}</p>

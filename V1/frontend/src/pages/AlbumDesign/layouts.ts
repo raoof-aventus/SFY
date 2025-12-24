@@ -1,3 +1,9 @@
+export type SlotCropData = {
+  url: string;
+  width: number;
+  height: number;
+};
+
 export type AlbumSlot = {
   id: string;
   imageId: string | null;
@@ -5,6 +11,7 @@ export type AlbumSlot = {
   rotation: number;
   offsetX: number;
   offsetY: number;
+  croppedImage?: SlotCropData | null;
 };
 
 export type CaptionPosition = 'top' | 'bottom';
@@ -92,6 +99,15 @@ export const layoutTemplates: LayoutTemplate[] = [
 
 export const getLayoutTemplate = (id: LayoutTemplateId): LayoutTemplate =>
   layoutTemplates.find((template) => template.id === id) ?? layoutTemplates[0];
+
+export type LayoutCropResult = {
+  layoutId: LayoutTemplateId;
+  slotCrops: {
+    slotId: string;
+    index: number;
+    data: SlotCropData;
+  }[];
+};
 
 export const createInitialBuilderState = (
   albumTitle: string,

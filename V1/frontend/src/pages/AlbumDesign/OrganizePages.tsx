@@ -83,6 +83,7 @@ export default function OrganizePages({
               <div className="flex gap-4 items-stretch min-w-max">
                 {pages.map((page, index) => {
                   const isExtraPage = index >= packagePages;
+                  const isTripleLayout = page.layoutId === 'triple';
                   return (
                     <div
                       key={page.id}
@@ -95,7 +96,9 @@ export default function OrganizePages({
                       }`}
                     >
                       <div
-                        className="overflow-hidden transition-shadow hover:shadow-lg"
+                        className={`overflow-hidden transition-shadow hover:shadow-lg ${
+                          isTripleLayout ? 'organize-triple-preview' : ''
+                        }`}
                         style={{ width: PAGE_PREVIEW_DIMENSION, height: PAGE_PREVIEW_DIMENSION }}
                       >
                         <SharedPagePreview
