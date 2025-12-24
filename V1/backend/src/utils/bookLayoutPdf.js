@@ -192,12 +192,25 @@ const renderCoverFace = async (doc, snapshot, options, provider) => {
 
   const textColor = isLightColor(coverColor) ? '#111111' : '#ffffff';
   doc.fillColor(textColor);
-  doc.font('Helvetica-Bold').fontSize(36).text(options.title || DEFAULT_TITLE, {
+  // Use custom font family if provided, else fallback
+  const titleFont = options.fontFamily || 'Helvetica-Bold';
+  const subtitleFont = options.fontFamily || 'Helvetica';
+  try {
+    doc.font(titleFont).fontSize(36);
+  } catch (e) {
+    doc.font('Helvetica-Bold').fontSize(36);
+  }
+  doc.text(options.title || DEFAULT_TITLE, {
     align: 'center',
     width: doc.page.width - doc.page.margins.left - doc.page.margins.right,
   });
   doc.moveDown(0.4);
-  doc.font('Helvetica').fontSize(18).text(options.subtitle || DEFAULT_SUBTITLE, {
+  try {
+    doc.font(subtitleFont).fontSize(18);
+  } catch (e) {
+    doc.font('Helvetica').fontSize(18);
+  }
+  doc.text(options.subtitle || DEFAULT_SUBTITLE, {
     align: 'center',
     width: doc.page.width - doc.page.margins.left - doc.page.margins.right,
   });
@@ -373,6 +386,13 @@ async function generateBookLayoutPdf(bookSnapshot = {}) {
   const coverPhotoKey = getAssetKey(coverPhotoAsset, 'cover-photo');
   const provider = createImageProvider(snapshot.photos, coverPhotoAsset);
 
+  let fontFamily = null;
+  if (snapshot.coverInfo?.selectedFont?.fontFamily) {
+    fontFamily = snapshot.coverInfo.selectedFont.fontFamily.replace(/['"]/g, '');
+  } else if (snapshot.coverDetails?.selectedFont?.fontFamily) {
+    fontFamily = snapshot.coverDetails.selectedFont.fontFamily.replace(/['"]/g, '');
+  }
+
   await renderCoverFace(
     doc,
     snapshot,
@@ -382,6 +402,7 @@ async function generateBookLayoutPdf(bookSnapshot = {}) {
       coverColor,
       coverPhotoId: coverPhotoKey,
       fontLabel: snapshot.coverDetails?.selectedFont,
+      fontFamily,
     },
     provider
   );
@@ -417,6 +438,7 @@ async function generateBookLayoutPdf(bookSnapshot = {}) {
       coverColor,
       coverPhotoId: coverPhotoKey,
       fontLabel: snapshot.coverDetails?.selectedFont,
+      fontFamily,
       isBackCover: true,
       extraText: backCoverSubtitle,
     },
