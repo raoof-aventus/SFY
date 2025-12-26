@@ -17,6 +17,7 @@ import BirthdayQuestionnairePage from "./pages/occasions/BirthdayQuestionnairePa
 import WeddingQuestionnairePage from "./pages/occasions/WeddingQuestionnairePage";
 import DesignAlbumPage from "./pages/AlbumDesign/DesignAlbumPage";
 import DesignBookPage from "./pages/bookDesign/DesignBookPage";
+import BookPrintPreviewPage from "./pages/bookDesign/BookPrintPreviewPage";
 import OrdersPage from "./pages/Orders";
 import SavedProjectPage from "./pages/SavedProject";
 import UserDashboardPage from "./pages/UserDashboard";
@@ -970,6 +971,17 @@ function AppContent() {
               onRequireLogin={() => handleRequireLogin("design-book")}
             >
               <DesignBookPage onNavigateHome={() => handleNavigate("home")} />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/design/book/preview"
+          element={
+            <RequireAuth
+              session={session}
+              onRequireLogin={() => handleRequireLogin("design-book")}
+            >
+              <BookPrintPreviewPage />
             </RequireAuth>
           }
         />

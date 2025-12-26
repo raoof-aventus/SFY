@@ -21,12 +21,15 @@ const {
   sendAdminOrderAlertEmail,
   sendShippedEmail,
   sendDeliveredEmail,
-  sendAdminReviewPdfEmail,
   getTrackingUrl,
   ADMIN_ORDER_ALERT_EMAILS,
 } = require("../utils/orderNotifications");
 const { collectPdfBuffer } = require("../utils/pdfHelpers");
-const { generateBookLayoutPdf } = require("../utils/bookLayoutPdf");
+const { generateBookLayoutDocx } = require("../utils/bookLayoutDocx");
+const {
+  saveOrderDocument,
+  buildDocumentRelativePath,
+} = require("../utils/documentStorage");
 
 const DEFAULT_PAYMENT_STATUS = "PAID";
 const SUCCESSFUL_PAYMENT_STATUSES = new Set(["PAID", "COMPLETED", "CAPTURED"]);
@@ -662,7 +665,7 @@ router.post(
           : snapshot
           ? JSON.stringify(snapshot)
           : null;
-      const notesPayload = {
+      let notesPayload = {
         ...existingNotes,
         paymentProvider: "razorpay",
         paymentMethod,
@@ -786,6 +789,27 @@ router.post(
         throw error;
       }
 
+      if (snapshot && typeof snapshot === "object") {
+        try {
+          const docxBuffer = await generateBookLayoutDocx(snapshot);
+          await saveOrderDocument(orderId, "book.docx", docxBuffer);
+          const docxRelativePath = buildDocumentRelativePath(orderId, "book.docx");
+          notesPayload = {
+            ...notesPayload,
+            documents: {
+              ...(notesPayload.documents || {}),
+              docx: docxRelativePath,
+            },
+          };
+          await pool.query("UPDATE orders SET notes = ? WHERE id = ?", [
+            JSON.stringify(notesPayload),
+            orderId,
+          ]);
+        } catch (docxError) {
+          console.error("Failed to generate storybook DOCX for order", orderId, docxError);
+        }
+      }
+
       const createdOrder = await loadOrderWithRelations(orderId);
       if (!createdOrder) {
         return res.status(404).json({ message: "Order not found" });
@@ -800,13 +824,6 @@ router.post(
         storedNotes.snapshot ||
         parseMaybeJson(createdOrder.order.items_json) ||
         null;
-      let bookLayoutBuffer = null;
-      try {
-        bookLayoutBuffer = await generateBookLayoutPdf(snapshotFromNotes);
-      } catch (pdfError) {
-        console.error("Failed to generate book layout PDF", pdfError);
-      }
-
       const customerEmail =
         createdOrder.order.email_id || createdOrder.order.users?.email;
       const customerName =
@@ -904,16 +921,6 @@ router.post(
           orderNumber: resolvedOrderNumber,
         }),
       ];
-      if (bookLayoutBuffer) {
-        emailTasks.push(
-          sendAdminReviewPdfEmail({
-            orderNumber,
-            customerName,
-            pdfBuffer: bookLayoutBuffer,
-          })
-        );
-      }
-
       const emailResults = await Promise.allSettled(emailTasks);
       emailResults.forEach((result) => {
         if (result.status === "rejected") {

@@ -92,3 +92,15 @@ export const createInitialOrderData = (): OrderData => ({
 export const TOTAL_STEPS = 7;
 
 export type UpdateOrderDataFn = (updates: Partial<OrderData> | ((previous: OrderData) => Partial<OrderData>)) => void;
+
+export type BookSnapshotPhoto = SerializableAsset;
+
+export interface BookSnapshot {
+  coverColor?: string | null;
+  font?: string | null;
+  customTitle?: string | null;
+  customSubtitle?: string | null;
+  storyDescription?: string | null;
+  photos?: BookSnapshotPhoto[] | null;
+  [key: string]: unknown;
+}

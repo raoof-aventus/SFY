@@ -1,6 +1,8 @@
 const axios = require("axios");
+const fs = require("fs");
 const { Router } = require("express");
 const { body, param } = require("express-validator");
+const path = require("path");
 
 const validateRequest = require("../middleware/validateRequest");
 const requireAdminAuth = require("../middleware/requireAdminAuth");
@@ -34,8 +36,246 @@ const {
 const { parseMaybeJson, buildInvoiceDetails } = require("../utils/orderInvoice");
 const { sendOrderCancelledEmail } = require("../utils/orderNotifications");
 const { generateBookLayoutPdf } = require("../utils/bookLayoutPdf");
+const {
+  saveOrderDocument,
+  resolveOrderDocumentPath,
+  buildDocumentRelativePath,
+} = require("../utils/documentStorage");
 const ordersRoutes = require("./orders.routes");
 const { loadOrderWithRelations, sanitizeOrder } = ordersRoutes.__internals;
+
+const escapeHtml = (value) => {
+  if (value === null || value === undefined) {
+    return "";
+  }
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+};
+
+const BOOK_PREVIEW_TEMPLATE_PATH = path.join(__dirname, "../../viewtemp/book-preview.html");
+let cachedBookPreviewTemplate = null;
+
+const loadBookPreviewTemplate = () => {
+  if (cachedBookPreviewTemplate !== null) {
+    return cachedBookPreviewTemplate;
+  }
+  try {
+    cachedBookPreviewTemplate = fs.readFileSync(BOOK_PREVIEW_TEMPLATE_PATH, "utf-8");
+  } catch (error) {
+    console.error("Unable to load book preview template:", error);
+    cachedBookPreviewTemplate = "";
+  }
+  return cachedBookPreviewTemplate;
+};
+
+const renderBookPreviewTemplate = (snapshot) => {
+  const template = loadBookPreviewTemplate();
+  if (!template) {
+    return "";
+  }
+  const fontFamily = escapeHtml(snapshot.font || "serif");
+  const backgroundColor = escapeHtml(snapshot.coverColor || "#ffffff");
+  const title = escapeHtml(snapshot.customTitle?.trim() || "Storiesforu");
+  const subtitle = snapshot.customSubtitle ? escapeHtml(snapshot.customSubtitle.trim()) : "";
+  const message = escapeHtml(snapshot.storyDescription?.trim() || "Personalized message will appear here.");
+  const images = Array.isArray(snapshot.photos) ? snapshot.photos : [];
+  const sanitizedImages = images
+    .map((photo) => escapeHtml(photo.remoteUrl || photo.url || ""))
+    .filter(Boolean);
+
+  const replacements = {
+    font_family: fontFamily,
+    background_color: backgroundColor,
+    title,
+    subtitle,
+    message,
+  };
+
+  let rendered = template.replace(/{{#if ([\w_]+)}}([\s\S]*?){{\/if}}/g, (match, key, content) => {
+    if (key === "subtitle" && subtitle) {
+      return content;
+    }
+    return "";
+  });
+
+  const imageBlockMatch = rendered.match(/{{#each images}}([\s\S]*?){{\/each}}/);
+  if (imageBlockMatch) {
+    const blockContent = imageBlockMatch[1];
+    const imageMarkup = sanitizedImages
+      .map((src) => blockContent.replace(/{{this}}/g, src))
+      .join("\n");
+    rendered = rendered.replace(imageBlockMatch[0], imageMarkup);
+  }
+
+  Object.entries(replacements).forEach(([key, value]) => {
+    rendered = rendered.replace(new RegExp(`{{${key}}}`, "g"), value);
+  });
+
+  return rendered;
+};
+
+const buildHtmlPreview = (snapshot) => {
+  const templateHtml = renderBookPreviewTemplate(snapshot);
+  if (templateHtml) {
+    return templateHtml;
+  }
+  const fontFamily = escapeHtml(snapshot.font || "serif");
+  const backgroundColor = escapeHtml(snapshot.coverColor || "#ffffff");
+  const message = escapeHtml(snapshot.storyDescription || "Personalized message will appear here.");
+  const title = escapeHtml(snapshot.customTitle || "Storiesforu");
+  const subtitle = snapshot.customSubtitle ? escapeHtml(snapshot.customSubtitle) : "";
+  const watermark = "Storiesforu";
+  const images = Array.isArray(snapshot.photos) ? snapshot.photos : [];
+  const coverTitleHtml = `<div class="page-title">${title}</div>`;
+  const subtitleHtml = subtitle ? `<div class="page-subtitle">${subtitle}</div>` : "";
+
+  const imagePages = images
+    .map((photo) => {
+      const src = escapeHtml(photo.remoteUrl || photo.url || "");
+      if (!src) {
+        return "";
+      }
+      return `
+        <section class="book-page image-page">
+          <div class="image-wrapper">
+            <img src="${src}" alt="Story page image" />
+          </div>
+        </section>
+      `;
+    })
+    .join("");
+
+  return `
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <title>Storiesforu Book Preview</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <style>
+          :root {
+            font-family: ${fontFamily}, serif;
+          }
+          body {
+            margin: 0;
+            padding: 2rem;
+            background: #f7f7f7;
+            color: #1a1a1a;
+          }
+          .book-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+          }
+          .book-page {
+            width: 8in;
+            height: 8in;
+            background: #ffffff;
+            position: relative;
+            border: 1px solid #d5d5d5;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+            page-break-after: always;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+          }
+          .front-cover,
+          .back-cover {
+            background: ${backgroundColor};
+            color: #fff;
+            font-family: ${fontFamily}, serif;
+            text-align: center;
+            flex-direction: column;
+            gap: 0.5rem;
+          }
+          .front-cover .book-page-content,
+          .back-cover .book-page-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: center;
+            justify-content: center;
+          }
+          .cover-watermark {
+            position: absolute;
+            bottom: 1rem;
+            width: 100%;
+            text-align: center;
+            letter-spacing: 0.2em;
+            font-size: 18px;
+            opacity: 0.85;
+          }
+          .empty-page {
+            background: ${backgroundColor};
+          }
+          .message-page {
+            font-size: 28px;
+            font-family: ${fontFamily}, serif;
+            text-align: center;
+            padding: 1rem;
+            box-sizing: border-box;
+          }
+          .message-page .content {
+            width: 100%;
+            text-align: center;
+          }
+          .image-page .image-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            box-sizing: border-box;
+          }
+          .image-page img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+          }
+          .book-page .bottom-watermark {
+            position: absolute;
+            bottom: 0.5rem;
+            width: 100%;
+            text-align: center;
+            letter-spacing: 0.2em;
+            font-size: 16px;
+          }
+          @media print {
+            body {
+              background: #fff;
+            }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="book-wrapper">
+          <section class="book-page front-cover">
+            <div class="book-page-content">
+              ${coverTitleHtml}
+              ${subtitleHtml}
+            </div>
+            <div class="cover-watermark">${watermark}</div>
+          </section>
+          <section class="book-page empty-page"></section>
+          <section class="book-page message-page">
+            <div class="content">${message}</div>
+          </section>
+          ${imagePages}
+          <section class="book-page back-cover">
+            <div class="cover-watermark">${watermark}</div>
+          </section>
+        </div>
+      </body>
+    </html>
+  `;
+};
 
 const SUPERADMIN_RECOVERY_TOKEN = process.env.SUPERADMIN_RECOVERY_TOKEN;
 const SUPERADMIN_RECOVERY_EMAIL = process.env.SUPERADMIN_RECOVERY_EMAIL;
@@ -578,7 +818,7 @@ router.post(
 );
 
 router.get(
-  "/orders/:orderId/layout",
+  "/orders/:orderId/docx",
   requireAdminScope("orders:read"),
   [param("orderId").isInt({ min: 1 })],
   validateRequest,
@@ -589,29 +829,127 @@ router.get(
       if (!details) {
         return res.status(404).json({ message: "Order not found" });
       }
-
       const storedNotes = parseMaybeJson(details.order.notes) || {};
-      const snapshot =
-        storedNotes.snapshot ||
-        parseMaybeJson(details.order.items_json) ||
-        null;
-      if (!snapshot) {
-        return res.status(404).json({ message: "Layout preview is not available" });
+      const docMeta = storedNotes.documents || {};
+      if (!docMeta.docx) {
+        return res.status(404).json({ message: "DOCX is pending for this order" });
       }
-
-      let pdfBuffer;
-      try {
-        pdfBuffer = await generateBookLayoutPdf(snapshot);
-      } catch (generationError) {
-        console.error("Failed to generate layout PDF", generationError);
-        return res.status(500).json({ message: "Unable to render layout preview" });
+      const docxPath = resolveOrderDocumentPath(orderId, "book.docx");
+      await fs.promises.access(docxPath, fs.constants.R_OK);
+      const safeName = `Storybook-${(details.order.order_number || orderId)
+        .replace(/[^a-zA-Z0-9_-]/g, "_")}.docx`;
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+      res.setHeader("Content-Disposition", `attachment; filename="${safeName}"`);
+      const stream = fs.createReadStream(docxPath);
+      stream.on("error", next);
+      stream.pipe(res);
+    } catch (error) {
+      if (error.code === "ENOENT") {
+        return res.status(404).json({ message: "DOCX file not found" });
       }
+      next(error);
+    }
+  }
+);
 
-      const resolvedOrderNumber = details.order.order_number || String(details.order.id);
-      const safeFileName = `StorybookLayout-${String(resolvedOrderNumber).replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`;
+router.post(
+  "/orders/:orderId/docx/print",
+  requireAdminScope("orders:write"),
+  [param("orderId").isInt({ min: 1 })],
+  validateRequest,
+  async (req, res, next) => {
+    try {
+      const orderId = Number(req.params.orderId);
+      const details = await loadOrderWithRelations(orderId);
+      if (!details) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      const storedNotes = parseMaybeJson(details.order.notes) || {};
+      const docMeta = storedNotes.documents || {};
+      if (!docMeta.docx) {
+        return res.status(404).json({ message: "DOCX is not available for this order" });
+      }
+      const snapshotCandidate = storedNotes.snapshot || parseMaybeJson(details.order.items_json) || null;
+      const normalizedSnapshot =
+        typeof snapshotCandidate === "string" ? parseMaybeJson(snapshotCandidate) : snapshotCandidate;
+      if (!normalizedSnapshot || typeof normalizedSnapshot !== "object") {
+        return res.status(404).json({ message: "Snapshot data unavailable" });
+      }
+      const pdfBuffer = await generateBookLayoutPdf(normalizedSnapshot);
+      await saveOrderDocument(orderId, "print.pdf", pdfBuffer);
+      const pdfRelative = buildDocumentRelativePath(orderId, "print.pdf");
+      const updatedNotes = {
+        ...storedNotes,
+        documents: {
+          ...docMeta,
+          pdf: pdfRelative,
+        },
+      };
+      await pool.query("UPDATE orders SET notes = ? WHERE id = ?", [JSON.stringify(updatedNotes), orderId]);
+      res.json({ success: true, pdfPath: pdfRelative });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+router.get(
+  "/orders/:orderId/print",
+  requireAdminScope("orders:read"),
+  [param("orderId").isInt({ min: 1 })],
+  validateRequest,
+  async (req, res, next) => {
+    try {
+      const orderId = Number(req.params.orderId);
+      const details = await loadOrderWithRelations(orderId);
+      if (!details) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      const storedNotes = parseMaybeJson(details.order.notes) || {};
+      const docMeta = storedNotes.documents || {};
+      if (!docMeta.pdf) {
+        return res.status(404).json({ message: "Print-ready PDF is not generated yet" });
+      }
+      const pdfPath = resolveOrderDocumentPath(orderId, "print.pdf");
+      await fs.promises.access(pdfPath, fs.constants.R_OK);
+      const safeName = `Storybook-${(details.order.order_number || orderId)
+        .replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`;
       res.setHeader("Content-Type", "application/pdf");
-      res.setHeader("Content-Disposition", `inline; filename="${safeFileName}"`);
-      res.send(pdfBuffer);
+      res.setHeader("Content-Disposition", `inline; filename="${safeName}"`);
+      const stream = fs.createReadStream(pdfPath);
+      stream.on("error", next);
+      stream.pipe(res);
+    } catch (error) {
+      if (error.code === "ENOENT") {
+        return res.status(404).json({ message: "Print PDF file not found" });
+      }
+      next(error);
+    }
+  }
+);
+
+router.get(
+  "/orders/:orderId/html-preview",
+  requireAdminScope("orders:read"),
+  [param("orderId").isInt({ min: 1 })],
+  validateRequest,
+  async (req, res, next) => {
+    try {
+      const orderId = Number(req.params.orderId);
+      const details = await loadOrderWithRelations(orderId);
+      if (!details) {
+        return res.status(404).send("Order not found");
+      }
+      const storedNotes = parseMaybeJson(details.order.notes) || {};
+      const snapshotCandidate = storedNotes.snapshot || parseMaybeJson(details.order.items_json) || null;
+      const normalizedSnapshot =
+        typeof snapshotCandidate === "string" ? parseMaybeJson(snapshotCandidate) : snapshotCandidate;
+      if (!normalizedSnapshot || typeof normalizedSnapshot !== "object") {
+        return res.status(404).send("Snapshot data unavailable");
+      }
+      const html = buildHtmlPreview(normalizedSnapshot);
+      res.setHeader("Content-Type", "text/html");
+      res.send(html);
     } catch (error) {
       next(error);
     }

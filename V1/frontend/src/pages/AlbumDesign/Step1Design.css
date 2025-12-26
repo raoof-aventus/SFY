@@ -73,9 +73,9 @@
   .mobileblock{
     display: block !important;
   }
-  .mobile-100{
+  /* .mobile-100{
     width: 100% !important;
-  }
+  } */
   .mobile-margin-10{
     margin: 20px 0 !important;
   }
@@ -87,7 +87,7 @@
   }
 
   .front-cover-preview {
-    transform: scale(0.9);
-    transform-origin: top center;
+    transform: scale(0.7);
+    transform-origin: center;
   }
 }

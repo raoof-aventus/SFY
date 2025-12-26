@@ -42,7 +42,7 @@ export default function OrganizePages({
   const totalPages = pages.length;
   const extraPages = Math.max(0, totalPages - packagePages);
   const extraCost = extraPages * ALBUM_ADDITIONAL_PAGE_PRICE;
-  const nextPairCost = ALBUM_ADDITIONAL_PAGE_PRICE * 2;
+  //const nextPairCost = ALBUM_ADDITIONAL_PAGE_PRICE * 2;
 
   const handleDragStart = (index: number) => {
     if (index <= 1) {
@@ -149,11 +149,11 @@ export default function OrganizePages({
                   <p style={{ width: PAGE_PREVIEW_DIMENSION }} className="text-center text-xs text-gray-500">
                    Add More Page & Images
                   </p>
-                  <p className="text-center text-[11px] text-gray-400" style={{ width: PAGE_PREVIEW_DIMENSION }}>
+                  {/* <p className="text-center text-[11px] text-gray-400" style={{ width: PAGE_PREVIEW_DIMENSION }}>
                     {extraPages > 0
                       ? `${extraPages} extra page${extraPages > 1 ? 's' : ''}: ${formatCurrency(extraCost)}`
-                      : `Add 2 pages for ${formatCurrency(nextPairCost)}`}
-                  </p>
+                      : 
+                  </p> */}
                 </div>
               </div>
             </div>

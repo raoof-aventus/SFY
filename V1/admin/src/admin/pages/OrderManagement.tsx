@@ -119,8 +119,11 @@ export default function OrderManagement() {
   const [trackingId, setTrackingId] = useState('');
   const [trackingUrl, setTrackingUrl] = useState('');
   const [estimatedDelivery, setEstimatedDelivery] = useState('');
-  const [layoutLoading, setLayoutLoading] = useState(false);
-  const [layoutError, setLayoutError] = useState<string | null>(null);
+  const [docxLoading, setDocxLoading] = useState(false);
+  const [docxError, setDocxError] = useState<string | null>(null);
+  const [pdfGenerating, setPdfGenerating] = useState(false);
+  const [pdfDownloading, setPdfDownloading] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
@@ -187,23 +190,20 @@ export default function OrderManagement() {
     setShowOrderModal(true);
   };
 
-  const handleOpenLayoutPreview = useCallback(async () => {
+  const handleDownloadDocx = useCallback(async () => {
     if (!selectedOrder) {
       return;
     }
-    setLayoutError(null);
-    setLayoutLoading(true);
+    setDocxError(null);
+    setDocxLoading(true);
     try {
-      const response = await fetch(
-        `${getApiBaseUrl()}/admin/orders/${selectedOrder.id}/layout`,
-        {
-          method: 'GET',
-          headers: {
-            ...getAuthHeaders(),
-            ...scopeHeaders(['orders:read']),
-          },
-        }
-      );
+      const response = await fetch(`${getApiBaseUrl()}/admin/orders/${selectedOrder.id}/docx`, {
+        method: 'GET',
+        headers: {
+          ...getAuthHeaders(),
+          ...scopeHeaders(['orders:read']),
+        },
+      });
       if (!response.ok) {
         const raw = await response.text();
         let message = raw;
@@ -217,7 +217,7 @@ export default function OrderManagement() {
             message = response.statusText;
           }
         }
-        throw new Error(message || 'Unable to load layout preview.');
+        throw new Error(message || 'Unable to download DOCX.');
       }
       const blob = await response.blob();
       const blobUrl = URL.createObjectURL(blob);
@@ -226,11 +226,103 @@ export default function OrderManagement() {
         setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
       }
     } catch (error) {
-      setLayoutError(error instanceof Error ? error.message : 'Unable to open layout preview.');
+      setDocxError(error instanceof Error ? error.message : 'Unable to download DOCX.');
     } finally {
-      setLayoutLoading(false);
+      setDocxLoading(false);
     }
   }, [selectedOrder]);
+
+  const handleGeneratePrintPdf = useCallback(async () => {
+    if (!selectedOrder) {
+      return;
+    }
+    setPdfError(null);
+    setPdfGenerating(true);
+    try {
+      const response = await fetch(`${getApiBaseUrl()}/admin/orders/${selectedOrder.id}/docx/print`, {
+        method: 'POST',
+        headers: {
+          ...getAuthHeaders(),
+          ...scopeHeaders(['orders:write']),
+        },
+      });
+      if (!response.ok) {
+        const raw = await response.text();
+        let message = raw;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.message === 'string') {
+            message = parsed.message;
+          }
+        } catch {
+          if (!message) {
+            message = response.statusText;
+          }
+        }
+        throw new Error(message || 'Unable to generate print-ready PDF.');
+      }
+      await response.json();
+      if (selectedOrder) {
+        const refreshed = await orderApi.getOrderDetails(String(selectedOrder.id));
+        setOrderDetails(refreshed);
+        setOrderItems(refreshed.order_items || []);
+      }
+    } catch (error) {
+      setPdfError(error instanceof Error ? error.message : 'Unable to generate print-ready PDF.');
+    } finally {
+      setPdfGenerating(false);
+    }
+  }, [selectedOrder, orderApi, setOrderDetails, setOrderItems]);
+
+  const handleDownloadPdf = useCallback(async () => {
+  if (!selectedOrder) return;
+
+  setPdfError(null);
+  setPdfDownloading(true);
+
+  try {
+    const response = await fetch(
+      `${getApiBaseUrl()}/admin/orders/${selectedOrder.id}/print`,
+      {
+        method: 'GET',
+        headers: {
+          ...getAuthHeaders(),
+          ...scopeHeaders(['orders:read']),
+        },
+      }
+    );
+
+    if (!response.ok) {
+      const raw = await response.text();
+      let message = raw;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed?.message) message = parsed.message;
+      } catch {}
+      throw new Error(message || 'Unable to download print-ready PDF.');
+    }
+
+    // IMPORTANT: Always use blob
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+
+    // Force download
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `order-${selectedOrder.order_number}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+
+    a.remove();
+    window.URL.revokeObjectURL(url);
+
+  } catch (error) {
+    setPdfError(error instanceof Error ? error.message : 'Unable to download print-ready PDF.');
+  } finally {
+    setPdfDownloading(false);
+  }
+}, [selectedOrder]);
+
 
   useEffect(() => {
     if (!showOrderModal || !selectedOrder) {
@@ -281,7 +373,8 @@ export default function OrderManagement() {
   }, [showOrderModal, selectedOrder?.id]);
 
   useEffect(() => {
-    setLayoutError(null);
+    setDocxError(null);
+    setPdfError(null);
   }, [selectedOrder?.id, showOrderModal]);
 
   const handleUpdateStatus = async (newStatus: OrderStatus, payload?: Record<string, unknown>) => {
@@ -393,7 +486,8 @@ export default function OrderManagement() {
     },
     {
       header: 'Actions',
-      accessor: (row) => (
+    accessor: (row) => (
+      <>
         <button
           onClick={(event) => {
             event.stopPropagation();
@@ -403,8 +497,9 @@ export default function OrderManagement() {
         >
           View Details
         </button>
-      ),
-    },
+      </>
+    ),
+  },
   ];
 
   const orderCurrency = orderDetails?.currency || selectedOrder?.currency || 'INR';
@@ -449,9 +544,10 @@ export default function OrderManagement() {
   const canMarkAsShipped = readyForActions && !isFinalStatus && hasSuccessfulPayment;
   const showStartProcessingButton = normalizedStatus === 'CONFIRMED';
   const showConfirmButton = normalizedStatus === 'PENDING';
-  const layoutSnapshot =
-    parseNotesValue(orderDetails?.notes)?.snapshot || orderDetails?.itemsJson;
-  const layoutAvailable = Boolean(layoutSnapshot);
+  const notesMetadata = parseNotesValue(orderDetails?.notes) || {};
+  const documentsMetadata = notesMetadata.documents || {};
+  const docxAvailable = Boolean(documentsMetadata.docx);
+  const pdfAvailable = Boolean(documentsMetadata.pdf);
 
   return (
     <div className="space-y-6">
@@ -543,6 +639,7 @@ export default function OrderManagement() {
                   {new Date(selectedOrder.created_at).toLocaleString()}
                 </p>
               </div>
+              
               <div>
                 <p className="text-sm text-gray-600">Total Amount</p>
                 <p className="font-medium text-gray-900 text-lg">{formatCurrency(grandTotal)}</p>
@@ -714,22 +811,42 @@ export default function OrderManagement() {
                 </button>
               )}
             </div>
-            <div className="pt-3 border-t">
-              <button
-                type="button"
-                onClick={handleOpenLayoutPreview}
-                disabled={!layoutAvailable || layoutLoading}
-                className="w-full px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {layoutLoading ? 'Loading layout preview...' : 'View layout PDF'}
-              </button>
-              {!layoutAvailable && (
-                <p className="text-xs text-gray-500 mt-1">
-                  Layout preview becomes available once the customer completes their album.
-                </p>
-              )}
-              {layoutError && <p className="text-xs text-red-600 mt-1">{layoutError}</p>}
-            </div>
+              <div className="pt-4 border-t space-y-2">
+                <button
+                  type="button"
+                  onClick={handleDownloadDocx}
+                  disabled={!docxAvailable || docxLoading}
+                  className="w-full px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"style={{display:'none'}}
+                >
+                  {docxLoading ? 'Downloading DOCX...' : 'Download DOCX'}
+                </button>
+                {!docxAvailable && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    DOCX files become available once the customer completes payment and the layout is saved.
+                  </p>
+                )}
+                {docxError && <p className="text-xs text-red-600 mt-1">{docxError}</p>}
+
+                <button
+                  type="button"
+                  onClick={handleGeneratePrintPdf}
+                  disabled={!docxAvailable || pdfGenerating}
+                  className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {pdfGenerating ? 'Generating print PDF...' : 'Generate Print-ready PDF'}
+                </button>
+                {pdfAvailable && (
+                  <button
+                    type="button"
+                    onClick={handleDownloadPdf}
+                    disabled={pdfDownloading}
+                    className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {pdfDownloading ? 'Downloading print PDF...' : 'Download Print-ready PDF'}
+                  </button>
+                )}
+                {pdfError && <p className="text-xs text-red-600 mt-1">{pdfError}</p>}
+              </div>
           </div>
         )}
       </Modal>

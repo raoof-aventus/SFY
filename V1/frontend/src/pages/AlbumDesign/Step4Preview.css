@@ -101,7 +101,7 @@
 
   .step4-preview__cover-canvas {
     width: 100% !important;
-    height: auto !important;
+    height: auto;
   }
 }
 

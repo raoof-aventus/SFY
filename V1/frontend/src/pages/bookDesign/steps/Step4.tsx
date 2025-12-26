@@ -18,7 +18,7 @@ const fontFamilyMap: Record<FontLabel, string> = {
 };
 
 const MIN_DESCRIPTION = 500;
-const MAX_DESCRIPTION = 5000;
+const MAX_DESCRIPTION = 501;
 const TITLE_CHAR_LIMIT = 30;
 const SUBTITLE_CHAR_LIMIT = 22;
 
