@@ -186,6 +186,13 @@ export const SharedPagePreview = memo(
     const template = getLayoutTemplate(page.layoutId);
     const captionText = page.text?.trim() ?? '';
     const hasCaption = captionText.length > 0;
+    const captionPosition = page.captionPosition ?? 'bottom';
+    const isCaptionTop = captionPosition === 'top';
+    const captionElement = hasCaption ? (
+      <p className="shrink-0 text-center text-[8px] font-medium leading-tight text-gray-700">
+        {captionText}
+      </p>
+    ) : null;
 
     return (
       <div className="relative flex h-full w-full flex-col overflow-hidden rounded-1xl border border-gray-200 bg-white shadow-sm">
@@ -195,6 +202,7 @@ export const SharedPagePreview = memo(
           }`}
           style={{ backgroundColor: page.background }}
         >
+          {isCaptionTop && captionElement}
           <div className={`grid flex-1 min-h-0 ${template.canvasClass}`}>
             {page.slots.length > 0
               ? page.slots.map((slot) => (
@@ -213,11 +221,7 @@ export const SharedPagePreview = memo(
                 ))}
           </div>
 
-          {hasCaption && (
-            <p className="shrink-0 text-center text-[8px] font-medium leading-tight text-gray-700">
-              {captionText}
-            </p>
-          )}
+          {!isCaptionTop && captionElement}
         </div>
 
         <div className="pointer-events-none absolute inset-1 rounded-1xl border border-black/5" />
