@@ -212,6 +212,10 @@ export default function Step5AddToCart({
     [coverInfo.albumTitle, coverInfo.albumSubtitle, coverInfo.coverColor, coverInfo.coverPhoto, coverInfo.selectedFont]
   );
   const previewImage = frontCoverPreview.coverPhoto || '/placeholder.jpg';
+  const frontCoverTextColor = useMemo(
+    () => getCoverPreviewTextColor(frontCoverPreview.coverColor),
+    [frontCoverPreview.coverColor]
+  );
   const [cartItems, setCartItems] = useState<CartItem[]>(
     () => (initialCart?.length ? initialCart.map((item) => ({ ...item })) : [defaultItem])
   );
@@ -384,16 +388,26 @@ export default function Step5AddToCart({
                           style={{
                             backgroundColor: frontCoverPreview.coverColor || '#0d3b2e',
                             fontFamily: frontCoverPreview.fontOption?.fontFamily || 'serif',
-                            color: getCoverPreviewTextColor(frontCoverPreview.coverColor),
+                            color: frontCoverTextColor,
                           }}
                         >
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.1em]">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.1em]" style={{ color: frontCoverTextColor }}>
                             {frontCoverPreview.albumTitle}
                           </p>
-                          <p className="text-[9px] font-semibold uppercase tracking-[0.1em] opacity-90">
+                          <p
+                            className="text-[9px] font-semibold uppercase tracking-[0.1em] opacity-90"
+                            style={{ color: frontCoverTextColor }}
+                          >
                             {frontCoverPreview.albumSubtitle || 'Storiesforyou'}
                           </p>
-                          <p className="text-[7px] font-semibold uppercase tracking-[0.1em]" style={{ fontFamily: 'Sarabun, sans-serif', fontSize:'7px' }}>
+                          <p
+                            className="text-[7px] font-semibold uppercase tracking-[0.1em]"
+                            style={{
+                              fontFamily: 'Sarabun, sans-serif',
+                              fontSize: '7px',
+                              color: frontCoverTextColor,
+                            }}
+                          >
                             Storiesforyou
                           </p>
                         </div>
