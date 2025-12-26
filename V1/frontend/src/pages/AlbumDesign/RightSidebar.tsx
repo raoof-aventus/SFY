@@ -385,8 +385,8 @@ export default function RightSidebar({
       {/* ============================
             MOBILE: sticky nav (editable)
          ============================ */}
-      <div className="2xl:hidden">
-
+      <div className="mob-sticky-nav">
+ 
         {isNavMinimized ? (
           <button
             type="button"

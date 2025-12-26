@@ -170,6 +170,11 @@ html, body {
    RIGHT SIDEBAR MOBILE FIX (existing)
 =============================== */
 
+@media screen and (min-width: 1537px) {
+  .mob-sticky-nav{
+    display: none;
+  }
+}
 @media (max-width: 1536px) {
   .right-sidebar-wrapper {
     display: none !important;
