@@ -153,7 +153,16 @@ const drawCover = (doc, snapshot, isBackCover = false) => {
   const size = mmToPt(PAGE_SIZE_MM);
   const bg = normalizeHexColor(snapshot.coverColor);
   const textColor = isLightColor(bg) ? "#111111" : "#ffffff";
-  const coverFont = FONT_MAP[snapshot.font] || "Helvetica-Bold";
+  let coverFont = FONT_MAP[snapshot.font] || "Helvetica-Bold";
+  if (snapshot.coverInfo && snapshot.coverInfo.selectedFont && snapshot.coverInfo.selectedFont.fontFamily) {
+    const fontFamily = snapshot.coverInfo.selectedFont.fontFamily;
+    const match = fontFamily.match(/'([^']+)'/);
+    if (match && match[1]) {
+      coverFont = match[1];
+    } else {
+      coverFont = fontFamily.split(',')[0].replace(/['"]/g, '').trim();
+    }
+  }
   const contentSize = size;
 
   doc.addPage({ size: [size, size], margin: 0 });
