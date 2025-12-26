@@ -151,18 +151,15 @@ const getFrontCoverTypography = (font) => {
 
 const drawCover = (doc, snapshot, isBackCover = false) => {
   const size = mmToPt(PAGE_SIZE_MM);
-  const innerSize = size - CUT_PADDING_PT * 2;
   const bg = normalizeHexColor(snapshot.coverColor);
   const textColor = isLightColor(bg) ? "#111111" : "#ffffff";
   const coverFont = FONT_MAP[snapshot.font] || "Helvetica-Bold";
+  const contentSize = size;
 
   doc.addPage({ size: [size, size], margin: 0 });
 
-  // White cut area
-  doc.rect(0, 0, size, size).fill("#ffffff");
-
-  // Inner colored cover
-  doc.rect(CUT_PADDING_PT, CUT_PADDING_PT, innerSize, innerSize).fill(bg);
+  // Full-color cover
+  doc.rect(0, 0, size, size).fill(bg);
   doc.fillColor(textColor);
 
   if (!isBackCover) {
@@ -170,7 +167,7 @@ const drawCover = (doc, snapshot, isBackCover = false) => {
     const typography = getFrontCoverTypography(snapshot.font);
     const titlePosition = normalizePosition(snapshot.titlePosition, DEFAULT_TITLE_POSITION);
     const subtitlePosition = normalizePosition(snapshot.subtitlePosition, DEFAULT_SUBTITLE_POSITION);
-    const textBlockWidth = Math.min(innerSize, innerSize * COVER_TEXT_BLOCK_WIDTH_RATIO);
+    const textBlockWidth = Math.min(contentSize, contentSize * COVER_TEXT_BLOCK_WIDTH_RATIO);
 
     const renderCoverText = (value, { size, lineHeight }, position) => {
       const text = (value || "").trim();
@@ -187,11 +184,11 @@ const drawCover = (doc, snapshot, isBackCover = false) => {
       };
 
       const textHeight = doc.heightOfString(text, options);
-      const centerX = CUT_PADDING_PT + (position.left / 100) * innerSize;
-      const centerY = CUT_PADDING_PT + (position.top / 100) * innerSize;
-      const startX = clamp(centerX - textBlockWidth / 2, CUT_PADDING_PT, CUT_PADDING_PT + innerSize - textBlockWidth);
-      const minY = CUT_PADDING_PT;
-      const maxY = CUT_PADDING_PT + innerSize - textHeight;
+      const centerX = (position.left / 100) * contentSize;
+      const centerY = (position.top / 100) * contentSize;
+      const startX = clamp(centerX - textBlockWidth / 2, 0, Math.max(0, contentSize - textBlockWidth));
+      const minY = 0;
+      const maxY = Math.max(0, contentSize - textHeight);
       const startY = clamp(centerY - textHeight / 2, minY, Math.max(minY, maxY));
 
       doc.text(text, startX, startY, options);
@@ -208,14 +205,19 @@ const watermarkFontName = "Sarabun, sans-serif";
 safeFont(doc, watermarkFontName, "Helvetica-Bold");
 doc.fontSize(watermarkFontSize);
 
-// Position watermark relative to INNER safe area
-const watermarkY =
-  CUT_PADDING_PT + innerSize - watermarkFontSize - watermarkOffsetFromBottom;
+// Position watermark relative to full page area
+const watermarkY = contentSize - watermarkFontSize - watermarkOffsetFromBottom;
 
-doc.text(COVER_WATERMARK, CUT_PADDING_PT, watermarkY, {
-  width: innerSize,
+doc.text(COVER_WATERMARK, 0, watermarkY, {
+  width: contentSize,
   align: "center",
 });
+};
+
+const drawColoredBlankPage = (doc, color) => {
+  const size = mmToPt(PAGE_SIZE_MM);
+  doc.addPage({ size: [size, size], margin: 0 });
+  doc.rect(0, 0, size, size).fill(normalizeHexColor(color));
 };
 
 /* =====================================================
@@ -327,8 +329,10 @@ async function generateBookLayoutPdf(snapshot = {}) {
 
   // PAGE ORDER (STARTS FROM FRONT COVER)
   drawCover(doc, snapshot, false); // Front cover
+  drawColoredBlankPage(doc, snapshot.coverColor); // Back of front cover (solid color)
   drawStoryPage(doc, snapshot);    // Story page
   await drawImagePages(doc, snapshot); // Image pages
+  drawColoredBlankPage(doc, snapshot.coverColor); // Page before back cover (solid color)
   drawCover(doc, snapshot, true);  // Back cover
 
   return collectPdfBuffer(doc);

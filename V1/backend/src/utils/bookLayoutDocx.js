@@ -132,7 +132,43 @@ const createCoverTable = ({ color, title, subtitle, watermark, fontFamily, isBac
   });
 };
 
-const createStoryParagraphs = (storyText) => {
+const createColoredBlankPage = (color) => {
+  const fill = cleanColorForDocx(color);
+
+  return new Table({
+    rows: [
+      new TableRow({
+        height: {
+          value: AVAILABLE_PAGE_HEIGHT_TWIP,
+          rule: HeightRule.AT_LEAST,
+        },
+        children: [
+          new TableCell({
+            verticalAlign: VerticalAlign.CENTER,
+            margins: {
+              top: 0,
+              bottom: 0,
+              left: 0,
+              right: 0,
+            },
+            shading: {
+              fill,
+              type: ShadingType.SOLID,
+            },
+            children: [new Paragraph({ children: [new TextRun({ text: "" })] })],
+          }),
+        ],
+      }),
+    ],
+    width: {
+      size: 100,
+      type: WidthType.PERCENTAGE,
+    },
+  });
+};
+
+const createStoryParagraphs = (storyText, options = {}) => {
+  const { pageBreakBeforeFirst = true } = options;
   const text = (storyText || "").trim();
   const sections = text
     ? text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
@@ -153,7 +189,7 @@ const createStoryParagraphs = (storyText) => {
             color: "#0f3a2b",
           }),
         ],
-        pageBreakBefore: index === 0,
+        pageBreakBefore: pageBreakBeforeFirst && index === 0,
       })
   );
 };
@@ -171,7 +207,6 @@ const createStoryIntro = () =>
         color: "#103023",
       }),
     ],
-    pageBreakBefore: true,
   });
 
 const createImageParagraphs = async (photos = []) => {
@@ -232,53 +267,90 @@ async function generateBookLayoutDocx(snapshot) {
   const subtitle = snapshot.customSubtitle?.trim() || snapshot.recipientName || "A bespoke keepsake";
   const watermarkText = "StoriesForYou";
 
-  const sectionChildren = [];
-  sectionChildren.push(
-    createCoverTable({
-      color: coverColor,
-      title,
-      subtitle,
-      watermark: watermarkText,
-      fontFamily,
-    })
-  );
+  const pageSize = {
+    width: mmToTwip(PAGE_SIZE_MM),
+    height: mmToTwip(PAGE_SIZE_MM),
+  };
 
-  sectionChildren.push(createStoryIntro());
-  sectionChildren.push(...createStoryParagraphs(snapshot.storyDescription));
+  const createCoverSectionProperties = () => ({
+    page: {
+      size: pageSize,
+    },
+    margin: {
+      top: 0,
+      bottom: 0,
+      left: 0,
+      right: 0,
+    },
+  });
+
+  const storySectionProperties = {
+    page: {
+      size: pageSize,
+    },
+    margin: {
+      top: mmToTwip(pxToMm(PADDING_PX)),
+      bottom: mmToTwip(pxToMm(PADDING_PX)),
+      left: mmToTwip(pxToMm(PADDING_PX)),
+      right: mmToTwip(pxToMm(PADDING_PX)),
+    },
+  };
 
   const photoParagraphs = await createImageParagraphs(snapshot.photos);
-  sectionChildren.push(...photoParagraphs);
 
-  sectionChildren.push(
-    createCoverTable({
-      color: coverColor,
-      title: "Back Cover",
-      subtitle: snapshot.storyDescription?.trim() || "Thank you for sharing your story.",
-      watermark: watermarkText,
-      fontFamily,
-      isBackCover: true,
-    })
-  );
+  const frontCoverSection = {
+    properties: createCoverSectionProperties(),
+    children: [
+      createCoverTable({
+        color: coverColor,
+        title,
+        subtitle,
+        watermark: watermarkText,
+        fontFamily,
+      }),
+    ],
+  };
+
+  const frontBlankSection = {
+    properties: createCoverSectionProperties(),
+    children: [createColoredBlankPage(coverColor)],
+  };
+
+  const storySection = {
+    properties: storySectionProperties,
+    children: [
+      createStoryIntro(),
+      ...createStoryParagraphs(snapshot.storyDescription, { pageBreakBeforeFirst: false }),
+      ...photoParagraphs,
+    ],
+  };
+
+  const backBlankSection = {
+    properties: createCoverSectionProperties(),
+    children: [createColoredBlankPage(coverColor)],
+  };
+
+  const backCoverSection = {
+    properties: createCoverSectionProperties(),
+    children: [
+      createCoverTable({
+        color: coverColor,
+        title: "Back Cover",
+        subtitle: snapshot.storyDescription?.trim() || "Thank you for sharing your story.",
+        watermark: watermarkText,
+        fontFamily,
+        isBackCover: true,
+      }),
+    ],
+  };
 
   const document = new Document({
     sections: [
-      {
-        properties: {
-          page: {
-            size: {
-              width: mmToTwip(PAGE_SIZE_MM),
-              height: mmToTwip(PAGE_SIZE_MM),
-            },
-            margin: {
-              top: mmToTwip(pxToMm(PADDING_PX)),
-              bottom: mmToTwip(pxToMm(PADDING_PX)),
-              left: mmToTwip(pxToMm(PADDING_PX)),
-              right: mmToTwip(pxToMm(PADDING_PX)),
-            },
-          },
-        },
-        children: sectionChildren,
-      },
+      frontCoverSection,
+      frontBlankSection,
+      storySection,
+      backBlankSection,
+      backCoverSection,
     ],
     title: title,
     subject: "Storybook DOCX",

@@ -108,6 +108,7 @@ const ASPECT_RATIO_OPTIONS = [
   { label: '9:16', value: 9 / 16 },
   { label: '16:9', value: 16 / 9 },
   { label: '1:2', value: 1 / 2 },
+  { label: '2.12', value: 2.12 / 1 },
 ] as const;
 
 const layoutSlotInfo: Record<LayoutTemplateId, { labels: string[]; defaultRatios: number[] }> = {
@@ -117,7 +118,7 @@ const layoutSlotInfo: Record<LayoutTemplateId, { labels: string[]; defaultRatios
   },
   double: {
     labels: ['Left slot', 'Right slot'],
-    defaultRatios: [16 / 9, 16 / 9],
+    defaultRatios: [2.12 / 1, 2.12 / 1],
   },
   triple: {
     labels: ['Left slot', 'Top right', 'Bottom right'],
