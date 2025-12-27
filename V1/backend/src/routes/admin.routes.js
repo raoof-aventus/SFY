@@ -35,7 +35,8 @@ const {
 } = require("../services/adminAccess");
 const { parseMaybeJson, buildInvoiceDetails } = require("../utils/orderInvoice");
 const { sendOrderCancelledEmail } = require("../utils/orderNotifications");
-const { generateBookLayoutPdf } = require("../utils/bookLayoutPdf");
+const { generateBookLayoutPdf: generateStorybookPdf } = require("../utils/bookLayoutPdf");
+const { generateBookLayoutPdf: generatePhotobookPdf } = require("../utils/bookLayoutPdf_");
 const {
   saveOrderDocument,
   resolveOrderDocumentPath,
@@ -864,19 +865,120 @@ router.post(
       if (!details) {
         return res.status(404).json({ message: "Order not found" });
       }
+
       const storedNotes = parseMaybeJson(details.order.notes) || {};
       const docMeta = storedNotes.documents || {};
       if (!docMeta.docx) {
         return res.status(404).json({ message: "DOCX is not available for this order" });
       }
-      const snapshotCandidate = storedNotes.snapshot || parseMaybeJson(details.order.items_json) || null;
+
+      // Try to get snapshot from notes first, then from items_json
+      let snapshotCandidate = storedNotes.snapshot || null;
+      let photosFromItemsJson = null;
+      
+      // Parse items_json to get the proper data structure
+      const parsedItems = parseMaybeJson(details.order.items_json);
+      
+      // If no snapshot in notes, check items_json
+      if (!snapshotCandidate) {
+        if (parsedItems) {
+          // Check if it's a direct storybook snapshot (has recipientType)
+          if (parsedItems.recipientType) {
+            snapshotCandidate = parsedItems;
+          }
+          // Check if it's a photobook format (has cartItems/builderState)
+          else if (parsedItems.cartItems || parsedItems.builderState) {
+            console.warn(`Order ${orderId} has photobook format in items_json, cannot generate storybook PDF`);
+            return res.status(400).json({ 
+              message: "This order contains photobook data, not storybook data. Cannot generate print PDF." 
+            });
+          }
+        }
+      }
+      
+      // If snapshot exists in notes but items_json has proper photo array, use items_json photos
+      if (snapshotCandidate && parsedItems && Array.isArray(parsedItems.photos)) {
+        const firstPhoto = parsedItems.photos[0];
+        if (firstPhoto && typeof firstPhoto === 'object' && (firstPhoto.url || firstPhoto.remoteUrl)) {
+          photosFromItemsJson = parsedItems.photos;
+          console.log(`Order ${orderId}: Using photos from items_json (${photosFromItemsJson.length} photos)`);
+        }
+      }
+      
+      console.log("Snapshot candidate for order:", orderId, {
+        hasSnapshot: !!snapshotCandidate,
+        snapshotKeys: snapshotCandidate ? Object.keys(snapshotCandidate).slice(0, 10) : [],
+        hasRecipientType: snapshotCandidate?.recipientType !== undefined,
+        hasPhotos: Array.isArray(snapshotCandidate?.photos),
+        photosCount: Array.isArray(snapshotCandidate?.photos) ? snapshotCandidate.photos.length : 0,
+        hasPhotosFromItemsJson: !!photosFromItemsJson
+      });
+      
       const normalizedSnapshot =
         typeof snapshotCandidate === "string" ? parseMaybeJson(snapshotCandidate) : snapshotCandidate;
+      
       if (!normalizedSnapshot || typeof normalizedSnapshot !== "object") {
         return res.status(404).json({ message: "Snapshot data unavailable" });
       }
-      const pdfBuffer = await generateBookLayoutPdf(normalizedSnapshot);
+
+      console.log(`Order ${orderId}: Normalized snapshot keys:`, Object.keys(normalizedSnapshot).slice(0, 10));
+      
+      // Determine order type: photobook/album or storybook
+      const isPhotobookOrder = !!(normalizedSnapshot.cartItems || normalizedSnapshot.builderState);
+      const isStorybookOrder = !!normalizedSnapshot.recipientType;
+      
+      console.log(`Order ${orderId}: Detected type - Photobook: ${isPhotobookOrder}, Storybook: ${isStorybookOrder}`);
+      
+      let pdfBuffer;
+      
+      if (isPhotobookOrder) {
+        // Generate photobook/album PDF using bookLayoutPdf_
+        console.log(`Order ${orderId}: Generating photobook PDF`);
+        pdfBuffer = await generatePhotobookPdf(normalizedSnapshot);
+      } else if (isStorybookOrder) {
+        // Generate storybook PDF using bookLayoutPdf
+        // Fix photos array if it's malformed (contains [null] arrays instead of photo objects)
+        if (photosFromItemsJson) {
+          normalizedSnapshot.photos = photosFromItemsJson;
+        } else if (Array.isArray(normalizedSnapshot.photos)) {
+          // Check if photos are malformed (arrays of [null])
+          const firstPhoto = normalizedSnapshot.photos[0];
+          if (Array.isArray(firstPhoto) || !firstPhoto || (!firstPhoto.url && !firstPhoto.remoteUrl)) {
+            console.warn(`Order ${orderId}: Photos array is malformed, attempting to fix...`);
+            // Try to get photos from coverPhoto or metadata
+            const validPhotos = [];
+            if (normalizedSnapshot.coverPhoto && (normalizedSnapshot.coverPhoto.url || normalizedSnapshot.coverPhoto.remoteUrl)) {
+              validPhotos.push(normalizedSnapshot.coverPhoto);
+            }
+            if (validPhotos.length === 0) {
+              console.error(`Order ${orderId}: No valid photos found`);
+              return res.status(400).json({ 
+                message: "Snapshot photos data is malformed or missing. Cannot generate print PDF." 
+              });
+            }
+            normalizedSnapshot.photos = validPhotos;
+          }
+        }
+        
+        // Final validation for storybook
+        if (!Array.isArray(normalizedSnapshot.photos) || normalizedSnapshot.photos.length === 0) {
+          return res.status(400).json({ 
+            message: "Snapshot must contain at least one photo to generate print PDF." 
+          });
+        }
+        
+        console.log(`Order ${orderId}: Generating storybook PDF with ${normalizedSnapshot.photos.length} photos`);
+        pdfBuffer = await generateStorybookPdf(normalizedSnapshot);
+      } else {
+        // Unknown format
+        console.error(`Order ${orderId}: Unknown order format`);
+        return res.status(400).json({ 
+          message: "Unable to determine order type. Missing both photobook and storybook required fields.",
+          availableKeys: Object.keys(normalizedSnapshot).slice(0, 10)
+        });
+      }
       await saveOrderDocument(orderId, "print.pdf", pdfBuffer);
+
       const pdfRelative = buildDocumentRelativePath(orderId, "print.pdf");
       const updatedNotes = {
         ...storedNotes,
@@ -888,6 +990,7 @@ router.post(
       await pool.query("UPDATE orders SET notes = ? WHERE id = ?", [JSON.stringify(updatedNotes), orderId]);
       res.json({ success: true, pdfPath: pdfRelative });
     } catch (error) {
+      console.error(`Error generating print PDF for order ${req.params.orderId}:`, error);
       next(error);
     }
   }

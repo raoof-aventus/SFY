@@ -151,6 +151,29 @@ async function loadOrderWithRelations(orderId) {
     [orderId]
   );
 
+  console.log("Loaded order:", orderId, order);
+  
+  if (order) {
+    // Log items_json structure to help debug
+    const itemsJsonPreview = order.items_json 
+      ? order.items_json.substring(0, 200) + '...' 
+      : 'NULL';
+    console.log(`Order ${orderId} items_json preview:`, itemsJsonPreview);
+    
+    // Check if it's photobook or storybook format
+    const parsedItems = parseMaybeJson(order.items_json);
+    if (parsedItems) {
+      const hasCartItems = parsedItems.cartItems !== undefined;
+      const hasBuilderState = parsedItems.builderState !== undefined;
+      const hasRecipientType = parsedItems.recipientType !== undefined;
+      console.log(`Order ${orderId} format detected:`, {
+        isPhotobookFormat: hasCartItems || hasBuilderState,
+        isStorybookFormat: hasRecipientType,
+        topLevelKeys: Object.keys(parsedItems).slice(0, 10)
+      });
+    }
+  }
+
   if (!order) {
     return null;
   }
